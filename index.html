@@ -128,6 +128,8 @@ a{color:inherit;text-underline-offset:3px}.colunas em{font-style:normal;font-siz
 @media(max-width:639px){#aviso{bottom:84px}.campos label,.campos .m{grid-column:span 3}.campos .t{grid-column:1/-1}dialog{padding:20px 16px}.num{font-size:36px}.n1 .num{font-size:44px}.acoes .botao{flex:1 1 auto}.acoes .fim{margin-left:0}}
 html{overflow-x:clip}
 @media(min-width:640px) and (max-width:1000px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:6px}.n1 .num{font-size:40px}}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) 72px 48px;gap:4px 14px;align-items:start;line-height:1.35}.prof small{display:block;font-size:14px;color:var(--tinta2);margin-top:2px}.prof .v{text-align:right;font-variant-numeric:tabular-nums}.prof b.v{font-size:18px;line-height:1.2}
+.barras{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:9px}.barras li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;line-height:1.3}.barras b{font-variant-numeric:tabular-nums}.barras i{grid-column:1/-1;height:10px;background:var(--folha);border-radius:0 8px 0 0}.barras i.pouco{background:color-mix(in srgb,var(--folha) 42%,var(--papel))}.barras small{grid-column:1/-1;font-size:13px;color:var(--tinta2)}
 </style>
 </head>
 <body>
@@ -58298,7 +58300,7 @@ html{overflow-x:clip}
   var mesmoCR = (a3, b3) => a3 !== null && b3 !== null && Math.abs(a3 - b3) < 1e-4;
   var semestresCom = (e3) => [...new Set(ativas(e3).map((c3) => c3.semestre))].sort(comparaSemestre);
   function evolucao(e3) {
-    return semestresCom(e3).map((s3) => ({ semestre: s3, parcial: ativas(e3).some((c3) => c3.semestre === s3 && c3.situacao === "em_andamento"), media: calcularCR(e3, { filtro: (c3) => c3.semestre === s3 }).valor, acumulado: calcularCR(e3, { filtro: (c3) => c3.semestre <= s3 }).valor })).filter((x3) => x3.media !== null);
+    return semestresCom(e3).map((s3) => ({ semestre: s3, parcial: ativas(e3).some((c3) => c3.semestre === s3 && c3.situacao === "em_andamento"), media: calcularCR(e3, { filtro: (c3) => c3.semestre === s3 }).valor, aprovadas: calcularCR(e3, { filtro: (c3) => c3.semestre === s3 && c3.situacao === "aprovada" }).valor, acumulado: calcularCR(e3, { filtro: (c3) => c3.semestre <= s3 }).valor })).filter((x3) => x3.media !== null);
   }
   function crRecente(e3, n4 = 2) {
     const s3 = evolucao(e3).filter((x3) => !x3.parcial).slice(-n4).map((x3) => x3.semestre);
@@ -58311,6 +58313,32 @@ html{overflow-x:clip}
     return { horas: horas2, exigido, extra, oficial: base !== null, fracao: exigido ? Math.min(1, horas2 / exigido) : null };
   }
   var reprovacoes = (e3) => ativas(e3).filter((c3) => reprovou(c3.situacao));
+  function resumir(e3, grupos, soAprovadas) {
+    return [...grupos].map(([nome, l3]) => {
+      const ids = new Set(l3.map((c3) => c3.id)), r3 = calcularCR(e3, { filtro: (c3) => ids.has(c3.id) && (!soAprovadas || c3.situacao === "aprovada") });
+      return { nome, vezes: l3.length, notas: r3.entram.length, media: r3.valor, cursadas: l3.sort((a3, b3) => a3.semestre.localeCompare(b3.semestre)) };
+    });
+  }
+  var porMedia = (a3, b3) => (b3.media ?? -1) - (a3.media ?? -1) || a3.nome.localeCompare(b3.nome);
+  var semTitulo = (s3) => s3.trim().replace(/^(?:(?:Prof|Dr|Me|Ma|MSc|Esp)a?\.?\s+)+/i, "").replace(/\s+/g, " ");
+  function professores(e3, soAprovadas = false) {
+    const g3 = /* @__PURE__ */ new Map(), nomes2 = /* @__PURE__ */ new Map();
+    for (const c3 of ativas(e3)) if (c3.situacao !== "planejada") for (const n4 of new Set((c3.professor || "").split(",").map(semTitulo).filter(Boolean))) {
+      const k3 = n4.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+      if (!nomes2.has(k3)) nomes2.set(k3, n4);
+      const v3 = nomes2.get(k3);
+      g3.set(v3, [...g3.get(v3) ?? [], c3]);
+    }
+    return resumir(e3, g3, soAprovadas).sort((a3, b3) => b3.vezes - a3.vezes || porMedia(a3, b3));
+  }
+  function porDepartamento(e3, nomeDe, soAprovadas = false) {
+    const g3 = /* @__PURE__ */ new Map();
+    for (const c3 of ativas(e3)) {
+      const n4 = nomeDe(c3.codigo);
+      g3.set(n4, [...g3.get(n4) ?? [], c3]);
+    }
+    return resumir(e3, g3, soAprovadas).filter((x3) => x3.media !== null).sort(porMedia);
+  }
 
   // src/conteudo/regras-ufba.js
   var REGRAS = [
@@ -58353,6 +58381,8 @@ html{overflow-x:clip}
   };
   var SIGLAS = { APR: "aprovada", REP: "reprovada", REPF: "reprovada_falta", REPMF: "reprovada_nota_falta", MATR: "em_andamento", TRANC: "trancada", DISP: "dispensada", CANC: "cancelada", TRANS: "transferida", INCORP: "incorporada", CUMP: "cumprida" };
   var NATUREZAS = { OB: "Obrigatória", OP: "Optativa", EB: "Equivalente a obrigatória", EP: "Equivalente a optativa", LV: "Livre", EC: "Equivalente a complementar" };
+  var SIGLAS_UNIDADE = [["GADM", "Administração"], ["ADM", "Administração"], ["MAT", "Matemática e Estatística"], ["GDIR", "Direito"], ["DIR", "Direito"], ["ECO", "Economia"], ["FCH", "Filosofia e Ciências Humanas"], ["IPS", "Psicologia"], ["FCC", "Contabilidade"]];
+  var unidade = (codigo) => SIGLAS_UNIDADE.find(([s3]) => codigo.startsWith(s3))?.[1] ?? codigo.replace(/\d+$/, "");
 
   // src/interface/areas.js
   var LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>';
@@ -58374,6 +58404,8 @@ html{overflow-x:clip}
     return a3.sort((x3, y3) => x3.nome.localeCompare(y3.nome));
   };
   var nomes = (l3) => `<ul class="lista">${l3.map((c3) => `<li><b>${esc(c3.nome)}</b><br><span class="mudo">${esc(c3.codigo)}, ${c3.ch} h</span></li>`).join("")}</ul>`;
+  var alternar = (ui3, rot) => `<div class="linha" role="group" aria-label="${rot}">${[["", "Todas as notas"], ["1", "Só aprovadas"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="mediaDe" data-aprovadas="${v3}" aria-pressed="${!!ui3.soAprovadas === !!v3}">${t3}</button>`).join("")}</div>`;
+  var linhaProf = (p3) => `<li class="prof"><span><b>${esc(p3.nome)}</b><small>${p3.cursadas.map((c3) => `${esc(c3.nome)}, ${esc(c3.semestre)}: ${c3.nota === null ? esc(SITUACOES[c3.situacao].toLowerCase()) : num(c3.nota)}`).join("<br>")}</small></span><span class="v">${plural(p3.vezes, "vez", "vezes")}</span><b class="v" aria-label="${p3.media === null ? "sem média" : "média " + num(p3.media)}">${num(p3.media)}</b></li>`;
   var areas = {
     progresso(e3) {
       const p3 = progresso(e3), planta = `<svg class="planta" data-planta="trepadeira" data-max="${p3.fracao ?? 0}" aria-hidden="true"></svg>`;
@@ -58404,11 +58436,28 @@ html{overflow-x:clip}
       if (r3.valor === null) return `<p class="mudo">O CR aparece quando houver notas.</p>${comecar()}`;
       return `<div class="num">${num(r3.valor, 4)}</div><p style="margin-top:8px">${situacaoCR(e3)}</p><p class="mudo">${plural(r3.entram.length, "nota", "notas")} em ${inteiro(r3.horas)} h, com peso pela carga horária.</p>${r3.fora.length ? `<details><summary>${plural(r3.fora.length, "nota ficou de fora", "notas ficaram de fora")}</summary>${r3.fora.map((f3) => `<p class="mudo">${esc(f3.cursada.nome)}, ${esc(f3.cursada.semestre)}, nota ${num(f3.cursada.nota)}: ${esc(f3.motivo)}. Regra ainda não validada.</p>`).join("")}</details>` : ""}`;
     },
+    crAprovadas: (e3) => {
+      const r3 = calcularCR(e3, { filtro: (c3) => c3.situacao === "aprovada" });
+      return r3.valor === null ? '<p class="mudo">Aparece quando houver uma disciplina aprovada com nota.</p>' : `<div class="num">${num(r3.valor, 4)}</div><p class="mudo" style="margin-top:8px">Só aprovações: ${plural(r3.entram.length, "nota", "notas")} em ${inteiro(r3.horas)} h, com peso pela carga horária.</p>`;
+    },
+    professores(e3, ui3) {
+      const l3 = professores(e3, ui3.soAprovadas), mais = l3.filter((p3) => p3.vezes > 1), uma = l3.filter((p3) => p3.vezes === 1);
+      if (!l3.length) return '<p class="mudo">Aparece quando as disciplinas tiverem professor.</p>';
+      return `${alternar(ui3, "Notas consideradas na média por professor")}${mais.length ? `<ul class="lista">${mais.map(linhaProf).join("")}</ul>` : '<p class="mudo" style="margin-top:10px">Você ainda não repetiu nenhum professor.</p>'}${uma.length ? `<details><summary>${plural(uma.length, "professor", "professores")} com uma disciplina</summary><ul class="lista">${uma.map(linhaProf).join("")}</ul></details>` : ""}<p class="mudo" style="margin-top:10px">A contagem inclui trancadas e em andamento. A média mostra o seu resultado, não avalia o professor.</p>`;
+    },
+    departamentos(e3, ui3) {
+      const l3 = porDepartamento(e3, unidade, ui3.soAprovadas);
+      if (!l3.length) return '<p class="mudo">Aparece quando houver notas.</p>';
+      return `<ul class="barras">${l3.map((d3) => `<li><span>${esc(d3.nome)}</span><b>${num(d3.media)}</b><i style="width:${(d3.media * 10).toFixed(1)}%" class="${d3.notas < 3 ? "pouco" : ""}"></i><small>${plural(d3.notas, "nota", "notas")}</small></li>`).join("")}</ul><p class="mudo" style="margin-top:auto;padding-top:10px">Agrupado pelas letras do código. Em tom claro, menos de três notas: é cedo para concluir.</p>`;
+    },
     crRecente: (e3) => {
       const r3 = crRecente(e3);
       return r3.valor === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(r3.valor, 2)}</div><p class="mudo">${esc(r3.semestres.join(" e "))}, semestres já fechados</p>`;
     },
-    mediaSemestre: (e3) => colunas(evolucao(e3), "media", "Média ponderada do semestre"),
+    mediaSemestre: (e3, ui3) => {
+      const l3 = evolucao(e3), so3 = !!ui3.soAprovadas;
+      return (l3.length ? alternar(ui3, "Notas consideradas na média") : "") + colunas(l3, so3 ? "aprovadas" : "media", so3 ? "Média ponderada do semestre, só aprovadas" : "Média ponderada do semestre");
+    },
     horas(e3) {
       const p3 = progresso(e3), i3 = e3.curriculo.integralizado, x3 = e3.curriculo.exigido;
       if (vazio(e3) && !p3.oficial) return comecar();
@@ -58426,8 +58475,8 @@ html{overflow-x:clip}
       if (vazio(e3)) return `<p class="mudo" style="max-width:52ch;margin-bottom:14px">Escolha o PDF do histórico emitido no SIGAA para preencher tudo de uma vez, ou registre uma disciplina por vez. Você confere antes de salvar.</p>${comecar()}`;
       const ss2 = semestresCom(e3).filter((s3) => !ui3.semestre || s3 === ui3.semestre).reverse();
       return `<div style="margin-bottom:18px">${comecar()}</div>` + ss2.map((s3) => {
-        const l3 = ativas(e3).filter((c3) => c3.semestre === s3).sort((a3, b3) => a3.nome.localeCompare(b3.nome)), m3 = calcularCR(e3, { filtro: (c3) => c3.semestre === s3 }).valor;
-        return `<div class="sem"><h3>${esc(s3)} <span>${m3 === null ? "sem média" : (l3.some((c3) => c3.situacao === "em_andamento") ? "média parcial " : "média ") + num(m3, 2)}${e3.semestres.find((x3) => x3.rotulo === s3)?.atipico ? ", semestre atípico" : ""}</span></h3>${l3.map((c3) => `<div class="disc"><div><b>${esc(c3.nome)}</b><small>${esc(c3.codigo)}${c3.professor ? ", " + esc(c3.professor) : ""}</small></div><span class="v ch">${c3.ch} h</span><b class="v" aria-label="${c3.nota === null ? "sem nota" : "nota " + num(c3.nota)}">${num(c3.nota)}</b><span class="st">${selo(c3.situacao)}</span><button class="icone" type="button" data-acao="editar" data-id="${esc(c3.id)}" aria-label="Editar ${esc(c3.nome)}">${LAPIS}</button></div>`).join("")}</div>`;
+        const l3 = ativas(e3).filter((c3) => c3.semestre === s3).sort((a3, b3) => a3.nome.localeCompare(b3.nome)), m3 = calcularCR(e3, { filtro: (c3) => c3.semestre === s3 }).valor, ap = calcularCR(e3, { filtro: (c3) => c3.semestre === s3 && c3.situacao === "aprovada" }).valor;
+        return `<div class="sem"><h3>${esc(s3)} <span>${m3 === null ? "sem média" : (l3.some((c3) => c3.situacao === "em_andamento") ? "média parcial " : "média ") + num(m3, 2)}${e3.semestres.find((x3) => x3.rotulo === s3)?.atipico ? ", semestre atípico" : ""}</span>${ap === null ? "" : ` <span>só aprovadas ${num(ap, 2)}</span>`}</h3>${l3.map((c3) => `<div class="disc"><div><b>${esc(c3.nome)}</b><small>${esc(c3.codigo)}${c3.professor ? ", " + esc(c3.professor) : ""}</small></div><span class="v ch">${c3.ch} h</span><b class="v" aria-label="${c3.nota === null ? "sem nota" : "nota " + num(c3.nota)}">${num(c3.nota)}</b><span class="st">${selo(c3.situacao)}</span><button class="icone" type="button" data-acao="editar" data-id="${esc(c3.id)}" aria-label="Editar ${esc(c3.nome)}">${LAPIS}</button></div>`).join("")}</div>`;
       }).join("");
     },
     backup(e3, ui3) {
@@ -58804,7 +58853,7 @@ html{overflow-x:clip}
     painel: ["Painel", [["Progresso da graduação", 12, 3, "n1", "progresso"], ["Alertas", 5, 4, "n2"], ["Próximas avaliações", 7, 2, "n3"], ["Trabalhos pendentes", 7, 2, "n3"], ["CR oficial", 3, 2, "n3 meia", "crPainel"], ["Indicadores pessoais", 3, 2, "n3 meia"], ["Evolução do CR", 6, 4, "n3", "evolucaoCR"], ["Frequência", 6, 2, "n3"], ["Disciplinas em andamento", 12, 3, "n3", "andamento"]]],
     disciplinas: ["Disciplinas", [["Disciplinas do semestre", 4, 10, "n2", "doSemestre"], ["Disciplina selecionada", 8, 2, "n1", "selecionada"], ["Notas e avaliações", 4, 4, "n3"], ["Frequência", 4, 4, "n3"], ["Horários e local", 4, 4, "n3"], ["Atividades e prazos", 4, 4, "n3"]]],
     calendario: ["Calendário", [["Mês", 9, 9, "n3 alta", mes], ["Dia selecionado", 3, 5, "n2"], ["Carga de trabalho", 3, 4, "n3"], ["Planejamento reverso", 12, 3, "n3"]]],
-    desempenho: ["Desempenho", [["CR oficial UFBA", 6, 4, "n1", "crOficial"], ["CR ponderado pessoal", 6, 2, "n3"], ["CR recente", 3, 2, "n3 meia", "crRecente"], ["CR por área", 3, 2, "n3 meia"], ["Média de cada semestre", 8, 5, "n3", "mediaSemestre"], ["Comparação entre disciplinas", 4, 5, "n3"], ["Simulador de notas", 12, 3, "n2"]]],
+    desempenho: ["Desempenho", [["CR oficial UFBA", 6, 4, "n1", "crOficial"], ["CR ponderado pessoal", 6, 2, "n3", "crAprovadas"], ["CR recente", 6, 2, "n3", "crRecente"], ["Média de cada semestre", 7, 6, "n3", "mediaSemestre"], ["Desempenho por área", 5, 6, "n3", "departamentos"], ["Professores", 12, 4, "n3", "professores"], ["Simulador de notas", 12, 3, "n2"]]],
     historico: ["Histórico", [["Horas integralizadas", 6, 3, "n1", "horas"], ["Créditos obtidos", 3, 3, "n3 meia", "creditos"], ["Reprovações", 3, 3, "n3 meia", "reprovacoes"], ["Semestres", 3, 8, "n2 topo-fixo", "semestres"], ["Disciplinas cursadas", 9, 8, "n3", "cursadas"]]],
     ajustes: ["Ajustes", [["Backup e restauração", 5, 5, "n1", "backup"], ["Regras da UFBA", 7, 8, "n3", "regras"], ["Aparência", 5, 3, "n3", "aparencia"], ["Histórico de alterações", 12, 3, "n3", "alteracoes"]]],
     identidade: ["Identidade visual"]
@@ -59477,6 +59526,10 @@ html{overflow-x:clip}
     },
     filtrar: (b3) => {
       ui2.semestre = b3.dataset.semestre;
+      pintar();
+    },
+    mediaDe: (b3) => {
+      ui2.soAprovadas = !!b3.dataset.aprovadas;
       pintar();
     },
     tema: (b3) => aplicar((e3) => ({ ...e3, tema: b3.dataset.tema })),

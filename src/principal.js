@@ -64,7 +64,7 @@ async function verCopias() {
 const acoes = {
   pdf: () => $('arquivo-pdf').click(), restaurar: () => $('arquivo-backup').click(), backup: salvarBackup, copias: verCopias,
   nova: b => manual(b.dataset.situacao ? { situacao: b.dataset.situacao } : {}), editar: b => manual(estado.cursadas.find(c => c.id === b.dataset.id)),
-  selecionar: b => { ui.disciplina = b.dataset.id; pintar(); }, filtrar: b => { ui.semestre = b.dataset.semestre; pintar(); },
+  selecionar: b => { ui.disciplina = b.dataset.id; pintar(); }, filtrar: b => { ui.semestre = b.dataset.semestre; pintar(); }, mediaDe: b => { ui.soAprovadas = !!b.dataset.aprovadas; pintar(); },
   tema: b => aplicar(e => ({ ...e, tema: b.dataset.tema })),
   curso: () => J.dadosDoCurso(estado, async d => { if (await aplicar(e => C.salvarCurso(e, d), { texto: 'Dados do curso atualizados.' })) J.fechar(); }),
   apagar: () => J.confirmar('Apagar todos os seus dados?', '<p>As disciplinas, o CR e as regras saem da GAIA. Uma cópia interna fica guardada neste navegador, em Cópias internas.</p>', 'Apagar tudo', async () => { if (await aplicar(C.apagarTudo, { motivo: 'Antes de apagar tudo', texto: 'Dados apagados.' })) J.fechar(); }, true),

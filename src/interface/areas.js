@@ -1,7 +1,7 @@
 // Conteúdo de cada área. Recebe o estado e devolve HTML; todo texto vindo dos dados passa por esc().
 import { esc, num, inteiro, plural, dia } from './util.js';
-import { calcularCR, mesmoCR, progresso, evolucao, crRecente, reprovacoes, ativas, semestresCom } from '../dominio/cr.js';
-import { SITUACOES, NATUREZAS, REGRAS, FIXAS, REGPG } from '../conteudo/regras-ufba.js';
+import { calcularCR, mesmoCR, progresso, evolucao, crRecente, reprovacoes, ativas, semestresCom, professores, porDepartamento } from '../dominio/cr.js';
+import { SITUACOES, NATUREZAS, REGRAS, FIXAS, REGPG, unidade } from '../conteudo/regras-ufba.js';
 const LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>';
 export const breve = () => '<p class="mudo">Em breve</p>';
 const comecar = (leve = 'leve') => `<div class="linha"><button class="botao" type="button" data-acao="pdf">Ler PDF do histórico</button><button class="botao ${leve}" type="button" data-acao="nova">Preencher à mão</button></div>`;
@@ -17,6 +17,9 @@ export function situacaoCR(e, curto = false) {
 const colunas = (l, k, rot) => l.length ? `<div class="colunas" role="img" aria-label="${esc(rot + ': ' + l.map(x => `${x.semestre}, ${num(x[k], 2)}`).join('; '))}">${l.map(x => `<div><b>${num(x[k], 1)}</b><i style="height:${(x[k] * 7.6).toFixed(1)}%"></i>${x.semestre.slice(2)}${x.parcial ? '<em>parcial</em>' : '<em>&nbsp;</em>'}</div>`).join('')}</div>` : '<p class="mudo">Aparece quando houver notas.</p>';
 export const atuais = e => { const a = ativas(e).filter(c => c.situacao === 'em_andamento'); return a.sort((x, y) => x.nome.localeCompare(y.nome)); };
 const nomes = l => `<ul class="lista">${l.map(c => `<li><b>${esc(c.nome)}</b><br><span class="mudo">${esc(c.codigo)}, ${c.ch} h</span></li>`).join('')}</ul>`;
+
+const alternar = (ui, rot) => `<div class="linha" role="group" aria-label="${rot}">${[['', 'Todas as notas'], ['1', 'Só aprovadas']].map(([v, t]) => `<button class="item" style="width:auto" type="button" data-acao="mediaDe" data-aprovadas="${v}" aria-pressed="${!!ui.soAprovadas === !!v}">${t}</button>`).join('')}</div>`;
+const linhaProf = p => `<li class="prof"><span><b>${esc(p.nome)}</b><small>${p.cursadas.map(c => `${esc(c.nome)}, ${esc(c.semestre)}: ${c.nota === null ? esc(SITUACOES[c.situacao].toLowerCase()) : num(c.nota)}`).join('<br>')}</small></span><span class="v">${plural(p.vezes, 'vez', 'vezes')}</span><b class="v" aria-label="${p.media === null ? 'sem média' : 'média ' + num(p.media)}">${num(p.media)}</b></li>`;
 
 export const areas = {
   progresso(e) {
@@ -39,8 +42,17 @@ export const areas = {
     const r = calcularCR(e); if (r.valor === null) return `<p class="mudo">O CR aparece quando houver notas.</p>${comecar()}`;
     return `<div class="num">${num(r.valor, 4)}</div><p style="margin-top:8px">${situacaoCR(e)}</p><p class="mudo">${plural(r.entram.length, 'nota', 'notas')} em ${inteiro(r.horas)} h, com peso pela carga horária.</p>${r.fora.length ? `<details><summary>${plural(r.fora.length, 'nota ficou de fora', 'notas ficaram de fora')}</summary>${r.fora.map(f => `<p class="mudo">${esc(f.cursada.nome)}, ${esc(f.cursada.semestre)}, nota ${num(f.cursada.nota)}: ${esc(f.motivo)}. Regra ainda não validada.</p>`).join('')}</details>` : ''}`;
   },
+  crAprovadas: e => { const r = calcularCR(e, { filtro: c => c.situacao === 'aprovada' }); return r.valor === null ? '<p class="mudo">Aparece quando houver uma disciplina aprovada com nota.</p>' : `<div class="num">${num(r.valor, 4)}</div><p class="mudo" style="margin-top:8px">Só aprovações: ${plural(r.entram.length, 'nota', 'notas')} em ${inteiro(r.horas)} h, com peso pela carga horária.</p>`; },
+  professores(e, ui) {
+    const l = professores(e, ui.soAprovadas), mais = l.filter(p => p.vezes > 1), uma = l.filter(p => p.vezes === 1); if (!l.length) return '<p class="mudo">Aparece quando as disciplinas tiverem professor.</p>';
+    return `${alternar(ui, 'Notas consideradas na média por professor')}${mais.length ? `<ul class="lista">${mais.map(linhaProf).join('')}</ul>` : '<p class="mudo" style="margin-top:10px">Você ainda não repetiu nenhum professor.</p>'}${uma.length ? `<details><summary>${plural(uma.length, 'professor', 'professores')} com uma disciplina</summary><ul class="lista">${uma.map(linhaProf).join('')}</ul></details>` : ''}<p class="mudo" style="margin-top:10px">A contagem inclui trancadas e em andamento. A média mostra o seu resultado, não avalia o professor.</p>`;
+  },
+  departamentos(e, ui) {
+    const l = porDepartamento(e, unidade, ui.soAprovadas); if (!l.length) return '<p class="mudo">Aparece quando houver notas.</p>';
+    return `<ul class="barras">${l.map(d => `<li><span>${esc(d.nome)}</span><b>${num(d.media)}</b><i style="width:${(d.media * 10).toFixed(1)}%" class="${d.notas < 3 ? 'pouco' : ''}"></i><small>${plural(d.notas, 'nota', 'notas')}</small></li>`).join('')}</ul><p class="mudo" style="margin-top:auto;padding-top:10px">Agrupado pelas letras do código. Em tom claro, menos de três notas: é cedo para concluir.</p>`;
+  },
   crRecente: e => { const r = crRecente(e); return r.valor === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(r.valor, 2)}</div><p class="mudo">${esc(r.semestres.join(' e '))}, semestres já fechados</p>`; },
-  mediaSemestre: e => colunas(evolucao(e), 'media', 'Média ponderada do semestre'),
+  mediaSemestre: (e, ui) => { const l = evolucao(e), so = !!ui.soAprovadas; return (l.length ? alternar(ui, 'Notas consideradas na média') : '') + colunas(l, so ? 'aprovadas' : 'media', so ? 'Média ponderada do semestre, só aprovadas' : 'Média ponderada do semestre'); },
   horas(e) {
     const p = progresso(e), i = e.curriculo.integralizado, x = e.curriculo.exigido;
     if (vazio(e) && !p.oficial) return comecar();
@@ -56,8 +68,8 @@ export const areas = {
   cursadas(e, ui) {
     if (vazio(e)) return `<p class="mudo" style="max-width:52ch;margin-bottom:14px">Escolha o PDF do histórico emitido no SIGAA para preencher tudo de uma vez, ou registre uma disciplina por vez. Você confere antes de salvar.</p>${comecar()}`;
     const ss = semestresCom(e).filter(s => !ui.semestre || s === ui.semestre).reverse();
-    return `<div style="margin-bottom:18px">${comecar()}</div>` + ss.map(s => { const l = ativas(e).filter(c => c.semestre === s).sort((a, b) => a.nome.localeCompare(b.nome)), m = calcularCR(e, { filtro: c => c.semestre === s }).valor;
-      return `<div class="sem"><h3>${esc(s)} <span>${m === null ? 'sem média' : (l.some(c => c.situacao === 'em_andamento') ? 'média parcial ' : 'média ') + num(m, 2)}${e.semestres.find(x => x.rotulo === s)?.atipico ? ', semestre atípico' : ''}</span></h3>${l.map(c => `<div class="disc"><div><b>${esc(c.nome)}</b><small>${esc(c.codigo)}${c.professor ? ', ' + esc(c.professor) : ''}</small></div><span class="v ch">${c.ch} h</span><b class="v" aria-label="${c.nota === null ? 'sem nota' : 'nota ' + num(c.nota)}">${num(c.nota)}</b><span class="st">${selo(c.situacao)}</span><button class="icone" type="button" data-acao="editar" data-id="${esc(c.id)}" aria-label="Editar ${esc(c.nome)}">${LAPIS}</button></div>`).join('')}</div>`; }).join('');
+    return `<div style="margin-bottom:18px">${comecar()}</div>` + ss.map(s => { const l = ativas(e).filter(c => c.semestre === s).sort((a, b) => a.nome.localeCompare(b.nome)), m = calcularCR(e, { filtro: c => c.semestre === s }).valor, ap = calcularCR(e, { filtro: c => c.semestre === s && c.situacao === 'aprovada' }).valor;
+      return `<div class="sem"><h3>${esc(s)} <span>${m === null ? 'sem média' : (l.some(c => c.situacao === 'em_andamento') ? 'média parcial ' : 'média ') + num(m, 2)}${e.semestres.find(x => x.rotulo === s)?.atipico ? ', semestre atípico' : ''}</span>${ap === null ? '' : ` <span>só aprovadas ${num(ap, 2)}</span>`}</h3>${l.map(c => `<div class="disc"><div><b>${esc(c.nome)}</b><small>${esc(c.codigo)}${c.professor ? ', ' + esc(c.professor) : ''}</small></div><span class="v ch">${c.ch} h</span><b class="v" aria-label="${c.nota === null ? 'sem nota' : 'nota ' + num(c.nota)}">${num(c.nota)}</b><span class="st">${selo(c.situacao)}</span><button class="icone" type="button" data-acao="editar" data-id="${esc(c.id)}" aria-label="Editar ${esc(c.nome)}">${LAPIS}</button></div>`).join('')}</div>`; }).join('');
   },
   backup(e, ui) {
     return `<p class="mudo">${ui.semDisco ? 'Este navegador não está guardando os dados. Salve um backup antes de sair.' : e.ultimoBackup ? `Último backup em ${dia(e.ultimoBackup, true)}.` : 'Você ainda não salvou um backup.'} Seus dados ficam só neste navegador; se ele for limpo, só o backup os traz de volta.</p><div class="linha" style="margin-top:14px"><button class="botao" type="button" data-acao="backup">Salvar backup</button><button class="botao leve" type="button" data-acao="restaurar">Restaurar</button><button class="botao leve" type="button" data-acao="copias">Cópias internas</button></div><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="apagar">Apagar meus dados</button></p>`;

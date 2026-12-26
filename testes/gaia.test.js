@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { IDBFactory } from 'fake-indexeddb';
 import { linhas } from './amostra.js'; import { lerHistorico, titulo } from '../src/dados/leitor-historico.js'; import * as C from '../src/dados/comandos.js';
-import { calcularCR, progresso, crRecente, evolucao } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
+import { calcularCR, progresso, crRecente, evolucao, professores, porDepartamento, semTitulo } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
 import { migrar } from '../src/dados/migracoes.js'; import { criarBackup, lerBackup, comparar } from '../src/dados/backup.js'; import { abrir, Conflito } from '../src/dados/armazenamento.js';
 const cheio = () => C.importar(estadoVazio(), lerHistorico(linhas)), nova = (x = {}) => ({ semestre: '2029.2', codigo: 'TST100', nome: 'Teste', ch: 60, nota: null, situacao: 'em_andamento', natureza: 'OB', professor: '', ...x });
 
@@ -26,6 +26,14 @@ test('CR: pesos, reprovação refeita, semestre atípico e regra de falta', () =
 test('CR recente, evolução e progresso', () => {
   const e = cheio(); assert.deepEqual(crRecente(e).semestres, ['2028.1', '2028.2']); assert.equal(evolucao(e).at(-1).parcial, true); assert.equal(evolucao(e).at(-1).acumulado, 7); assert.equal(progresso(e).fracao, .48);
   const f = C.salvarCursada(e, nova({ situacao: 'aprovada', nota: 9 })); assert.equal(progresso(f).horas, 300); assert.equal(progresso(f).extra, 60);
+});
+test('professores: conta vezes, junta títulos e acentos, separa coautores e usa a regra do CR', () => {
+  const e = C.salvarCursada(cheio(), nova({ professor: 'Prof. Dr. FULANO da Silvá', situacao: 'aprovada', nota: 10 })), l = professores(e), p = l.find(x => x.nome === 'Fulano da Silva');
+  assert.equal(p.vezes, 3); assert.equal(+p.media.toFixed(2), 7); assert.equal(+professores(e, true).find(x => x.nome === 'Fulano da Silva').media.toFixed(2), 8.5);
+  assert.equal(l.find(x => x.nome === 'Beltrana de Souza').vezes, 1); assert.equal(l.find(x => x.nome === 'Sicrano').vezes, 4); assert.equal(l[0].nome, 'Sicrano'); assert.equal(semTitulo('MSc. Ana Drabkin'), 'Ana Drabkin');
+});
+test('áreas: agrupa pelo código e ignora quem não tem nota', () => {
+  const l = porDepartamento(cheio(), c => c.startsWith('TSTC') ? 'Outra' : 'Teste'); assert.deepEqual(l.map(x => [x.nome, x.notas, x.media]), [['Teste', 4, 7]]);
 });
 test('importar duas vezes não duplica e respeita sua edição', () => {
   const h = lerHistorico(linhas), e = cheio(), p = C.planejarImportacao(e, h); assert.equal(p.novas.length, 0); assert.equal(p.iguais.length, 7);

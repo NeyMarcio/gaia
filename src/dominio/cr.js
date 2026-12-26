@@ -25,7 +25,7 @@ export function calcularCR(e, { filtro = () => true, regras = e.regras } = {}) {
 export const mesmoCR = (a, b) => a !== null && b !== null && Math.abs(a - b) < 0.0001;
 export const semestresCom = e => [...new Set(ativas(e).map(c => c.semestre))].sort(comparaSemestre);
 export function evolucao(e) {
-  return semestresCom(e).map(s => ({ semestre: s, parcial: ativas(e).some(c => c.semestre === s && c.situacao === 'em_andamento'), media: calcularCR(e, { filtro: c => c.semestre === s }).valor, acumulado: calcularCR(e, { filtro: c => c.semestre <= s }).valor })).filter(x => x.media !== null);
+  return semestresCom(e).map(s => ({ semestre: s, parcial: ativas(e).some(c => c.semestre === s && c.situacao === 'em_andamento'), media: calcularCR(e, { filtro: c => c.semestre === s }).valor, aprovadas: calcularCR(e, { filtro: c => c.semestre === s && c.situacao === 'aprovada' }).valor, acumulado: calcularCR(e, { filtro: c => c.semestre <= s }).valor })).filter(x => x.media !== null);
 }
 export function crRecente(e, n = 2) {
   const s = evolucao(e).filter(x => !x.parcial).slice(-n).map(x => x.semestre);
@@ -39,3 +39,21 @@ export function progresso(e) {
   return { horas, exigido, extra, oficial: base !== null, fracao: exigido ? Math.min(1, horas / exigido) : null };
 }
 export const reprovacoes = e => ativas(e).filter(c => reprovou(c.situacao));
+
+/* Agrupa e resume com a mesma regra do CR. soAprovadas deixa as reprovações de fora. */
+function resumir(e, grupos, soAprovadas) {
+  return [...grupos].map(([nome, l]) => { const ids = new Set(l.map(c => c.id)), r = calcularCR(e, { filtro: c => ids.has(c.id) && (!soAprovadas || c.situacao === 'aprovada') }); return { nome, vezes: l.length, notas: r.entram.length, media: r.valor, cursadas: l.sort((a, b) => a.semestre.localeCompare(b.semestre)) }; });
+}
+const porMedia = (a, b) => (b.media ?? -1) - (a.media ?? -1) || a.nome.localeCompare(b.nome);
+export const semTitulo = s => s.trim().replace(/^(?:(?:Prof|Dr|Me|Ma|MSc|Esp)a?\.?\s+)+/i, '').replace(/\s+/g, ' ');
+export function professores(e, soAprovadas = false) {
+  const g = new Map(), nomes = new Map();
+  for (const c of ativas(e)) if (c.situacao !== 'planejada') for (const n of new Set((c.professor || '').split(',').map(semTitulo).filter(Boolean))) {
+    const k = n.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); if (!nomes.has(k)) nomes.set(k, n); const v = nomes.get(k); g.set(v, [...(g.get(v) ?? []), c]);
+  }
+  return resumir(e, g, soAprovadas).sort((a, b) => b.vezes - a.vezes || porMedia(a, b));
+}
+export function porDepartamento(e, nomeDe, soAprovadas = false) {
+  const g = new Map(); for (const c of ativas(e)) { const n = nomeDe(c.codigo); g.set(n, [...(g.get(n) ?? []), c]); }
+  return resumir(e, g, soAprovadas).filter(x => x.media !== null).sort(porMedia);
+}
