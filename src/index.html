@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>GAIA</title>
+<meta name="claude:search" content="GAIA, um site pessoal de gestão acadêmica com tema de natureza. Lê o histórico escolar em PDF ou aceita preenchimento manual, calcula o CR, mostra o progresso do curso e guarda tudo no navegador, com backup. O logo tem letras de madeira, com casca e anéis, de onde brotam folhas que reagem ao mouse. Tem painel, disciplinas, calendário, desempenho, histórico, ajustes e uma página de identidade visual com cores, tipografia e hierarquia. Verde profundo, tema claro e escuro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--ESTILOS-->
+</head>
+<body>
+
+<div id="abertura" hidden><svg class="planta" data-planta="completa" role="img" aria-label="GAIA"></svg><button class="botao" type="button" id="pular">Pular</button></div>
+
+<div class="app">
+<header class="lado">
+  <a class="marca" href="#painel" aria-label="GAIA, ir para o painel"><svg class="planta" data-planta="compacta" aria-hidden="true"></svg></a>
+  <nav aria-label="Telas" id="menu"></nav>
+  <button class="tema" id="tema" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg><span>Mudar tema</span></button>
+  <div class="mato" aria-hidden="true"><svg class="planta" data-planta="mato"></svg></div>
+</header>
+
+<main id="tela"></main>
+</div>
+
+
+<template id="identidade">
+<div class="id">
+  <div><div class="palco"><svg class="planta" data-planta="completa" role="img" aria-label="Logo GAIA em letras de madeira, com folhas brotando"></svg><button class="botao" type="button" id="crescer">Crescer de novo</button></div>
+  <div class="versoes"><div class="v-claro"><svg class="planta" data-planta="compacta" role="img" aria-label="Versão compacta em fundo claro"></svg></div><div class="v-escuro"><svg class="planta" data-planta="compacta" role="img" aria-label="Versão compacta em fundo escuro"></svg></div></div></div>
+  <div><h2>Cores</h2><div class="cores">
+    <div style="background:#174a32;color:#eff7e4"><b>Mata</b><span>#174A32</span><span>Menu, logo e destaque principal</span></div>
+    <div style="background:#6a9a6c;color:#0a1a11"><b>Folha</b><span>#6A9A6C</span><span>Folhas e situação normal</span></div>
+    <div style="background:#dcebc6;color:#10261b"><b>Broto</b><span>#DCEBC6</span><span>Áreas que pedem ação</span></div>
+    <div style="background:#d9a21b;color:#10261b"><b>Ipê</b><span>#D9A21B</span><span>Acento e atenção</span></div>
+    <div style="background:#a83c1c;color:#fff"><b>Urucum</b><span>#A83C1C</span><span>Só para risco</span></div>
+    <div style="background:#6d472b;color:#fbf1de"><b>Casca</b><span>#6D472B</span><span>Madeira do logo</span></div></div></div>
+  <div class="tipos"><h2>Tipografia</h2>
+    <div><span style="font:600 clamp(36px,3.800vw,52px)/1.1 var(--titulo)">Título da tela</span><small>Jost 600, 36 a 52 px</small></div>
+    <div><span style="font:600 24px/1.2 var(--titulo)">Área principal</span><small>Jost 600, 24 px</small></div>
+    <div><span style="font:600 20px/1.2 var(--titulo)">Área de ação</span><small>Jost 600, 20 px</small></div>
+    <div><span style="font:500 17px/1.2 var(--titulo)">Área de consulta</span><small>Jost 500, 17 px</small></div>
+    <div><span>Texto corrido, listas e formulários</span><small>Atkinson Hyperlegible Next 400, 16 px</small></div>
+    <div><span style="font-size:14px">Apoio, datas e legendas</span><small>Atkinson Hyperlegible Next 400, 14 px</small></div></div>
+  <div><h2>Hierarquia</h2><div class="niveis"><div class="regiao n1"><h2>Principal</h2><p>Uma por tela, no máximo. É o que se vê primeiro.</p></div><div class="regiao n2"><h2>Ação</h2><p>O que precisa de você agora.</p></div><div class="regiao n3"><h2>Consulta</h2><p>O restante, em contorno.</p></div></div></div>
+  <div class="regras"><div><h3>Forma</h3><p>Dois cantos opostos arredondados, como uma folha. Sem sombras.</p></div><div><h3>Movimento</h3><p>Tudo cresce a partir da base. O vento é leve e só o mouse causa movimentos maiores.</p></div><div><h3>Limite</h3><p>Madeira só no logo. Plantas ficam no logo, no menu e nas bordas. Nunca atrás de números ou textos longos.</p></div></div>
+</div>
+</template>
+
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<dialog id="janela"></dialog>
+<input type="file" id="arquivo-pdf" accept="application/pdf,.pdf" hidden>
+<input type="file" id="arquivo-backup" accept="application/json,.json" hidden>
+<!--SCRIPT-->
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "gaia",
+  "version": "0.2.0",
+  "description": "Gestão acadêmica pessoal, sem servidor",
+  "scripts": {
+    "test": "node --test testes/*.test.js",
+    "build": "node build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeyMarcio/gaia.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NeyMarcio/gaia/issues"
+  },
+  "homepage": "https://github.com/NeyMarcio/gaia#readme",
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "fake-indexeddb": "^6.0.0"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  },
+  "private": true,
+  "type": "module"
+}

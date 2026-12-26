@@ -1,0 +1,70 @@
+// Conteúdo de cada área. Recebe o estado e devolve HTML; todo texto vindo dos dados passa por esc().
+import { esc, num, inteiro, plural, dia } from './util.js';
+import { calcularCR, mesmoCR, progresso, evolucao, crRecente, reprovacoes, ativas, semestresCom } from '../dominio/cr.js';
+import { SITUACOES, NATUREZAS, REGRAS, FIXAS, REGPG } from '../conteudo/regras-ufba.js';
+const LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>';
+export const breve = () => '<p class="mudo">Em breve</p>';
+const comecar = (leve = 'leve') => `<div class="linha"><button class="botao" type="button" data-acao="pdf">Ler PDF do histórico</button><button class="botao ${leve}" type="button" data-acao="nova">Preencher à mão</button></div>`;
+const cor = s => s === 'aprovada' ? '' : s.startsWith('reprovada') ? 'risco' : s === 'em_andamento' ? 'atencao' : 'neutro';
+const selo = s => `<span class="selo ${cor(s)}">${esc(SITUACOES[s])}</span>`;
+const vazio = e => !ativas(e).length;
+export function situacaoCR(e, curto = false) {
+  const c = calcularCR(e).valor, o = e.indices?.cr ?? null; if (c === null) return '';
+  if (o === null) return '<span class="selo neutro">Ainda sem CR do SIGAA para comparar</span>';
+  const q = e.indices.origem === 'pdf' ? `no histórico de ${dia(e.indices.emitidoEm)}` : 'informado por você';
+  return mesmoCR(c, o) ? `<span class="selo">Igual ao SIGAA${curto ? '' : ', ' + q}</span>` : `<span class="selo atencao">SIGAA: ${num(o, 4)}${curto ? '' : ', ' + q}</span>`;
+}
+const colunas = (l, k, rot) => l.length ? `<div class="colunas" role="img" aria-label="${esc(rot + ': ' + l.map(x => `${x.semestre}, ${num(x[k], 2)}`).join('; '))}">${l.map(x => `<div><b>${num(x[k], 1)}</b><i style="height:${(x[k] * 7.6).toFixed(1)}%"></i>${x.semestre.slice(2)}${x.parcial ? '<em>parcial</em>' : '<em>&nbsp;</em>'}</div>`).join('')}</div>` : '<p class="mudo">Aparece quando houver notas.</p>';
+export const atuais = e => { const a = ativas(e).filter(c => c.situacao === 'em_andamento'); return a.sort((x, y) => x.nome.localeCompare(y.nome)); };
+const nomes = l => `<ul class="lista">${l.map(c => `<li><b>${esc(c.nome)}</b><br><span class="mudo">${esc(c.codigo)}, ${c.ch} h</span></li>`).join('')}</ul>`;
+
+export const areas = {
+  progresso(e) {
+    const p = progresso(e), planta = `<svg class="planta" data-planta="trepadeira" data-max="${p.fracao ?? 0}" aria-hidden="true"></svg>`;
+    if (vazio(e) && !p.oficial) return `<p class="mudo cresce">Comece pelo seu histórico. A leitura acontece no seu aparelho.</p>${comecar()}${planta}`;
+    if (p.fracao === null) return `<div class="num">${inteiro(p.horas)} <small>horas aprovadas</small></div><button class="botao mini" type="button" data-acao="curso">Informar total do curso</button>${planta}`;
+    return `<div class="num">${Math.round(p.fracao * 100)}%</div><p class="mudo">${inteiro(p.horas)} de ${inteiro(p.exigido)} h${p.extra ? `, com ${p.extra} h lançadas à mão` : ''}${e.curriculo.prazoPadrao ? `<br>Prazo padrão ${esc(e.curriculo.prazoPadrao)}, máximo ${esc(e.curriculo.prazoMaximo)}` : ''}</p>${planta}`;
+  },
+  crPainel: e => { const c = calcularCR(e).valor; return c === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(c, 2)}</div>${situacaoCR(e, true)}`; },
+  evolucaoCR: e => colunas(evolucao(e), 'acumulado', 'CR acumulado'),
+  andamento: e => { const a = atuais(e); return a.length ? nomes(a) : '<p class="mudo">Nenhuma disciplina em andamento.</p>'; },
+  doSemestre(e, ui) {
+    const a = atuais(e); return `${a.length ? a.map(c => `<button class="item" type="button" data-acao="selecionar" data-id="${esc(c.id)}" aria-pressed="${c.id === (ui.disciplina ?? a[0].id)}"><span>${esc(c.nome)}</span></button>`).join('') : '<p class="mudo">Nenhuma disciplina em andamento.</p>'}<p style="margin-top:14px"><button class="botao" type="button" data-acao="nova" data-situacao="em_andamento">Adicionar</button></p>`;
+  },
+  selecionada(e, ui) {
+    const a = atuais(e), c = a.find(c => c.id === ui.disciplina) ?? a[0]; if (!c) return '<p class="mudo">Escolha ou adicione uma disciplina.</p>';
+    return `<div class="linha"><div class="cresce"><p style="font:600 22px/1.2 var(--titulo)">${esc(c.nome)}</p><p class="mudo">${esc(c.codigo)}, ${c.ch} h, ${esc(c.semestre)}${c.natureza ? ', ' + esc(NATUREZAS[c.natureza].toLowerCase()) : ''}${c.professor ? `<br>${esc(c.professor)}` : ''}</p></div><button class="botao mini" type="button" data-acao="editar" data-id="${esc(c.id)}">Editar</button></div>`;
+  },
+  crOficial(e) {
+    const r = calcularCR(e); if (r.valor === null) return `<p class="mudo">O CR aparece quando houver notas.</p>${comecar()}`;
+    return `<div class="num">${num(r.valor, 4)}</div><p style="margin-top:8px">${situacaoCR(e)}</p><p class="mudo">${plural(r.entram.length, 'nota', 'notas')} em ${inteiro(r.horas)} h, com peso pela carga horária.</p>${r.fora.length ? `<details><summary>${plural(r.fora.length, 'nota ficou de fora', 'notas ficaram de fora')}</summary>${r.fora.map(f => `<p class="mudo">${esc(f.cursada.nome)}, ${esc(f.cursada.semestre)}, nota ${num(f.cursada.nota)}: ${esc(f.motivo)}. Regra ainda não validada.</p>`).join('')}</details>` : ''}`;
+  },
+  crRecente: e => { const r = crRecente(e); return r.valor === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(r.valor, 2)}</div><p class="mudo">${esc(r.semestres.join(' e '))}, semestres já fechados</p>`; },
+  mediaSemestre: e => colunas(evolucao(e), 'media', 'Média ponderada do semestre'),
+  horas(e) {
+    const p = progresso(e), i = e.curriculo.integralizado, x = e.curriculo.exigido;
+    if (vazio(e) && !p.oficial) return comecar();
+    const parte = (r, k) => i?.[k] !== null && i?.[k] !== undefined && x?.[k] ? `<dt>${r}</dt><dd>${inteiro(i[k])} de ${inteiro(x[k])} h</dd>` : '';
+    return `<div class="linha" style="gap:10px 32px"><div class="num">${inteiro(p.horas)} <small>${p.exigido ? `de ${inteiro(p.exigido)} h` : 'horas'}</small></div><dl>${parte('Obrigatórias', 'obrigatorias')}${parte('Optativas', 'optativas')}${parte('Complementares', 'complementares')}</dl></div>`;
+  },
+  creditos: () => '<p class="mudo">O histórico da UFBA conta horas, não créditos.</p>',
+  reprovacoes: e => vazio(e) ? '<p class="mudo">Sem dados ainda.</p>' : `<div class="num">${reprovacoes(e).length}</div>`,
+  semestres(e, ui) {
+    const s = semestresCom(e).reverse(); if (!s.length) return '<p class="mudo">Aparecem aqui depois do registro.</p>';
+    return [['', 'Todos', ativas(e).length], ...s.map(r => [r, r, ativas(e).filter(c => c.semestre === r).length])].map(([v, t, n]) => `<button class="item" type="button" data-acao="filtrar" data-semestre="${esc(v)}" aria-pressed="${(ui.semestre ?? '') === v}"><span>${esc(t)}${e.semestres.find(x => x.rotulo === v)?.atipico ? ' <small>atípico</small>' : ''}</span><small>${n}</small></button>`).join('');
+  },
+  cursadas(e, ui) {
+    if (vazio(e)) return `<p class="mudo" style="max-width:52ch;margin-bottom:14px">Escolha o PDF do histórico emitido no SIGAA para preencher tudo de uma vez, ou registre uma disciplina por vez. Você confere antes de salvar.</p>${comecar()}`;
+    const ss = semestresCom(e).filter(s => !ui.semestre || s === ui.semestre).reverse();
+    return `<div style="margin-bottom:18px">${comecar()}</div>` + ss.map(s => { const l = ativas(e).filter(c => c.semestre === s).sort((a, b) => a.nome.localeCompare(b.nome)), m = calcularCR(e, { filtro: c => c.semestre === s }).valor;
+      return `<div class="sem"><h3>${esc(s)} <span>${m === null ? 'sem média' : (l.some(c => c.situacao === 'em_andamento') ? 'média parcial ' : 'média ') + num(m, 2)}${e.semestres.find(x => x.rotulo === s)?.atipico ? ', semestre atípico' : ''}</span></h3>${l.map(c => `<div class="disc"><div><b>${esc(c.nome)}</b><small>${esc(c.codigo)}${c.professor ? ', ' + esc(c.professor) : ''}</small></div><span class="v ch">${c.ch} h</span><b class="v" aria-label="${c.nota === null ? 'sem nota' : 'nota ' + num(c.nota)}">${num(c.nota)}</b><span class="st">${selo(c.situacao)}</span><button class="icone" type="button" data-acao="editar" data-id="${esc(c.id)}" aria-label="Editar ${esc(c.nome)}">${LAPIS}</button></div>`).join('')}</div>`; }).join('');
+  },
+  backup(e, ui) {
+    return `<p class="mudo">${ui.semDisco ? 'Este navegador não está guardando os dados. Salve um backup antes de sair.' : e.ultimoBackup ? `Último backup em ${dia(e.ultimoBackup, true)}.` : 'Você ainda não salvou um backup.'} Seus dados ficam só neste navegador; se ele for limpo, só o backup os traz de volta.</p><div class="linha" style="margin-top:14px"><button class="botao" type="button" data-acao="backup">Salvar backup</button><button class="botao leve" type="button" data-acao="restaurar">Restaurar</button><button class="botao leve" type="button" data-acao="copias">Cópias internas</button></div><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="apagar">Apagar meus dados</button></p>`;
+  },
+  regras(e) {
+    return `<p class="mudo">CR com as regras marcadas: <b style="color:var(--tinta)">${num(calcularCR(e).valor, 4)}</b> ${situacaoCR(e, true)}</p>${REGRAS.map(r => `<label class="regra"><input type="checkbox" data-regra="${r.chave}" ${e.regras[r.chave] ? 'checked' : ''}><span><b>${esc(r.titulo)}</b><br><span class="mudo"><span class="selo atencao">Não validada</span> ${esc(r.nota)}${r.url ? ` <a href="${r.url}">${esc(r.fonte)}</a>` : ''}</span></span></label>`).join('')}${FIXAS.map(f => `<p class="regra"><span></span><span>${esc(f.titulo)}<br><a class="mudo" href="${REGPG}">${esc(f.fonte)}</a></span></p>`).join('')}<p style="margin-top:8px"><button class="botao leve mini" type="button" data-acao="curso">Editar dados do curso</button></p>`;
+  },
+  aparencia: e => `<div class="linha">${[['sistema', 'Igual ao aparelho'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, t]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v}" aria-pressed="${e.tema === v}">${t}</button>`).join('')}</div>`,
+  alteracoes: e => e.alteracoes.length ? `<ul class="lista">${e.alteracoes.slice(0, 12).map(a => `<li>${esc(a.acao)}: ${esc(a.alvo)}<br><span class="mudo">${dia(a.em, true)}</span></li>`).join('')}</ul>` : '<p class="mudo">As mudanças aparecem aqui.</p>',
+};

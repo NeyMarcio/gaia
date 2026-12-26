@@ -1,0 +1,59 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { IDBFactory } from 'fake-indexeddb';
+import { linhas } from './amostra.js'; import { lerHistorico, titulo } from '../src/dados/leitor-historico.js'; import * as C from '../src/dados/comandos.js';
+import { calcularCR, progresso, crRecente, evolucao } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
+import { migrar } from '../src/dados/migracoes.js'; import { criarBackup, lerBackup, comparar } from '../src/dados/backup.js'; import { abrir, Conflito } from '../src/dados/armazenamento.js';
+const cheio = () => C.importar(estadoVazio(), lerHistorico(linhas)), nova = (x = {}) => ({ semestre: '2029.2', codigo: 'TST100', nome: 'Teste', ch: 60, nota: null, situacao: 'em_andamento', natureza: 'OB', professor: '', ...x });
+
+test('leitor: disciplinas, nomes quebrados, professores e quebra de página', () => {
+  const h = lerHistorico(linhas); assert.equal(h.cursadas.length, 7); assert.deepEqual(h.naoLidas, []);
+  assert.deepEqual(h.cursadas[1], { semestre: '2028.1', codigo: 'TSTB02', nome: 'Um Nome Bem Comprido Que Ocupa Duas Linhas', ch: 60, nota: 4, situacao: 'reprovada', natureza: 'OB', professor: 'Fulano da Silva' });
+  assert.equal(h.cursadas[2].professor, 'Fulano da Silva, Beltrana de Souza'); assert.equal(h.cursadas[3].nome, 'Estatistica I A'); assert.equal(h.cursadas[3].natureza, null); assert.equal(h.cursadas[4].nota, null);
+});
+test('leitor: totais, pendentes, índices e semestre atípico', () => {
+  const h = lerHistorico(linhas); assert.deepEqual(h.atipicos, ['2028.2']); assert.equal(h.curriculo.exigido.total, 500); assert.equal(h.curriculo.prazoMaximo, '2033.2');
+  assert.deepEqual(h.curriculo.pendentes.map(p => [p.codigo, p.ch, p.matriculado]), [['TST003', 60, false], ['TST007', 100, true]]); assert.equal(h.indices.cr, 6.75); assert.equal(h.indices.emitidoEm, '2030-01-10T09:05'); assert.deepEqual(h.curriculo.equivalencias, [{ cumpriu: 'TST010', por: 'TST001' }]);
+});
+test('leitor: não guarda dados pessoais', () => { const s = JSON.stringify(cheio()); assert.ok(!/ESTUDANTE|000\.000/i.test(s)); });
+test('leitor: recusa outro documento e denuncia linha estranha', () => {
+  assert.throws(() => lerHistorico(['Nota fiscal']), /não parece ser/); const l = [...linhas]; l.splice(l.indexOf('SEMINÁRIO'), 0, '2029.1 LINHA QUEBRADA'); assert.equal(lerHistorico(l).naoLidas.length, 1);
+});
+test('títulos em português', () => { assert.equal(titulo('SEMINÁRIOS DE PRÁTICAS DE GESTÃO II'), 'Seminários de Práticas de Gestão II'); assert.equal(titulo('MATEMATICA I'), 'Matematica I'); });
+test('CR: pesos, reprovação refeita, semestre atípico e regra de falta', () => {
+  const e = cheio(); assert.equal(calcularCR(e).valor, 7); assert.equal(calcularCR(e).fora[0].motivo, 'reprovação em semestre atípico');
+  assert.equal(+calcularCR(e, { regras: {} }).valor.toFixed(4), 5.8333); assert.equal(calcularCR(estadoVazio()).valor, null);
+  const f = C.salvarCursada(e, nova({ situacao: 'reprovada_falta', nota: 0 })); assert.ok(calcularCR(f).valor < 7); assert.equal(calcularCR(f, { regras: { ignorarReprovacaoAtipica: true, ignorarReprovacaoFalta: true } }).valor, 7);
+});
+test('CR recente, evolução e progresso', () => {
+  const e = cheio(); assert.deepEqual(crRecente(e).semestres, ['2028.1', '2028.2']); assert.equal(evolucao(e).at(-1).parcial, true); assert.equal(evolucao(e).at(-1).acumulado, 7); assert.equal(progresso(e).fracao, .48);
+  const f = C.salvarCursada(e, nova({ situacao: 'aprovada', nota: 9 })); assert.equal(progresso(f).horas, 300); assert.equal(progresso(f).extra, 60);
+});
+test('importar duas vezes não duplica e respeita sua edição', () => {
+  const h = lerHistorico(linhas), e = cheio(), p = C.planejarImportacao(e, h); assert.equal(p.novas.length, 0); assert.equal(p.iguais.length, 7);
+  const a = e.cursadas[0], f = C.salvarCursada(e, { ...a, nota: 9 }, a.id), q = C.planejarImportacao(f, h); assert.deepEqual(q.mudam.map(m => m.campos), [['nota']]);
+  assert.equal(C.importar(f, h, [a.id]).cursadas[0].nota, 9); assert.equal(C.importar(f, h).cursadas[0].nota, 8); assert.equal(q.conferencia[1].ok, false); assert.equal(q.conferencia[2].ok, true);
+});
+test('manual: valida, impede duplicata, arquiva e recupera; o estado original não muda', () => {
+  const e = estadoVazio(); assert.throws(() => C.salvarCursada(e, nova({ nota: 11, semestre: '26.2' })), x => !!x.erros.nota && !!x.erros.semestre);
+  const f = C.salvarCursada(e, nova()); assert.equal(e.cursadas.length, 0); assert.throws(() => C.salvarCursada(f, nova()), /já está/);
+  const g = C.arquivar(f, f.cursadas[0].id); assert.ok(g.cursadas[0].arquivadoEm); assert.equal(C.arquivar(g, f.cursadas[0].id, true).cursadas[0].arquivadoEm, null); assert.equal(g.alteracoes[0].acao, 'Arquivou');
+});
+test('backup: ida e volta idêntica, corrompido e versão futura', () => {
+  const e = cheio(), b = criarBackup(e, '2030-01-01'); assert.deepEqual(lerBackup(b).dados, e); assert.deepEqual(validar(e), []);
+  assert.throws(() => lerBackup(b.replace('"nota": 8', '"nota": 9')), /corrompido/); assert.throws(() => lerBackup('{'), /legível/); assert.throws(() => lerBackup('{}'), /não é um backup/);
+  assert.throws(() => lerBackup(criarBackup({ ...e, versao: VERSAO + 1 }, 'x')), /mais nova/); assert.equal(comparar(estadoVazio(), e).acrescenta.length, 7);
+});
+test('migração: aplica os passos em ordem sem alterar a origem', () => {
+  const o = { versao: 1, a: 1 }, r = migrar(o, { 1: x => ({ ...x, a: x.a + 1 }), 2: x => ({ ...x, a: x.a * 10 }) }, 3); assert.deepEqual(r, { versao: 3, a: 20 }); assert.equal(o.a, 1); assert.throws(() => migrar({ versao: 1 }, {}, 2), /converter/);
+});
+test('armazenamento: grava, recarrega e recusa outra aba desatualizada', async () => {
+  const idb = new IDBFactory(), a = await abrir({ idb }), b = await abrir({ idb }), e = await a.salvar(await a.carregar()); assert.equal(e.rev, 1);
+  const velho = { ...e, rev: 0 }; await assert.rejects(b.salvar(velho), Conflito); assert.equal((await b.carregar()).rev, 1);
+});
+test('armazenamento: dado inválido ou falha no meio não estraga o que estava salvo', async () => {
+  const idb = new IDBFactory(), a = await abrir({ idb }), e = await a.salvar(cheio()); await assert.rejects(a.salvar({ ...e, cursadas: [{}] }));
+  await assert.rejects(a.salvar({ ...e, tema: 'escuro' }, { motivo: Symbol('x') })); const r = await a.carregar(); assert.equal(r.rev, 1); assert.equal(r.tema, 'sistema'); assert.equal(r.cursadas.length, 7);
+});
+test('armazenamento: guarda cópia antes de substituir e limita as diárias', async () => {
+  const a = await abrir({ idb: new IDBFactory(), dias: 3 }); let e = await a.salvar(cheio(), { quando: '2030-01-01T10:00' }); for (let d = 2; d < 7; d++) e = await a.salvar(e, { quando: `2030-01-0${d}T10:00` });
+  await a.salvar(C.apagarTudo(e), { motivo: 'Antes de apagar', quando: '2030-01-07T10:00' }); const c = await a.copias(); assert.equal(c.filter(x => x.tipo === 'diaria').length, 3); assert.equal(c.find(x => x.tipo === 'seguranca').estado.cursadas.length, 7);
+});

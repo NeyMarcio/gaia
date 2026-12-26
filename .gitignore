@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+# dados pessoais nunca entram no repositório
+backups/
+*.pdf
+gaia-backup*.json
