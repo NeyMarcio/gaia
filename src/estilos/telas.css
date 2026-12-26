@@ -1,16 +1,15 @@
 main{padding:30px clamp(16px,2.6vw,44px) 48px;max-width:1480px;width:100%}
 h1{font-size:clamp(36px,3.800vw,52px);font-weight:600;letter-spacing:-.01em;margin-bottom:22px}h1:focus{outline:none}
-.folhas{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(56px,auto);grid-auto-flow:dense;gap:12px}
-.regiao{grid-column:span var(--c);grid-row:span var(--l);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:15px 18px;border-radius:0 26px 0 26px}
+.folhas{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(56px,auto);grid-auto-flow:dense;gap:16px}
+.regiao{grid-column:span var(--c);grid-row:span var(--l);position:relative;display:flex;flex-direction:column;padding:15px 18px;border-radius:0 26px 0 26px}
 .regiao h2{position:relative}
 .n1{background:var(--mata);color:var(--sobre-mata);}.n1 h2{font-size:24px;font-weight:600}
 .n2{background:var(--broto)}.n2 h2{font-size:20px;font-weight:600}
 .n3{border:1px solid var(--linha)}.n3 h2{font-size:17px;font-weight:500;color:var(--tinta2)}
 .corpo{position:relative;flex:1;display:flex;flex-direction:column;margin-top:8px}
-.ramo{position:absolute;right:10px;bottom:6px;width:46px;height:52px;pointer-events:none;stroke:var(--folha);stroke-width:2;fill:none;stroke-linecap:round}
-.ramo path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s}
-.ramo g{transform:scale(0) rotate(-40deg);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.ramo g path{fill:var(--folha);stroke:none}.ramo g:last-child path{fill:var(--ipe)}
-.regiao:hover .ramo path{stroke-dashoffset:0}.regiao:hover .ramo g{transform:none;transition-delay:.15s}.regiao:hover .ramo g:last-child{transition-delay:.25s}
+.grama{position:absolute;width:100%;height:100%;overflow:visible;pointer-events:none;fill:var(--folha)}
+.grama path:nth-child(2){fill:color-mix(in oklab,var(--folha) 62%,var(--mata))}.grama path:nth-child(3){fill:color-mix(in oklab,var(--folha) 72%,var(--ipe))}
+.regiao:hover{z-index:1}
 .mes{flex:1;margin-top:14px;display:grid;grid-template:repeat(6,1fr)/repeat(7,minmax(0,1fr));gap:5px}
 .mes i{border-radius:0 9px 0 9px;background:color-mix(in srgb,var(--broto) 45%,transparent);transition:background .5s,border-radius .5s}.mes i:hover{background:var(--folha);border-radius:9px 0 9px 0;transition-duration:.1s}
 .brotar .regiao{animation:brotar .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*40ms)}

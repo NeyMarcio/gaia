@@ -7,7 +7,7 @@
 .cores div{min-height:190px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.35}.cores b{font:600 20px/1.2 var(--titulo)}.cores span{font-size:14px}
 .cores div:first-child{border-radius:0 0 0 40px}.cores div:last-child{border-radius:0 40px 0 0}
 .tipos>div{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--linha)}.tipos small{font-size:14px;color:var(--tinta2)}
-.niveis{display:grid;grid-template-columns:2fr 1.400fr 1fr;gap:12px;align-items:end}.niveis .regiao{grid-column:auto;grid-row:auto;min-height:130px}.niveis .n1{min-height:210px}.niveis .n2{min-height:170px}.niveis p{margin-top:8px;font-size:15px;line-height:1.4;max-width:34ch}
+.niveis{display:grid;grid-template-columns:2fr 1.400fr 1fr;gap:16px;align-items:end}.niveis .regiao{grid-column:auto;grid-row:auto;min-height:130px}.niveis .n1{min-height:210px}.niveis .n2{min-height:170px}.niveis p{margin-top:8px;font-size:15px;line-height:1.4;max-width:34ch}
 .regras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.regras h3{font-size:20px;font-weight:600;margin-bottom:6px}.regras p{color:var(--tinta2)}
 @media(max-width:1000px){.cores{grid-template-columns:1fr 1fr}.cores div{min-height:130px}.cores div:first-child{grid-column:1/-1;border-radius:0 40px 0 0}.cores div:last-child{grid-column:1/-1;min-height:96px;border-radius:0 0 0 40px}}
 @media(min-width:640px) and (max-width:1000px){.regiao{padding:13px 12px}.n1 h2{font-size:22px}.n2 h2{font-size:18px}.n3 h2{font-size:16px}}
@@ -22,6 +22,6 @@
   nav{position:fixed;z-index:2;inset:auto 0 0;display:flex;gap:0;background:var(--mata);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
   nav a{flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-height:60px;padding:0 2px;font-size:13px;line-height:1.1;letter-spacing:-.02em;border-radius:0 14px 0 14px}
   nav a .marcador,nav a.extra{display:none}
-  main{padding:22px 16px 32px}.folhas{grid-auto-rows:auto;gap:10px}.regiao{grid-column:1/-1;grid-row:auto;min-height:112px}.meia{grid-column:span 6}.alta{min-height:330px}.n1{min-height:140px}
+  main{padding:22px 16px 32px}.folhas{grid-auto-rows:auto;gap:14px}.regiao{grid-column:1/-1;grid-row:auto;min-height:112px}.meia{grid-column:span 6}.alta{min-height:330px}.n1{min-height:140px}
   .tipos>div{grid-template-columns:1fr;gap:2px}.niveis,.regras{grid-template-columns:1fr}
 }

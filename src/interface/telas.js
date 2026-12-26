@@ -2,6 +2,7 @@
 import { $ } from './util.js';
 import { areas, breve } from './areas.js';
 import { plantar, crescer } from './plantas.js';
+import { gramar } from './grama.js';
 const icone={painel:'<path d="M12 21v-9M12 12C7 12 4 9 4 4c5 0 8 3 8 8zM12 15c0-4 3-7 8-7 0 5-3 7-8 7z"/>',disciplinas:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',calendario:'<path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V8M15.500 3.500V8"/>',desempenho:'<path d="M4 20h16M7 20v-5M12 20V9M17 20V4"/>',historico:'<path d="M12 7v5l3 2M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/>',ajustes:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',identidade:'<path d="M5 19C4 10 9 4 20 4c0 11-6 16-15 15zM5 19l8-8"/>'};
 const mes = '<div class="mes" aria-hidden="true">' + '<i></i>'.repeat(42) + '</div>';
 const telas = {
@@ -13,13 +14,12 @@ const telas = {
   ajustes: ['Ajustes', [['Backup e restauração', 5, 5, 'n1', 'backup'], ['Regras da UFBA', 7, 8, 'n3', 'regras'], ['Aparência', 5, 3, 'n3', 'aparencia'], ['Histórico de alterações', 12, 3, 'n3', 'alteracoes']]],
   identidade: ['Identidade visual'],
 };
-const sprig=`<svg class="ramo" viewBox="0 0 46 52" aria-hidden="true"><path pathLength="1" d="M40 52C38 40 32 32 22 24"/><g><g></g></g></svg>`.replace('<g><g></g></g>',`<g style="transform-origin:35px 38px"><path transform="translate(35 38) rotate(28)" d="M0 0C-9 -5 -9 -17 2 -26C9 -18 8 -5 0 0z"/></g><g style="transform-origin:22px 24px"><path transform="translate(22 24) rotate(-46) scale(.85)" d="M0 0C-9 -5 -9 -17 2 -26C9 -18 8 -5 0 0z"/></g>`);
 const folhinha = '<path d="M0 0C-9 -5 -9 -17 2 -26C9 -18 8 -5 0 0z"/>';
 export function montar() {
   $('menu').innerHTML = Object.keys(telas).map(k => `<a href="#${k}"${k === 'ajustes' || k === 'identidade' ? ' class="extra"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${icone[k]}</svg><span>${telas[k][0].split(' ')[0]}</span><svg class="marcador" viewBox="-11 -28 22 30" aria-hidden="true">${folhinha}</svg></a>`).join('');
   $('tema').insertAdjacentHTML('beforebegin', '<a class="topo" href="#identidade">Identidade</a><a class="topo" href="#ajustes">Ajustes</a>');
-  $('tela').innerHTML = Object.entries(telas).map(([k, [nome, rs]]) => `<section data-tela="${k}" aria-label="${nome}" hidden><h1 tabindex="-1">${nome}</h1>${rs ? `<div class="folhas">${rs.map(([n, c, l, cl, area = ''], i) => `<div class="regiao ${cl}" style="--c:${c};--l:${l};--i:${i}"><h2>${n}</h2>${area.startsWith('<') ? area : `<div class="corpo${area ? ' a-' + area : ''}" ${area ? `data-area="${area}"` : ''}>${area ? '' : breve()}</div>`}${area ? '' : sprig}</div>`).join('')}</div>` : $('identidade').innerHTML}</section>`).join('');
-  document.querySelectorAll('[data-planta]').forEach(plantar);
+  $('tela').innerHTML = Object.entries(telas).map(([k, [nome, rs]]) => `<section data-tela="${k}" aria-label="${nome}" hidden><h1 tabindex="-1">${nome}</h1>${rs ? `<div class="folhas">${rs.map(([n, c, l, cl, area = ''], i) => `<div class="regiao ${cl}" style="--c:${c};--l:${l};--i:${i}"><h2>${n}</h2>${area.startsWith('<') ? area : `<div class="corpo${area ? ' a-' + area : ''}" ${area ? `data-area="${area}"` : ''}>${area ? '' : breve()}</div>`}</div>`).join('')}</div>` : $('identidade').innerHTML}</section>`).join('');
+  document.querySelectorAll('[data-planta]').forEach(plantar); gramar($('tela').querySelectorAll('.regiao'));
 }
 export function preencher(estado, ui) {
   for (const d of document.querySelectorAll('[data-area]')) { const foco = d.contains(document.activeElement) ? document.activeElement : null, id = foco && { ...foco.dataset }; const aberto = d.querySelector('details')?.open;

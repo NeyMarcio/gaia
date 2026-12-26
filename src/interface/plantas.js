@@ -66,7 +66,7 @@ const veios=(t,am,det,sem)=>{const r=sorte(sem*104729+7),h=[],n=Math.round(t.n*d
   return h.join('')};
 const aneis=am=>{const o=am.at(-1),L=(o.a+o.b)/2,g=Math.atan2(o.n[1],o.n[0])*180/Math.PI;
   return`<g class="corte" data-x="${o.x}" data-y="${o.y}" data-r="${g}"><ellipse class="c-casca" rx="${L+1}" ry="${L*.46+1}"/><ellipse class="c-face" rx="${L-3}" ry="${L*.46-2.500}"/>${[.74,.52,.32,.13].map((k,i)=>`<ellipse class="c-anel" cx="${i*.7}" rx="${(L-3)*k}" ry="${(L*.46-2.500)*k}"/>`).join('')}<path class="c-anel" d="M1 0L${L*.55} ${-L*.13}M-1 1L${-L*.42} ${L*.17}"/></g>`};
-const plantas=[];let rato={x:-9e3,y:-9e3,vx:0,vy:0},nid=0;
+const plantas=[],aCadaQuadro=[];let rato={x:-9e3,y:-9e3,vx:0,vy:0},nid=0;
 const dCurva=p=>{let s=`M${p[0].X.toFixed(1)} ${p[0].Y.toFixed(1)}`;for(let i=1;i<p.length;i+=3)s+=`C${[0,1,2].map(j=>p.at(i+j).X.toFixed(1)+' '+p.at(i+j).Y.toFixed(1)).join(' ')}`;return s};
 const ponto=(p,t)=>{const n=(p.length-1)/3,k=Math.min(n-1,Math.floor(t*n)),u=t*n-k,v=1-u,[a,b,c,d]=p.slice(k*3,k*3+4),f=e=>v**3*a[e]+3*v*v*u*b[e]+3*v*u*u*c[e]+u**3*d[e];return[f('X'),f('Y')]};
 const traco=(e,g)=>{e.style.display=g<=.004?'none':'';e.setAttribute('stroke-dasharray',g>=1?'none':`${g} 2`)};
@@ -127,5 +127,5 @@ addEventListener('pointermove',mover,{passive:true});addEventListener('pointerdo
 document.documentElement.addEventListener('pointerleave',()=>{rato={x:-9e3,y:-9e3,vx:0,vy:0}});
 addEventListener('pointerup',e=>{if(e.pointerType==='touch')rato={x:-9e3,y:-9e3,vx:0,vy:0}});
 
-const animar=()=>{if(!calmo){let antes=performance.now();const passo=t=>{const dt=Math.min(.032,Math.max(0,(t-antes)/1000));antes=t;for(const p of plantas)if(p.visivel)quadro(p,t,dt);rato.vx*=.88;rato.vy*=.88;requestAnimationFrame(passo)};requestAnimationFrame(passo)}};
-export{plantar,crescer,animar,calmo};
+const animar=()=>{if(!calmo){let antes=performance.now();const passo=t=>{const dt=Math.min(.032,Math.max(0,(t-antes)/1000));antes=t;for(const p of plantas)if(p.visivel)quadro(p,t,dt);for(const f of aCadaQuadro)f(t/1000,dt);rato.vx*=.88;rato.vy*=.88;requestAnimationFrame(passo)};requestAnimationFrame(passo)}};
+export{plantar,crescer,animar,calmo,rato,sorte,lim,suave,aCadaQuadro};
