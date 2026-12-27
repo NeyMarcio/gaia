@@ -3,8 +3,8 @@
   "version": "0.2.0",
   "description": "Gestão acadêmica pessoal, sem servidor",
   "scripts": {
-    "test": "node --test testes/*.test.js",
-    "build": "node build.mjs"
+    "test": "node cursos.mjs && node --test testes/*.test.js",
+    "build": "node cursos.mjs && node build.mjs"
   },
   "repository": {
     "type": "git",

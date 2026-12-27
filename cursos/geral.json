@@ -1,0 +1,20 @@
+{
+  "curso": "Gerais, para qualquer curso",
+  "nomesNoHistorico": [],
+  "areas": {
+    "Pesquisa e prática": ["pesquisa", "iniciação científica", "metodologia científica", "metodologia do trabalho", "estágio", "internato", "conclusão de curso", "TCC", "monografia"],
+    "Computação": ["computaç", "computad", "programação", "algoritm", "software", "compilador", "banco de dados", "redes de comput", "sistemas operaciona", "sistemas de inform", "sistemas distribu", "inteligência artificial", "estrutura de dados", "informátic"],
+    "Direito": ["direito", "jurídic", "legislação", "processo civil", "processo penal", "processo do trabalho", "criminolog", "constitucional"],
+    "Educação": ["pedagog", "pedagóg", "didátic", "ensino", "educaç", "currículo", "libras"],
+    "Saúde": ["saúde", "médic", "medicina", "clínic", "cirurg", "enferm", "farmac", "patolog", "anatom", "fisiolog", "semiolog", "epidemiolog", "nutriç", "odonto", "terap", "pediatr", "psiquiatr", "imunolog", "parasitolog"],
+    "Biologia": ["biolog", "genétic", "ecolog", "zoolog", "botânic", "celular", "histolog", "embriolog", "bioquímic", "microbiolog"],
+    "Engenharias": ["engenharia", "resistência dos materiais", "mecânica dos fluidos", "mecânica dos sólidos", "mecânica dos solos", "desenho técnico", "estruturas", "circuitos", "eletrôn", "hidráulic", "concreto", "topograf", "termodinâm", "construção"],
+    "Química": ["químic"],
+    "Física": ["física", "mecânica", "óptica", "eletromagnet", "ondas"],
+    "Matemática e estatística": ["matemátic", "cálculo", "álgebra", "geometria", "estatístic", "probabilidade", "equações", "numéric"],
+    "Administração e economia": ["administra", "econom", "econôm", "macroeconom", "microeconom", "contab", "contáb", "financ", "finanç", "marketing", "empreended", "gestão", "orçament", "mercado"],
+    "Letras e línguas": ["literatura", "linguístic", "língua", "latim", "grego", "português", "inglês", "espanhol", "francês", "redação", "produção de texto", "semântic", "fonétic", "morfolog"],
+    "Artes e comunicação": ["arte", "músic", "teatro", "dança", "desenho", "design", "comunicaç", "jornalis", "cinema", "audiovisual", "fotograf", "estética", "arquitet", "urbanis"],
+    "Humanas e sociais": ["filosof", "sociolog", "antropolog", "antropológ", "histór", "psicolog", "geograf", "polític", "ética", "sociedade", "cultura"]
+  }
+}

@@ -2,7 +2,7 @@
 import { noEscuro, esc, num, inteiro, plural, dia } from './util.js';
 import { calcularCR, mesmoCR, progresso, evolucao, crRecente, reprovacoes, ativas, semestresCom, professores, agrupar, porCarga } from '../dominio/cr.js';
 import { SITUACOES, NATUREZAS, REGRAS, FIXAS, REGPG } from '../conteudo/regras-ufba.js';
-import { areaDe, areasDe, areaAutomatica, conjuntoDe, disciplinas, CONJUNTOS, OUTRAS } from '../conteudo/areas-tema.js';
+import { areaDe, areasDe, areaAutomatica, conjuntoDe, conjuntoDoCurso, disciplinas, CONJUNTOS, OUTRAS } from '../conteudo/areas-tema.js';
 import { projetar, mediaNecessaria, paraCima } from '../dominio/projecao.js';
 import { preverFormatura } from '../dominio/formatura.js';
 import { destaques } from '../dominio/destaques.js';
@@ -119,7 +119,7 @@ export const areas = {
   aparencia: e => `<div class="linha" role="group" aria-label="Tema">${[['sistema', `Igual ao aparelho${e.tema === 'sistema' ? `, ${noEscuro() ? 'escuro' : 'claro'} agora` : ''}`], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, t]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v}" aria-pressed="${e.tema === v}">${t}</button>`).join('')}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e.daltonismo ? 'checked' : ''}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${['aprovada', 'em_andamento', 'reprovada'].map(selo).join('')}</p>`,
   resumoAreas(e) {
     const l = disciplinas(e), sem = l.filter(d => areaDe(e, d) === OUTRAS).length, c = e.curriculo.curso;
-    return `<p>${esc(CONJUNTOS[conjuntoDe(e)].nome)}${e.areasProprias.length ? `, mais ${plural(e.areasProprias.length, 'área sua', 'áreas suas')}` : ''}</p><p class="mudo">${e.conjunto ? 'Escolhidas por você.' : c ? `Escolhidas pelo curso do histórico: ${esc(c)}.` : 'Padrão da GAIA. Para trocar, abra a organização.'} ${l.length ? sem ? `${plural(sem, 'disciplina está', 'disciplinas estão')} em Outras.` : 'Todas as disciplinas têm área.' : ''}</p><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="organizar">Organizar áreas</button></p>`;
+    return `<p>${esc(CONJUNTOS[conjuntoDe(e)].nome)}${e.areasProprias.length ? `, mais ${plural(e.areasProprias.length, 'área sua', 'áreas suas')}` : ''}</p><p class="mudo">${e.conjunto ? 'Escolhidas por você.' : c ? conjuntoDoCurso(c) ? `Escolhidas pelo curso do histórico: ${esc(c)}.` : `Ainda não há áreas prontas para ${esc(c)}. Estas são gerais; ajuste ao seu curso.` : 'Padrão da GAIA. Para trocar, abra a organização.'} ${l.length ? sem ? `${plural(sem, 'disciplina está', 'disciplinas estão')} em Outras.` : 'Todas as disciplinas têm área.' : ''}</p><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="organizar">Organizar áreas</button></p>`;
   },
   organizar(e, ui) {
     const cj = conjuntoDe(e), nomes = areasDe(e), todas = disciplinas(e).map(d => ({ ...d, area: areaDe(e, d), auto: areaAutomatica(e, d) })), f = nomes.includes(ui.filtroArea) ? ui.filtroArea : '', l = f ? todas.filter(d => d.area === f) : todas, n = a => todas.filter(d => d.area === a).length;

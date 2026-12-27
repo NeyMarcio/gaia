@@ -8,7 +8,7 @@ Sistema pessoal de gestão acadêmica. Roda no navegador, sem servidor e sem log
 - Preenchimento manual: adicionar, editar, arquivar e desfazer.
 - CR calculado e comparado com o do SIGAA, evolução por semestre e progresso do curso.
 - Análises por área, carga horária, semestre e professor, com destaques que mostram os dados usados.
-- Desempenho por área, com conjuntos por curso (Administração e um geral, para qualquer curso), áreas próprias e correção que acompanha disciplinas de nome parecido.
+- Desempenho por área, com áreas por curso (hoje, Administração; os outros começam com áreas gerais), áreas próprias e correção que acompanha disciplinas de nome parecido.
 - Projeção do CR final, média necessária para uma meta e simulador de notas, com o erro do método medido nos semestres passados.
 - Semestre de formatura estimado pelo ritmo de horas aprovadas.
 - Tema claro e escuro, e cores para daltonismo que valem para todos os tipos e graus.
@@ -19,6 +19,10 @@ Sistema pessoal de gestão acadêmica. Roda no navegador, sem servidor e sem log
 
 Abra `index.html` no navegador. Ele é gerado; não edite à mão.
 
+## Acrescentar o seu curso
+
+As áreas de cada curso ficam em um arquivo de texto na pasta [`cursos`](cursos/README.md). Copie o de Administração, troque pelas áreas do seu curso e envie um pull request. Não é preciso mexer no código.
+
 ## Desenvolver
 
 ```
@@ -27,6 +31,7 @@ npm test
 npm run build
 ```
 
+- `cursos`: áreas de cada curso, uma por arquivo
 - `src/dominio`: cálculos puros
 - `src/dados`: modelo, validação, migração, armazenamento, backup, leitor de PDF
 - `src/conteudo`: regras da UFBA, com fonte e situação de validação

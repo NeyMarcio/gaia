@@ -58514,46 +58514,325 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   var mediaNecessaria = (p3, meta) => p3.horas ? (meta * (p3.horasFeitas + p3.horas) - p3.pontos) / p3.horas : null;
   var paraCima = (v3) => Math.ceil(v3 * 10 - 1e-9) / 10;
 
+  // src/conteudo/cursos.gerado.js
+  var CURSOS = {
+    "administracao": {
+      "curso": "Administração",
+      "nomesNoHistorico": [
+        "Administração"
+      ],
+      "areas": {
+        "Direito": [
+          "direito",
+          "legislação",
+          "jurídica",
+          "jurídico",
+          "tributári"
+        ],
+        "Setor público": [
+          "finanças públicas",
+          "política pública",
+          "políticas públicas",
+          "governamental",
+          "gestão pública",
+          "administração pública",
+          "administração política",
+          "estado e sociedade"
+        ],
+        "Finanças e contabilidade": [
+          "financeir",
+          "finanças",
+          "contab",
+          "contáb",
+          "custos",
+          "orçament",
+          "investimento"
+        ],
+        "Marketing": [
+          "mercadológic",
+          "marketing",
+          "consumidor",
+          "vendas"
+        ],
+        "Gestão de pessoas": [
+          "pessoas",
+          "recursos humanos",
+          "diversidade",
+          "liderança"
+        ],
+        "Estratégia e negócios": [
+          "estratég",
+          "empreended",
+          "negócio",
+          "inovação"
+        ],
+        "Tecnologia": [
+          "informátic",
+          "sistemas de inform",
+          "sistemas operaciona",
+          "software",
+          "algoritm",
+          "redes de comput",
+          "tecnolog",
+          "computac",
+          "computaç",
+          "automação",
+          "programação"
+        ],
+        "Pesquisa e prática": [
+          "pesquisa",
+          "iniciação científica",
+          "métodos qualitativos",
+          "metodologia",
+          "seminário de prática",
+          "seminários de prática",
+          "estágio",
+          "conclusão de curso",
+          "TCC"
+        ],
+        "Operações e projetos": [
+          "produção",
+          "operaç",
+          "operac",
+          "logístic",
+          "qualidade",
+          "projetos"
+        ],
+        "Métodos quantitativos": [
+          "matemátic",
+          "estatístic",
+          "quantitativ",
+          "cálculo"
+        ],
+        "Economia": [
+          "econom",
+          "econôm",
+          "macroeconom",
+          "microeconom"
+        ],
+        "Comunicação": [
+          "comunicação",
+          "redação",
+          "português",
+          "inglês",
+          "espanhol",
+          "libras"
+        ],
+        "Organizações": [
+          "organizaç",
+          "administrador",
+          "introdução à administração",
+          "teoria da administração",
+          "teoria geral da administração",
+          "teorias da administração"
+        ],
+        "Humanidades": [
+          "filosof",
+          "psicolog",
+          "sociolog",
+          "antropolog",
+          "antropológ",
+          "ética"
+        ]
+      }
+    },
+    "geral": {
+      "curso": "Gerais, para qualquer curso",
+      "nomesNoHistorico": [],
+      "areas": {
+        "Pesquisa e prática": [
+          "pesquisa",
+          "iniciação científica",
+          "metodologia científica",
+          "metodologia do trabalho",
+          "estágio",
+          "internato",
+          "conclusão de curso",
+          "TCC",
+          "monografia"
+        ],
+        "Computação": [
+          "computaç",
+          "computad",
+          "programação",
+          "algoritm",
+          "software",
+          "compilador",
+          "banco de dados",
+          "redes de comput",
+          "sistemas operaciona",
+          "sistemas de inform",
+          "sistemas distribu",
+          "inteligência artificial",
+          "estrutura de dados",
+          "informátic"
+        ],
+        "Direito": [
+          "direito",
+          "jurídic",
+          "legislação",
+          "processo civil",
+          "processo penal",
+          "processo do trabalho",
+          "criminolog",
+          "constitucional"
+        ],
+        "Educação": [
+          "pedagog",
+          "pedagóg",
+          "didátic",
+          "ensino",
+          "educaç",
+          "currículo",
+          "libras"
+        ],
+        "Saúde": [
+          "saúde",
+          "médic",
+          "medicina",
+          "clínic",
+          "cirurg",
+          "enferm",
+          "farmac",
+          "patolog",
+          "anatom",
+          "fisiolog",
+          "semiolog",
+          "epidemiolog",
+          "nutriç",
+          "odonto",
+          "terap",
+          "pediatr",
+          "psiquiatr",
+          "imunolog",
+          "parasitolog"
+        ],
+        "Biologia": [
+          "biolog",
+          "genétic",
+          "ecolog",
+          "zoolog",
+          "botânic",
+          "celular",
+          "histolog",
+          "embriolog",
+          "bioquímic",
+          "microbiolog"
+        ],
+        "Engenharias": [
+          "engenharia",
+          "resistência dos materiais",
+          "mecânica dos fluidos",
+          "mecânica dos sólidos",
+          "mecânica dos solos",
+          "desenho técnico",
+          "estruturas",
+          "circuitos",
+          "eletrôn",
+          "hidráulic",
+          "concreto",
+          "topograf",
+          "termodinâm",
+          "construção"
+        ],
+        "Química": [
+          "químic"
+        ],
+        "Física": [
+          "física",
+          "mecânica",
+          "óptica",
+          "eletromagnet",
+          "ondas"
+        ],
+        "Matemática e estatística": [
+          "matemátic",
+          "cálculo",
+          "álgebra",
+          "geometria",
+          "estatístic",
+          "probabilidade",
+          "equações",
+          "numéric"
+        ],
+        "Administração e economia": [
+          "administra",
+          "econom",
+          "econôm",
+          "macroeconom",
+          "microeconom",
+          "contab",
+          "contáb",
+          "financ",
+          "finanç",
+          "marketing",
+          "empreended",
+          "gestão",
+          "orçament",
+          "mercado"
+        ],
+        "Letras e línguas": [
+          "literatura",
+          "linguístic",
+          "língua",
+          "latim",
+          "grego",
+          "português",
+          "inglês",
+          "espanhol",
+          "francês",
+          "redação",
+          "produção de texto",
+          "semântic",
+          "fonétic",
+          "morfolog"
+        ],
+        "Artes e comunicação": [
+          "arte",
+          "músic",
+          "teatro",
+          "dança",
+          "desenho",
+          "design",
+          "comunicaç",
+          "jornalis",
+          "cinema",
+          "audiovisual",
+          "fotograf",
+          "estética",
+          "arquitet",
+          "urbanis"
+        ],
+        "Humanas e sociais": [
+          "filosof",
+          "sociolog",
+          "antropolog",
+          "antropológ",
+          "histór",
+          "psicolog",
+          "geograf",
+          "polític",
+          "ética",
+          "sociedade",
+          "cultura"
+        ]
+      }
+    }
+  };
+
   // src/conteudo/areas-tema.js
-  var ADMINISTRACAO = [
-    ["Direito", /\bdireito|legislac|juridic|tributari/],
-    ["Setor público", /financas publicas|politicas? publicas?|governamental|gestao publica|administracao (publica|politica)|estado e sociedade/],
-    ["Finanças e contabilidade", /financeir|financas|contab|custos|orcament|investimento/],
-    ["Marketing", /mercadologic|marketing|consumidor|\bvendas/],
-    ["Gestão de pessoas", /\bpessoas|recursos humanos|diversidade|lideranca/],
-    ["Estratégia e negócios", /estrateg|empreended|negocio|inovacao/],
-    ["Tecnologia", /informatic|sistemas (de inform|operaciona)|software|algoritm|redes de comput|tecnolog|computac|automacao|programacao/],
-    ["Pesquisa e prática", /pesquisa|iniciacao cientifica|metodos qualitativos|metodologia|seminarios? de pratica|estagio|conclusao de curso|\btcc\b/],
-    ["Operações e projetos", /producao|operac|logistic|qualidade|projetos/],
-    ["Métodos quantitativos", /matematic|estatistic|quantitativ|calculo/],
-    ["Economia", /econom/],
-    ["Comunicação", /comunicac|redacao|portugues|ingles|espanhol|libras/],
-    ["Organizações", /organizac|administrador|introducao a administracao|teorias? .*administra/],
-    ["Humanidades", /filosof|psicolog|sociolog|antropolog|\betica/]
-  ];
-  var GERAIS = [
-    ["Pesquisa e prática", /pesquisa|iniciacao cientifica|metodologia (cientifica|do trabalho)|estagio|internato|conclusao de curso|\btcc\b|monografia/],
-    ["Computação", /computac|programac|algoritm|software|compilador|banco de dados|redes de comput|sistemas (operaciona|de inform|distribu)|inteligencia artificial|estrutura de dados|informatic/],
-    ["Direito", /direito|juridic|legislac|processo (civil|penal|do trabalho)|criminolog|constituc/],
-    ["Educação", /pedagog|didatic|\bensino\b|educac|curriculo|libras/],
-    ["Saúde", /saude|medic|clinic|cirurg|enferm|farmac|patolog|anatom|fisiolog|semiolog|epidemiolog|nutric|odonto|terapeut|pediatr|psiquiatr|imunolog|parasitolog/],
-    ["Biologia", /biolog|genetic|ecolog|zoolog|botanic|celular|histolog|embriolog|bioquimic|microbiolog/],
-    ["Engenharias", /engenharia|resistencia dos materiais|mecanica dos (fluidos|solidos|solos)|desenho tecnico|estruturas|circuitos|eletron|hidraulic|concreto|topograf|termodinamic|construcao/],
-    ["Química", /quimic/],
-    ["Física", /\bfisica\b|mecanica|optica|eletromagnet|ondas/],
-    ["Matemática e estatística", /matematic|calculo|algebra|geometria|estatistic|probabilidade|equacoes|numeric/],
-    ["Administração e economia", /administra|econom|contab|financ|marketing|empreended|gestao|orcament|mercado/],
-    ["Letras e línguas", /literatura|linguistic|\blingua|latim|grego|portugues|ingles|espanhol|frances|redacao|producao de texto|semantic|fonetic|morfolog/],
-    ["Artes e comunicação", /\barte|music|teatro|danca|desenho|design|comunicac|jornalis|cinema|audiovisual|fotograf|estetica|arquitet|urbanis/],
-    ["Humanas e sociais", /filosof|sociolog|antropolog|histor|psicolog|geograf|politic|\betica|sociedade|cultura/]
-  ];
-  var OUTRAS = "Outras";
-  var CONJUNTOS = { administracao: { nome: "Administração", regras: ADMINISTRACAO }, geral: { nome: "Gerais, para qualquer curso", regras: GERAIS }, minhas: { nome: "Só as que eu criar", regras: [] } };
-  var ordenar = (l3) => [...new Set(l3)].filter((a3) => a3 !== OUTRAS).sort((a3, b3) => a3.localeCompare(b3, "pt-BR")).concat(OUTRAS);
-  var AREAS = ordenar(ADMINISTRACAO.map((r3) => r3[0]));
   var simples = (s3) => (s3 ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  var areaSugerida = (nome, conjunto = "administracao") => CONJUNTOS[conjunto].regras.find(([, r3]) => r3.test(simples(nome)))?.[0] ?? OUTRAS;
-  var conjuntoDe = (e3) => e3.conjunto ?? (!e3.curriculo?.curso || /administra/.test(simples(e3.curriculo.curso)) ? "administracao" : "geral");
+  var regra = (termos) => new RegExp(`(?:^|[^a-z0-9])(?:${termos.map((t3) => simples(t3).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")).join("|")})`);
+  var OUTRAS = "Outras";
+  var CONJUNTOS = Object.fromEntries([...Object.entries(CURSOS).sort(([a3, x3], [b3, y3]) => (a3 === "geral") - (b3 === "geral") || x3.curso.localeCompare(y3.curso, "pt-BR")).map(([k3, c3]) => [k3, { nome: c3.curso, regras: Object.entries(c3.areas).map(([a3, t3]) => [a3, regra(t3)]), codigos: c3.disciplinas ?? {}, cursos: c3.nomesNoHistorico.map(simples) }]), ["minhas", { nome: "Só as que eu criar", regras: [], codigos: {}, cursos: [] }]]);
+  var ordenar = (l3) => [...new Set(l3)].filter((a3) => a3 !== OUTRAS).sort((a3, b3) => a3.localeCompare(b3, "pt-BR")).concat(OUTRAS);
+  var AREAS = ordenar(CONJUNTOS.administracao.regras.map((r3) => r3[0]));
+  var areaSugerida = (nome, conjunto = "administracao", codigo = null) => CONJUNTOS[conjunto].codigos[codigo] ?? CONJUNTOS[conjunto].regras.find(([, r3]) => r3.test(simples(nome)))?.[0] ?? OUTRAS;
+  function conjuntoDoCurso(curso) {
+    const n5 = simples(curso), l3 = Object.entries(CONJUNTOS).flatMap(([k3, c3]) => c3.cursos.filter((t3) => n5 === t3 || n5.startsWith(t3 + " ")).map((t3) => [t3.length, k3])).sort((a3, b3) => b3[0] - a3[0]);
+    return l3[0]?.[1] ?? null;
+  }
+  var conjuntoDe = (e3) => e3.conjunto && Object.hasOwn(CONJUNTOS, e3.conjunto) ? e3.conjunto : !e3.curriculo?.curso ? "administracao" : conjuntoDoCurso(e3.curriculo.curso) ?? "geral";
   var areasDe = (e3) => ordenar([...CONJUNTOS[conjuntoDe(e3)].regras.map((r3) => r3[0]), ...e3.areasProprias ?? [], ...Object.values(e3.areas ?? {})]);
   function disciplinas(e3) {
     const m3 = /* @__PURE__ */ new Map();
@@ -58573,7 +58852,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       const s3 = semelhanca(d3.nome, c3.nome);
       if (s3 >= 0.6 && s3 > (melhor?.s ?? 0)) melhor = { s: s3, area: d3.area, modelo: d3.nome };
     }
-    return melhor ?? { area: areaSugerida(c3.nome, conjuntoDe(e3)), modelo: null };
+    return melhor ?? { area: areaSugerida(c3.nome, conjuntoDe(e3), c3.codigo), modelo: null };
   }
   var areaDe = (e3, c3) => e3.areas?.[c3.codigo] ?? areaAutomatica(e3, c3).area;
 
@@ -58788,7 +59067,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     aparencia: (e3) => `<div class="linha" role="group" aria-label="Tema">${[["sistema", `Igual ao aparelho${e3.tema === "sistema" ? `, ${noEscuro() ? "escuro" : "claro"} agora` : ""}`], ["claro", "Claro"], ["escuro", "Escuro"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`).join("")}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
     resumoAreas(e3) {
       const l3 = disciplinas(e3), sem = l3.filter((d3) => areaDe(e3, d3) === OUTRAS).length, c3 = e3.curriculo.curso;
-      return `<p>${esc(CONJUNTOS[conjuntoDe(e3)].nome)}${e3.areasProprias.length ? `, mais ${plural(e3.areasProprias.length, "área sua", "áreas suas")}` : ""}</p><p class="mudo">${e3.conjunto ? "Escolhidas por você." : c3 ? `Escolhidas pelo curso do histórico: ${esc(c3)}.` : "Padrão da GAIA. Para trocar, abra a organização."} ${l3.length ? sem ? `${plural(sem, "disciplina está", "disciplinas estão")} em Outras.` : "Todas as disciplinas têm área." : ""}</p><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="organizar">Organizar áreas</button></p>`;
+      return `<p>${esc(CONJUNTOS[conjuntoDe(e3)].nome)}${e3.areasProprias.length ? `, mais ${plural(e3.areasProprias.length, "área sua", "áreas suas")}` : ""}</p><p class="mudo">${e3.conjunto ? "Escolhidas por você." : c3 ? conjuntoDoCurso(c3) ? `Escolhidas pelo curso do histórico: ${esc(c3)}.` : `Ainda não há áreas prontas para ${esc(c3)}. Estas são gerais; ajuste ao seu curso.` : "Padrão da GAIA. Para trocar, abra a organização."} ${l3.length ? sem ? `${plural(sem, "disciplina está", "disciplinas estão")} em Outras.` : "Todas as disciplinas têm área." : ""}</p><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="organizar">Organizar áreas</button></p>`;
     },
     organizar(e3, ui3) {
       const cj = conjuntoDe(e3), nomes = areasDe(e3), todas = disciplinas(e3).map((d3) => ({ ...d3, area: areaDe(e3, d3), auto: areaAutomatica(e3, d3) })), f3 = nomes.includes(ui3.filtroArea) ? ui3.filtroArea : "", l3 = f3 ? todas.filter((d3) => d3.area === f3) : todas, n5 = (a3) => todas.filter((d3) => d3.area === a3).length;
@@ -59500,7 +59779,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     for (const k3 of ["cursadas", "semestres", "alteracoes"]) if (!Array.isArray(d3[k3])) e3.push(`Falta a lista "${k3}".`);
     if (!obj(d3.curriculo) || !Array.isArray(d3.curriculo.pendentes) || !["exigido", "integralizado", "pendente"].every((k3) => horas(d3.curriculo[k3] ?? null))) e3.push("Os dados do currículo estão incompletos.");
     if (!obj(d3.regras)) e3.push("Faltam as regras de cálculo.");
-    if (!obj(d3.areas) || !Object.values(d3.areas).every(nomeDeArea) || !Array.isArray(d3.areasProprias) || d3.areasProprias.length > 60 || !d3.areasProprias.every(nomeDeArea) || !(d3.conjunto === null || Object.hasOwn(CONJUNTOS, d3.conjunto))) e3.push("A lista de áreas é inválida.");
+    if (!obj(d3.areas) || !Object.values(d3.areas).every(nomeDeArea) || !Array.isArray(d3.areasProprias) || d3.areasProprias.length > 60 || !d3.areasProprias.every(nomeDeArea) || !(d3.conjunto === null || /^[a-z0-9-]{1,60}$/.test(d3.conjunto))) e3.push("A lista de áreas é inválida.");
     const s3 = d3.simulacao;
     if (!obj(s3) || !obj(s3.notas) || !Object.values(s3.notas).every((v3) => num2(v3, 0, 10)) || !(s3.meta === null || num2(s3.meta, 0, 10))) e3.push("A simulação salva é inválida.");
     if (typeof d3.daltonismo !== "boolean") e3.push("A opção de cores para daltonismo é inválida.");

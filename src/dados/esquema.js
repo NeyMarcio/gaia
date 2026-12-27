@@ -1,4 +1,3 @@
-import { CONJUNTOS } from '../conteudo/areas-tema.js';
 import { regrasPadrao, SITUACOES, NATUREZAS } from '../conteudo/regras-ufba.js';
 export const VERSAO = 5;
 export const agora = () => new Date().toISOString();
@@ -32,7 +31,7 @@ export function validar(d) {
   for (const k of ['cursadas', 'semestres', 'alteracoes']) if (!Array.isArray(d[k])) e.push(`Falta a lista "${k}".`);
   if (!obj(d.curriculo) || !Array.isArray(d.curriculo.pendentes) || !['exigido', 'integralizado', 'pendente'].every(k => horas(d.curriculo[k] ?? null))) e.push('Os dados do currículo estão incompletos.');
   if (!obj(d.regras)) e.push('Faltam as regras de cálculo.');
-  if (!obj(d.areas) || !Object.values(d.areas).every(nomeDeArea) || !Array.isArray(d.areasProprias) || d.areasProprias.length > 60 || !d.areasProprias.every(nomeDeArea) || !(d.conjunto === null || Object.hasOwn(CONJUNTOS, d.conjunto))) e.push('A lista de áreas é inválida.');
+  if (!obj(d.areas) || !Object.values(d.areas).every(nomeDeArea) || !Array.isArray(d.areasProprias) || d.areasProprias.length > 60 || !d.areasProprias.every(nomeDeArea) || !(d.conjunto === null || /^[a-z0-9-]{1,60}$/.test(d.conjunto))) e.push('A lista de áreas é inválida.');
   const s = d.simulacao; if (!obj(s) || !obj(s.notas) || !Object.values(s.notas).every(v => num(v, 0, 10)) || !(s.meta === null || num(s.meta, 0, 10))) e.push('A simulação salva é inválida.');
   if (typeof d.daltonismo !== 'boolean') e.push('A opção de cores para daltonismo é inválida.');
   if (d.indices !== null && !(obj(d.indices) && (d.indices.cr === null || num(d.indices.cr, 0, 10)))) e.push('O CR informado é inválido.');
