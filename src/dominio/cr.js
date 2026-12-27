@@ -51,8 +51,10 @@ export function crRecente(e, n = 2) {
   return { semestres: s, ...calcularCR(e, { filtro: c => s.includes(c.semestre) }) };
 }
 // O SIGAA integraliza equivalências com regras próprias; por isso o número oficial tem prioridade sobre a soma simples.
+/* Situações que somam horas ao curso. */
+export const CUMPRIDAS = ['aprovada', 'dispensada', 'cumprida', 'incorporada'];
 export function progresso(e) {
-  const feitas = ativas(e).filter(c => ['aprovada', 'dispensada', 'cumprida', 'incorporada'].includes(c.situacao)),
+  const feitas = ativas(e).filter(c => CUMPRIDAS.includes(c.situacao)),
     of = e.curriculo;
   const base = of.integralizado?.total ?? null,
     extra = base === null ? 0 : feitas.filter(c => !c.noHistorico).reduce((a, c) => a + c.ch, 0);

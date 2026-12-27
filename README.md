@@ -21,7 +21,7 @@ Seus dados ficam só no navegador em que você usou. Para levar a outro aparelho
 - **Desempenho:** médias por área, carga horária, semestre e professor.
 - **Projeção:** CR estimado ao se formar, média necessária para uma meta e simulador de notas.
 - **Formatura:** semestre estimado pelo seu ritmo de aprovação.
-- **Comemoração:** quando o curso fecha 100%, a GAIA vira dourada. Para espiar antes, abra [a prévia](https://neymarcio.github.io/gaia/#parabens).
+- **Comemoração:** quando o curso fecha 100%, a GAIA prepara uma surpresa.
 - **Aparência:** tema claro, escuro e cores para daltonismo.
 - **Segurança dos dados:** backup em arquivo, cópias internas, desfazer e registro de alterações.
 

@@ -25,7 +25,7 @@ Referência de projeto. Não aparece no site.
 
 ## Dourado de formatura
 
-Quando o curso fecha 100%, PARABÉNS cresce em madeira, folhas caem e se juntam no chão, e o verde vira ouro. A página doura quando a pessoa fecha a comemoração. Só mudam as cores de identidade: "normal" continua verde, para não se confundir com o amarelo de "atenção". As cores estão em `src/estilos/festa.css`. Não use transição em `*` nem em partes de SVG: são milhares de elementos e a tela trava. Para ver sem concluir o curso, abra a GAIA com `#parabens` no fim do endereço.
+Quando o curso fecha 100%, PARABÉNS cresce em madeira, folhas caem e se juntam no chão, e o verde vira ouro. A página doura quando a pessoa fecha a comemoração. Só mudam as cores de identidade: "normal" continua verde, para não se confundir com o amarelo de "atenção". As cores estão em `src/estilos/festa.css`. Não use transição em `*` nem em partes de SVG: são milhares de elementos e a tela trava.
 
 ## Cores para daltonismo
 

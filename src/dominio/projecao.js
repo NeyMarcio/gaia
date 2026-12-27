@@ -1,5 +1,5 @@
 /* Estimativa das notas que faltam. Cada pista entra com um peso: quanto mais notas ela tem, mais pesa, até um teto. */
-import { ativas, calcularCR } from './cr.js';
+import { CUMPRIDAS, ativas, calcularCR } from './cr.js';
 export const PESOS = { geral: 4, area: 1, carga: 0.5, semelhante: 2, recente: 3, teto: 6 };
 const VAZIAS = new Set([
   'de',
@@ -129,7 +129,7 @@ export function oQueFalta(e, areaDe) {
     }));
   const feitas = new Set([
     ...ativas(e)
-      .filter(c => ['aprovada', 'dispensada', 'cumprida', 'incorporada'].includes(c.situacao))
+      .filter(c => CUMPRIDAS.includes(c.situacao))
       .map(c => c.codigo),
     ...and.map(c => c.codigo),
   ]);

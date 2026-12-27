@@ -1,7 +1,7 @@
 // Cada comando devolve um novo estado e registra o que mudou. Nenhum altera o estado recebido.
 import { novoId, agora, errosDaCursada, estadoVazio, nomeDeArea } from './esquema.js';
 import { areasDe, CONJUNTOS } from '../dominio/areas.js';
-import { calcularCR, mesmoCR } from '../dominio/cr.js';
+import { CUMPRIDAS, calcularCR, mesmoCR } from '../dominio/cr.js';
 export const CAMPOS = ['semestre', 'codigo', 'nome', 'ch', 'nota', 'situacao', 'natureza', 'professor'];
 const so = c => Object.fromEntries(CAMPOS.map(k => [k, c[k] ?? (k === 'professor' ? '' : null)]));
 const chave = c => c.semestre + '|' + c.codigo;
@@ -166,13 +166,14 @@ export function importar(e0, h, manter = []) {
   for (const c of h.cursadas) {
     comSemestre(e, c.semestre);
     const a = m.get(chave(c)),
-      d = so(c);
+      d = so(c),
+      contada = CUMPRIDAS.includes(d.situacao); // o total de horas do histórico já inclui esta disciplina?
     if (!a) {
       e.cursadas.push({
         id: novoId(),
         ...d,
         origem: 'pdf',
-        noHistorico: true,
+        noHistorico: contada,
         criadoEm: q,
         atualizadoEm: q,
         arquivadoEm: null,
@@ -180,7 +181,7 @@ export function importar(e0, h, manter = []) {
       novas++;
       continue;
     }
-    a.noHistorico = true;
+    a.noHistorico = contada;
     if (manter?.includes(a.id)) continue;
     if (CAMPOS.some(k => a[k] !== d[k])) {
       const antes = so(a);

@@ -60007,7 +60007,7 @@ html:has(#festa[open]) .app {
   };
 
   // src/dados/esquema.js
-  var VERSAO = 6;
+  var VERSAO = 7;
   var agora = () => (/* @__PURE__ */ new Date()).toISOString();
   function novoId() {
     if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
@@ -60100,6 +60100,95 @@ html:has(#festa[open]) .app {
     return e3;
   }
 
+  // src/dominio/cr.js
+  var reprovou = (s3) => s3.startsWith("reprovada");
+  var ativas = (e3) => e3.cursadas.filter((c3) => !c3.arquivadoEm);
+  var comparaSemestre = (a3, b3) => a3.localeCompare(b3);
+  var atipico = (e3, s3) => !!e3.semestres.find((x3) => x3.rotulo === s3)?.atipico;
+  function motivoFora(e3, c3, regras = e3.regras) {
+    if (c3.nota === null) return "sem nota";
+    if (c3.situacao !== "aprovada" && !reprovou(c3.situacao)) return "situação não conta";
+    if (reprovou(c3.situacao)) {
+      if (regras.ignorarReprovacaoAtipica && atipico(e3, c3.semestre)) return "reprovação em semestre atípico";
+      if (regras.ignorarReprovacaoFalta && c3.situacao !== "reprovada") return "reprovação por falta";
+    }
+    return null;
+  }
+  function calcularCR(e3, { filtro = () => true, regras = e3.regras } = {}) {
+    let pontos = 0, horas2 = 0;
+    const entram = [], fora = [];
+    for (const c3 of ativas(e3).filter(filtro)) {
+      const m3 = motivoFora(e3, c3, regras);
+      if (m3) {
+        if (c3.nota !== null) fora.push({ cursada: c3, motivo: m3 });
+        continue;
+      }
+      pontos += Math.round(c3.nota * 10) * c3.ch;
+      horas2 += c3.ch;
+      entram.push(c3);
+    }
+    return { valor: horas2 ? pontos / horas2 / 10 : null, horas: horas2, entram, fora };
+  }
+  var mesmoCR = (a3, b3) => a3 !== null && b3 !== null && Math.abs(a3 - b3) < 1e-4;
+  var semestresCom = (e3) => [...new Set(ativas(e3).map((c3) => c3.semestre))].sort(comparaSemestre);
+  function evolucao(e3) {
+    return semestresCom(e3).map((s3) => ({
+      semestre: s3,
+      parcial: ativas(e3).some((c3) => c3.semestre === s3 && c3.situacao === "em_andamento"),
+      media: calcularCR(e3, { filtro: (c3) => c3.semestre === s3 }).valor,
+      aprovadas: calcularCR(e3, { filtro: (c3) => c3.semestre === s3 && c3.situacao === "aprovada" }).valor,
+      acumulado: calcularCR(e3, { filtro: (c3) => c3.semestre <= s3 }).valor
+    })).filter((x3) => x3.media !== null);
+  }
+  function crRecente(e3, n5 = 2) {
+    const s3 = evolucao(e3).filter((x3) => !x3.parcial).slice(-n5).map((x3) => x3.semestre);
+    return { semestres: s3, ...calcularCR(e3, { filtro: (c3) => s3.includes(c3.semestre) }) };
+  }
+  var CUMPRIDAS = ["aprovada", "dispensada", "cumprida", "incorporada"];
+  function progresso(e3) {
+    const feitas = ativas(e3).filter((c3) => CUMPRIDAS.includes(c3.situacao)), of = e3.curriculo;
+    const base = of.integralizado?.total ?? null, extra = base === null ? 0 : feitas.filter((c3) => !c3.noHistorico).reduce((a3, c3) => a3 + c3.ch, 0);
+    const horas2 = base === null ? feitas.reduce((a3, c3) => a3 + c3.ch, 0) : base + extra, exigido = of.exigido?.total ?? null;
+    return { horas: horas2, exigido, extra, oficial: base !== null, fracao: exigido ? Math.min(1, horas2 / exigido) : null };
+  }
+  var reprovacoes = (e3) => ativas(e3).filter((c3) => reprovou(c3.situacao));
+  function resumir(e3, grupos, soAprovadas) {
+    return [...grupos].map(([nome, l3]) => {
+      const ids = new Set(l3.map((c3) => c3.id)), r3 = calcularCR(e3, { filtro: (c3) => ids.has(c3.id) && (!soAprovadas || c3.situacao === "aprovada") });
+      return {
+        nome,
+        vezes: l3.length,
+        notas: r3.entram.length,
+        media: r3.valor,
+        dentro: new Set(r3.entram.map((c3) => c3.id)),
+        cursadas: l3.sort((a3, b3) => a3.semestre.localeCompare(b3.semestre))
+      };
+    });
+  }
+  var porMedia = (a3, b3) => (b3.media ?? -1) - (a3.media ?? -1) || String(a3.nome).localeCompare(String(b3.nome));
+  var semTitulo = (s3) => s3.trim().replace(/^(?:(?:Prof|Dr|Me|Ma|MSc|Esp)a?\.?\s+)+/i, "").replace(/\s+/g, " ");
+  function professores(e3, soAprovadas = false) {
+    const g3 = /* @__PURE__ */ new Map(), nomes = /* @__PURE__ */ new Map();
+    for (const c3 of ativas(e3))
+      if (c3.situacao !== "planejada")
+        for (const n5 of new Set((c3.professor || "").split(",").map(semTitulo).filter(Boolean))) {
+          const k3 = n5.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+          if (!nomes.has(k3)) nomes.set(k3, n5);
+          const v3 = nomes.get(k3);
+          g3.set(v3, [...g3.get(v3) ?? [], c3]);
+        }
+    return resumir(e3, g3, soAprovadas).sort((a3, b3) => b3.vezes - a3.vezes || porMedia(a3, b3));
+  }
+  function agrupar(e3, chave2, soAprovadas = false) {
+    const g3 = /* @__PURE__ */ new Map();
+    for (const c3 of ativas(e3)) {
+      const n5 = chave2(c3);
+      g3.set(n5, [...g3.get(n5) ?? [], c3]);
+    }
+    return resumir(e3, g3, soAprovadas).filter((x3) => x3.media !== null).sort(porMedia);
+  }
+  var porCarga = (e3, soAprovadas = false) => agrupar(e3, (c3) => c3.ch, soAprovadas).sort((a3, b3) => a3.nome - b3.nome);
+
   // src/dados/migracoes.js
   var MIGRACOES = {
     1: (d3) => ({ ...d3, areas: {} }),
@@ -60110,8 +60199,13 @@ html:has(#festa[open]) .app {
     // cores para daltonismo
     4: (d3) => ({ ...d3, areasProprias: [], conjunto: null, curriculo: { curso: null, ...d3.curriculo } }),
     // áreas por curso e áreas próprias
-    5: (d3) => ({ ...d3, festa: { vista: false, dourado: true } })
+    5: (d3) => ({ ...d3, festa: { vista: false, dourado: true } }),
     // comemoração do curso concluído
+    // noHistorico passou a valer só para disciplinas cujas horas o histórico já contou
+    6: (d3) => ({
+      ...d3,
+      cursadas: d3.cursadas.map((c3) => ({ ...c3, noHistorico: c3.noHistorico && CUMPRIDAS.includes(c3.situacao) }))
+    })
   };
   function migrar(d3, passos = MIGRACOES, alvo = VERSAO) {
     if (!Number.isInteger(d3?.versao)) throw new Error("Falta a versão do modelo de dados.");
@@ -60828,99 +60922,10 @@ html:has(#festa[open]) .app {
     }
   };
 
-  // src/dominio/cr.js
-  var reprovou = (s3) => s3.startsWith("reprovada");
-  var ativas = (e3) => e3.cursadas.filter((c3) => !c3.arquivadoEm);
-  var comparaSemestre = (a3, b3) => a3.localeCompare(b3);
-  var atipico = (e3, s3) => !!e3.semestres.find((x3) => x3.rotulo === s3)?.atipico;
-  function motivoFora(e3, c3, regras = e3.regras) {
-    if (c3.nota === null) return "sem nota";
-    if (c3.situacao !== "aprovada" && !reprovou(c3.situacao)) return "situação não conta";
-    if (reprovou(c3.situacao)) {
-      if (regras.ignorarReprovacaoAtipica && atipico(e3, c3.semestre)) return "reprovação em semestre atípico";
-      if (regras.ignorarReprovacaoFalta && c3.situacao !== "reprovada") return "reprovação por falta";
-    }
-    return null;
-  }
-  function calcularCR(e3, { filtro = () => true, regras = e3.regras } = {}) {
-    let pontos = 0, horas2 = 0;
-    const entram = [], fora = [];
-    for (const c3 of ativas(e3).filter(filtro)) {
-      const m3 = motivoFora(e3, c3, regras);
-      if (m3) {
-        if (c3.nota !== null) fora.push({ cursada: c3, motivo: m3 });
-        continue;
-      }
-      pontos += Math.round(c3.nota * 10) * c3.ch;
-      horas2 += c3.ch;
-      entram.push(c3);
-    }
-    return { valor: horas2 ? pontos / horas2 / 10 : null, horas: horas2, entram, fora };
-  }
-  var mesmoCR = (a3, b3) => a3 !== null && b3 !== null && Math.abs(a3 - b3) < 1e-4;
-  var semestresCom = (e3) => [...new Set(ativas(e3).map((c3) => c3.semestre))].sort(comparaSemestre);
-  function evolucao(e3) {
-    return semestresCom(e3).map((s3) => ({
-      semestre: s3,
-      parcial: ativas(e3).some((c3) => c3.semestre === s3 && c3.situacao === "em_andamento"),
-      media: calcularCR(e3, { filtro: (c3) => c3.semestre === s3 }).valor,
-      aprovadas: calcularCR(e3, { filtro: (c3) => c3.semestre === s3 && c3.situacao === "aprovada" }).valor,
-      acumulado: calcularCR(e3, { filtro: (c3) => c3.semestre <= s3 }).valor
-    })).filter((x3) => x3.media !== null);
-  }
-  function crRecente(e3, n5 = 2) {
-    const s3 = evolucao(e3).filter((x3) => !x3.parcial).slice(-n5).map((x3) => x3.semestre);
-    return { semestres: s3, ...calcularCR(e3, { filtro: (c3) => s3.includes(c3.semestre) }) };
-  }
-  function progresso(e3) {
-    const feitas = ativas(e3).filter((c3) => ["aprovada", "dispensada", "cumprida", "incorporada"].includes(c3.situacao)), of = e3.curriculo;
-    const base = of.integralizado?.total ?? null, extra = base === null ? 0 : feitas.filter((c3) => !c3.noHistorico).reduce((a3, c3) => a3 + c3.ch, 0);
-    const horas2 = base === null ? feitas.reduce((a3, c3) => a3 + c3.ch, 0) : base + extra, exigido = of.exigido?.total ?? null;
-    return { horas: horas2, exigido, extra, oficial: base !== null, fracao: exigido ? Math.min(1, horas2 / exigido) : null };
-  }
-  var reprovacoes = (e3) => ativas(e3).filter((c3) => reprovou(c3.situacao));
-  function resumir(e3, grupos, soAprovadas) {
-    return [...grupos].map(([nome, l3]) => {
-      const ids = new Set(l3.map((c3) => c3.id)), r3 = calcularCR(e3, { filtro: (c3) => ids.has(c3.id) && (!soAprovadas || c3.situacao === "aprovada") });
-      return {
-        nome,
-        vezes: l3.length,
-        notas: r3.entram.length,
-        media: r3.valor,
-        dentro: new Set(r3.entram.map((c3) => c3.id)),
-        cursadas: l3.sort((a3, b3) => a3.semestre.localeCompare(b3.semestre))
-      };
-    });
-  }
-  var porMedia = (a3, b3) => (b3.media ?? -1) - (a3.media ?? -1) || String(a3.nome).localeCompare(String(b3.nome));
-  var semTitulo = (s3) => s3.trim().replace(/^(?:(?:Prof|Dr|Me|Ma|MSc|Esp)a?\.?\s+)+/i, "").replace(/\s+/g, " ");
-  function professores(e3, soAprovadas = false) {
-    const g3 = /* @__PURE__ */ new Map(), nomes = /* @__PURE__ */ new Map();
-    for (const c3 of ativas(e3))
-      if (c3.situacao !== "planejada")
-        for (const n5 of new Set((c3.professor || "").split(",").map(semTitulo).filter(Boolean))) {
-          const k3 = n5.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-          if (!nomes.has(k3)) nomes.set(k3, n5);
-          const v3 = nomes.get(k3);
-          g3.set(v3, [...g3.get(v3) ?? [], c3]);
-        }
-    return resumir(e3, g3, soAprovadas).sort((a3, b3) => b3.vezes - a3.vezes || porMedia(a3, b3));
-  }
-  function agrupar(e3, chave2, soAprovadas = false) {
-    const g3 = /* @__PURE__ */ new Map();
-    for (const c3 of ativas(e3)) {
-      const n5 = chave2(c3);
-      g3.set(n5, [...g3.get(n5) ?? [], c3]);
-    }
-    return resumir(e3, g3, soAprovadas).filter((x3) => x3.media !== null).sort(porMedia);
-  }
-  var porCarga = (e3, soAprovadas = false) => agrupar(e3, (c3) => c3.ch, soAprovadas).sort((a3, b3) => a3.nome - b3.nome);
-
   // src/dominio/conclusao.js
-  var FEITA = ["aprovada", "dispensada", "cumprida", "incorporada"];
   function obrigatoriasQueFaltam(e3) {
     const feitas = new Set(
-      ativas(e3).filter((c3) => FEITA.includes(c3.situacao)).map((c3) => c3.codigo)
+      ativas(e3).filter((c3) => CUMPRIDAS.includes(c3.situacao)).map((c3) => c3.codigo)
     );
     for (const q3 of e3.curriculo.equivalencias ?? []) if (feitas.has(q3.por)) feitas.add(q3.cumpriu);
     return e3.curriculo.pendentes.filter((p3) => p3.ch > 0 && !feitas.has(p3.codigo));
@@ -60929,7 +60934,7 @@ html:has(#festa[open]) .app {
     const p3 = progresso(e3), pendente = e3.curriculo.pendente?.total ?? null;
     if (p3.fracao !== 1 || obrigatoriasQueFaltam(e3).length) return null;
     if (pendente !== null && pendente - p3.extra > 0) return null;
-    const feitas = ativas(e3).filter((c3) => FEITA.includes(c3.situacao)), semestres = [...new Set(feitas.map((c3) => c3.semestre))].sort();
+    const feitas = ativas(e3).filter((c3) => CUMPRIDAS.includes(c3.situacao)), semestres = [...new Set(feitas.map((c3) => c3.semestre))].sort();
     return { horas: p3.horas, semestre: semestres.at(-1) ?? null, semestres: semestres.length, aprovadas: feitas.length };
   }
 
@@ -61038,7 +61043,7 @@ html:has(#festa[open]) .app {
       tipo: "andamento"
     }));
     const feitas = /* @__PURE__ */ new Set([
-      ...ativas(e3).filter((c3) => ["aprovada", "dispensada", "cumprida", "incorporada"].includes(c3.situacao)).map((c3) => c3.codigo),
+      ...ativas(e3).filter((c3) => CUMPRIDAS.includes(c3.situacao)).map((c3) => c3.codigo),
       ...and.map((c3) => c3.codigo)
     ]);
     for (const q3 of e3.curriculo.equivalencias) if (feitas.has(q3.por)) feitas.add(q3.cumpriu);
@@ -62545,13 +62550,13 @@ html:has(#festa[open]) .app {
     let novas = 0, mudou = 0;
     for (const c3 of h3.cursadas) {
       comSemestre(e3, c3.semestre);
-      const a3 = m3.get(chave(c3)), d3 = so(c3);
+      const a3 = m3.get(chave(c3)), d3 = so(c3), contada = CUMPRIDAS.includes(d3.situacao);
       if (!a3) {
         e3.cursadas.push({
           id: novoId(),
           ...d3,
           origem: "pdf",
-          noHistorico: true,
+          noHistorico: contada,
           criadoEm: q3,
           atualizadoEm: q3,
           arquivadoEm: null
@@ -62559,7 +62564,7 @@ html:has(#festa[open]) .app {
         novas++;
         continue;
       }
-      a3.noHistorico = true;
+      a3.noHistorico = contada;
       if (manter?.includes(a3.id)) continue;
       if (CAMPOS.some((k3) => a3[k3] !== d3[k3])) {
         const antes = so(a3);

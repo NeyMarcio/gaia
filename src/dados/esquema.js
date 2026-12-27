@@ -1,5 +1,5 @@
 import { regrasPadrao, SITUACOES, NATUREZAS } from '../conteudo/regras-ufba.js';
-export const VERSAO = 6;
+export const VERSAO = 7;
 export const agora = () => new Date().toISOString();
 export function novoId() {
   if (globalThis.crypto?.randomUUID) return crypto.randomUUID();

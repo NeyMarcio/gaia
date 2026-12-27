@@ -5,7 +5,8 @@ import { validar } from '../../src/dados/esquema.js';
 import { lerHistorico } from '../../src/dados/leitor-historico.js';
 import { migrar } from '../../src/dados/migracoes.js';
 import { conclusao, obrigatoriasQueFaltam } from '../../src/dominio/conclusao.js';
-import { linhasConcluido } from '../amostra.js';
+import { linhas, linhasConcluido } from '../amostra.js';
+import { progresso } from '../../src/dominio/cr.js';
 import { cheio, nova } from '../apoio.js';
 import { estadoVazio } from '../../src/dados/esquema.js';
 
@@ -47,4 +48,20 @@ test('comemoração: dados da versão 5 migram sem festa vista, e as escolhas fi
   assert.deepEqual(f.festa, { vista: true, dourado: false });
   assert.deepEqual(validar(f), []);
   assert.ok(validar({ ...f, festa: null }).length);
+});
+
+test('horas: a disciplina em andamento no PDF soma quando recebe a nota, sem contar duas vezes', () => {
+  let e = cheio();
+  const id = e.cursadas.find(c => c.situacao === 'em_andamento').id;
+  const passar = x => C.salvarCursada(x, { ...x.cursadas.find(c => c.id === id), nota: 9, situacao: 'aprovada' }, id);
+  assert.equal(progresso(e).horas, 240);
+  assert.equal(progresso(passar(e)).horas, 300);
+  assert.equal(progresso(C.importar(passar(e), lerHistorico(linhas), [id])).horas, 300, 'PDF antigo não desfaz');
+  const aprovado = lerHistorico(
+    linhas.map(l => l.replace('60 -- MATR', '60 9.0 APR').replace('240 h 0 h 0 h 240', '240 h 60 h 0 h 300')),
+  );
+  assert.equal(progresso(C.importar(passar(e), aprovado)).horas, 300, 'PDF novo já conta');
+  // Dados salvos antes da correção
+  const antigo = { ...e, versao: 6, cursadas: e.cursadas.map(c => ({ ...c, noHistorico: true })) };
+  assert.equal(progresso(passar(migrar(antigo))).horas, 300);
 });
