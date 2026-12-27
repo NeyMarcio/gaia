@@ -1,6 +1,8 @@
 import { VERSAO } from './esquema.js';
 // MIGRACOES[n] leva um estado da versão n para a n+1. Nunca apague um passo antigo.
-export const MIGRACOES = {};
+export const MIGRACOES = {
+  1: d => ({ ...d, areas: {} }), // áreas escolhidas à mão, por código de disciplina
+};
 export function migrar(d, passos = MIGRACOES, alvo = VERSAO) {
   if (!Number.isInteger(d?.versao)) throw new Error('Falta a versão do modelo de dados.');
   if (d.versao > alvo) throw new Error('Este arquivo foi criado por uma versão mais nova da GAIA. Atualize o site antes de restaurar.');

@@ -20,6 +20,11 @@ export function salvarCursada(e0, dados, id = null) {
   const antes = Object.fromEntries(mud.map(k => [k, x[k]])), depois = Object.fromEntries(mud.map(k => [k, c[k]]));
   Object.assign(x, c, { atualizadoEm: agora(), editada: true }); return anotar(e, 'Editou', nomeCurto(c), antes, depois);
 }
+/* area vazia volta à sugestão automática. Vale para todas as tentativas da mesma disciplina. */
+export function definirArea(e0, codigo, area) {
+  const antes = e0.areas[codigo] ?? ''; if (antes === (area || '')) return e0;
+  const e = structuredClone(e0); if (area) e.areas[codigo] = area; else delete e.areas[codigo]; return anotar(e, 'Mudou a área', codigo, antes || 'automática', area || 'automática');
+}
 export function arquivar(e0, id, volta = false) {
   const e = structuredClone(e0), x = e.cursadas.find(x => x.id === id);
   if (volta && e.cursadas.some(o => !o.arquivadoEm && chave(o) === chave(x))) throw new Error('Já existe outro registro dessa disciplina no mesmo semestre.');

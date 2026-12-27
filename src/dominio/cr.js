@@ -42,9 +42,9 @@ export const reprovacoes = e => ativas(e).filter(c => reprovou(c.situacao));
 
 /* Agrupa e resume com a mesma regra do CR. soAprovadas deixa as reprovações de fora. */
 function resumir(e, grupos, soAprovadas) {
-  return [...grupos].map(([nome, l]) => { const ids = new Set(l.map(c => c.id)), r = calcularCR(e, { filtro: c => ids.has(c.id) && (!soAprovadas || c.situacao === 'aprovada') }); return { nome, vezes: l.length, notas: r.entram.length, media: r.valor, cursadas: l.sort((a, b) => a.semestre.localeCompare(b.semestre)) }; });
+  return [...grupos].map(([nome, l]) => { const ids = new Set(l.map(c => c.id)), r = calcularCR(e, { filtro: c => ids.has(c.id) && (!soAprovadas || c.situacao === 'aprovada') }); return { nome, vezes: l.length, notas: r.entram.length, media: r.valor, dentro: new Set(r.entram.map(c => c.id)), cursadas: l.sort((a, b) => a.semestre.localeCompare(b.semestre)) }; });
 }
-const porMedia = (a, b) => (b.media ?? -1) - (a.media ?? -1) || a.nome.localeCompare(b.nome);
+const porMedia = (a, b) => (b.media ?? -1) - (a.media ?? -1) || String(a.nome).localeCompare(String(b.nome));
 export const semTitulo = s => s.trim().replace(/^(?:(?:Prof|Dr|Me|Ma|MSc|Esp)a?\.?\s+)+/i, '').replace(/\s+/g, ' ');
 export function professores(e, soAprovadas = false) {
   const g = new Map(), nomes = new Map();
@@ -53,7 +53,8 @@ export function professores(e, soAprovadas = false) {
   }
   return resumir(e, g, soAprovadas).sort((a, b) => b.vezes - a.vezes || porMedia(a, b));
 }
-export function porDepartamento(e, nomeDe, soAprovadas = false) {
-  const g = new Map(); for (const c of ativas(e)) { const n = nomeDe(c.codigo); g.set(n, [...(g.get(n) ?? []), c]); }
+export function agrupar(e, chave, soAprovadas = false) {
+  const g = new Map(); for (const c of ativas(e)) { const n = chave(c); g.set(n, [...(g.get(n) ?? []), c]); }
   return resumir(e, g, soAprovadas).filter(x => x.media !== null).sort(porMedia);
 }
+export const porCarga = (e, soAprovadas = false) => agrupar(e, c => c.ch, soAprovadas).sort((a, b) => a.nome - b.nome);

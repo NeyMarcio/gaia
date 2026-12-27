@@ -7,6 +7,7 @@ Sistema pessoal de gestão acadêmica. Roda no navegador, sem servidor e sem log
 - Leitura do histórico em PDF emitido pelo SIGAA/UFBA, com prévia e conferência antes de salvar.
 - Preenchimento manual: adicionar, editar, arquivar e desfazer.
 - CR calculado e comparado com o do SIGAA, evolução por semestre e progresso do curso.
+- Análises por área, carga horária, semestre e professor, com destaques que mostram os dados usados.
 - Salvamento no navegador, backup em arquivo, restauração, cópias internas e histórico de alterações.
 
 As áreas marcadas com "Em breve" ainda não têm função.

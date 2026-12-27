@@ -32,6 +32,7 @@ export function gramar(areas){
     el.insertAdjacentHTML('afterbegin','<svg class="grama" aria-hidden="true"><path/><path/><path/></svg>');
     const G={el,svg:el.firstElementChild,l:[],g:0,alvo:0,ox:0,oy:0};
     el.addEventListener('pointerenter',e=>{semear(G);if(!G.g){const b=el.getBoundingClientRect();G.ox=e.clientX-b.left;G.oy=e.clientY-b.top}G.alvo=1;gramados.add(G);if(calmo)aparar(G,0,0)});
+    if(calmo)new ResizeObserver(()=>{if(G.alvo)aparar(G,0,0)}).observe(el); // sem animação, redesenha quando a área muda de tamanho
     el.addEventListener('pointerleave',()=>{G.alvo=0;if(calmo)aparar(G,0,0)});
   }
   aCadaQuadro.push((s,dt)=>{for(const G of gramados)aparar(G,s,dt)});

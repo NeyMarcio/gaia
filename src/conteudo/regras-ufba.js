@@ -19,6 +19,3 @@ export const SITUACOES = {
 export const SIGLAS = { APR: 'aprovada', REP: 'reprovada', REPF: 'reprovada_falta', REPMF: 'reprovada_nota_falta', MATR: 'em_andamento', TRANC: 'trancada', DISP: 'dispensada', CANC: 'cancelada', TRANS: 'transferida', INCORP: 'incorporada', CUMP: 'cumprida' };
 export const NATUREZAS = { OB: 'Obrigatória', OP: 'Optativa', EB: 'Equivalente a obrigatória', EP: 'Equivalente a optativa', LV: 'Livre', EC: 'Equivalente a complementar' };
 
-// Departamento ou unidade, pelas letras do código. Sigla desconhecida aparece como está.
-const SIGLAS_UNIDADE = [['GADM', 'Administração'], ['ADM', 'Administração'], ['MAT', 'Matemática e Estatística'], ['GDIR', 'Direito'], ['DIR', 'Direito'], ['ECO', 'Economia'], ['FCH', 'Filosofia e Ciências Humanas'], ['IPS', 'Psicologia'], ['FCC', 'Contabilidade']];
-export const unidade = codigo => SIGLAS_UNIDADE.find(([s]) => codigo.startsWith(s))?.[1] ?? codigo.replace(/\d+$/, '');

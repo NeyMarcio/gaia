@@ -1,6 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { IDBFactory } from 'fake-indexeddb';
 import { linhas } from './amostra.js'; import { lerHistorico, titulo } from '../src/dados/leitor-historico.js'; import * as C from '../src/dados/comandos.js';
-import { calcularCR, progresso, crRecente, evolucao, professores, porDepartamento, semTitulo } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
+import { calcularCR, progresso, crRecente, evolucao, professores, agrupar, porCarga, semTitulo } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
+import { areaSugerida, areaDe, AREAS } from '../src/conteudo/areas-tema.js'; import { destaques } from '../src/dominio/destaques.js';
 import { migrar } from '../src/dados/migracoes.js'; import { criarBackup, lerBackup, comparar } from '../src/dados/backup.js'; import { abrir, Conflito } from '../src/dados/armazenamento.js';
 const cheio = () => C.importar(estadoVazio(), lerHistorico(linhas)), nova = (x = {}) => ({ semestre: '2029.2', codigo: 'TST100', nome: 'Teste', ch: 60, nota: null, situacao: 'em_andamento', natureza: 'OB', professor: '', ...x });
 
@@ -32,8 +33,22 @@ test('professores: conta vezes, junta títulos e acentos, separa coautores e usa
   assert.equal(p.vezes, 3); assert.equal(+p.media.toFixed(2), 7); assert.equal(+professores(e, true).find(x => x.nome === 'Fulano da Silva').media.toFixed(2), 8.5);
   assert.equal(l.find(x => x.nome === 'Beltrana de Souza').vezes, 1); assert.equal(l.find(x => x.nome === 'Sicrano').vezes, 4); assert.equal(l[0].nome, 'Sicrano'); assert.equal(semTitulo('MSc. Ana Drabkin'), 'Ana Drabkin');
 });
-test('áreas: agrupa pelo código e ignora quem não tem nota', () => {
-  const l = porDepartamento(cheio(), c => c.startsWith('TSTC') ? 'Outra' : 'Teste'); assert.deepEqual(l.map(x => [x.nome, x.notas, x.media]), [['Teste', 4, 7]]);
+test('áreas: dedução pelo nome, inclusive casos parecidos', () => {
+  const t = { 'Matematica Financeira': 'Finanças e contabilidade', 'Matemática I': 'Métodos quantitativos', 'Legislação Tributária': 'Direito', 'Instituição de Direito Público e Privado': 'Direito', 'ORCAMENTO E FINANCAS PUBLICAS': 'Setor público', 'Administração Mercadológica I': 'Marketing', 'Gestão de Pessoas II': 'Gestão de pessoas', 'Estratégia Econômica das Empresas': 'Estratégia e negócios', 'Introdução à Economia I': 'Economia', 'Métodos Qualitativos Aplicados à Gestão': 'Pesquisa e prática', 'Métodos Quantitativos Aplicados': 'Métodos quantitativos', 'Estudos Antropológicos das Organizações': 'Organizações', 'Ética Geral e Profissional': 'Humanidades', 'Sistemas de Inform Gerenciais': 'Tecnologia', 'Tópicos': 'Outras' };
+  for (const [n, a] of Object.entries(t)) assert.equal(areaSugerida(n), a, n); for (const a of Object.values(t)) assert.ok(AREAS.includes(a));
+});
+test('áreas: sua escolha vale para todas as tentativas e pode voltar ao automático', () => {
+  const e = C.definirArea(cheio(), 'TSTB02', 'Marketing'), m = agrupar(e, c => areaDe(e, c)).find(x => x.nome === 'Marketing'); assert.equal(m.notas, 2); assert.equal(m.media, 5.5); assert.deepEqual(validar(e), []);
+  assert.deepEqual(C.definirArea(e, 'TSTB02', '').areas, {}); assert.equal(C.definirArea(e, 'TSTB02', 'Marketing'), e); assert.ok(validar({ ...e, areas: { X: 'Inventada' } }).length);
+});
+test('carga horária: agrupa e ordena pelas horas', () => { assert.deepEqual(porCarga(cheio()).map(x => [x.nome, x.notas, +x.media.toFixed(2)]), [[60, 3, 6.33], [120, 1, 8]]); });
+test('destaques: só compara grupos com três notas e mostra a base', () => {
+  assert.deepEqual(destaques(estadoVazio(), () => 'x'), []); let e = estadoVazio(); const add = (i, ch, nota, professor = '') => { e = C.salvarCursada(e, nova({ codigo: 'TST2' + String(i).padStart(2, '0'), ch, nota, situacao: 'aprovada', professor, semestre: i < 4 ? '2028.1' : '2028.2' })); };
+  add(1, 30, 9, 'Ana'); add(2, 30, 9, 'Ana'); assert.ok(!destaques(e, c => String(c.ch)).some(d => d.id === 'carga')); add(3, 30, 9); add(4, 60, 6); add(5, 60, 6); add(6, 60, 6);
+  const l = destaques(e, c => c.ch === 30 ? 'A' : 'B'), por = id => l.find(d => d.id === id); assert.match(por('carga').texto, /30 h/); assert.match(por('area').texto, /A/); assert.match(por('atencao').texto, /B/); assert.match(por('professor').texto, /Ana/); assert.ok(l.every(d => d.base));
+});
+test('backup da versão anterior é convertido', () => {
+  const { areas, ...v1 } = { ...cheio(), versao: 1 }; const r = lerBackup(criarBackup(v1, 'x')).dados; assert.equal(r.versao, VERSAO); assert.deepEqual(r.areas, {}); assert.equal(r.cursadas.length, 7);
 });
 test('importar duas vezes não duplica e respeita sua edição', () => {
   const h = lerHistorico(linhas), e = cheio(), p = C.planejarImportacao(e, h); assert.equal(p.novas.length, 0); assert.equal(p.iguais.length, 7);
