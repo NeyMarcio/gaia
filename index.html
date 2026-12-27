@@ -58274,8 +58274,8 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     return Number.isNaN(+d3) ? "" : d3.toLocaleString("pt-BR", hora ? { dateStyle: "short", timeStyle: "short" } : { dateStyle: "short" });
   }
   var noEscuro = () => {
-    const d3 = document.documentElement.dataset, t3 = d3.theme;
-    return d3.gaiaTema ? d3.gaiaTema === "escuro" : t3 ? t3 === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+    const c3 = getComputedStyle(document.documentElement).colorScheme;
+    return c3 === "dark" || c3 === "light" ? c3 === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
   };
 
   // src/dominio/cr.js

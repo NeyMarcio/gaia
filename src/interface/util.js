@@ -5,4 +5,5 @@ export const inteiro = v => v === null || v === undefined ? '–' : Math.round(v
 export const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 export function dia(iso, hora = false) { if (!iso) return ''; const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleString('pt-BR', hora ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' }); }
 
-export const noEscuro = () => { const d = document.documentElement.dataset, t = d.theme; return d.gaiaTema ? d.gaiaTema === 'escuro' : t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
+// Lê o tema que está de fato na tela, venha ele da GAIA, da página hospedeira ou do aparelho.
+export const noEscuro = () => { const c = getComputedStyle(document.documentElement).colorScheme; return c === 'dark' || c === 'light' ? c === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
