@@ -17,7 +17,11 @@ export function comemorar() {
     titulo: curso ? `Você concluiu ${curso}` : 'Você concluiu o curso',
     texto: `${inteiro(c.horas)} horas em ${plural(c.semestres, 'semestre', 'semestres')}${cr === null ? '' : `, com CR calculado de ${num(cr, 2)}`}.`,
     virar: () => {
-      if (!estado.festa.vista) aplicar(C.marcarFesta);
+      if (estado.festa.vista) return;
+      aplicar(C.marcarFesta);
+      // Na primeira vez, a pessoa sai da festa direto para o Painel, com o curso em 100%.
+      location.hash = '#painel';
+      scrollTo(0, 0);
     },
   });
 }

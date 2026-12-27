@@ -140,6 +140,7 @@ test('curso concluído: comemora uma vez, doura a GAIA e dá para voltar ao verd
   await expect(festa).toBeHidden();
   await expect(html).toHaveClass(/dourado/);
   await expect(page.locator('.a-progresso')).toContainText('100%');
+  await expect(page.locator('.a-progresso')).toBeInViewport();
   await page.reload();
   await expect(html).toHaveClass(/dourado/);
   await page.waitForTimeout(1200);

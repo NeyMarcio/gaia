@@ -62773,7 +62773,10 @@ html:has(#festa[open]) .app {
       titulo: curso ? `Você concluiu ${curso}` : "Você concluiu o curso",
       texto: `${inteiro(c3.horas)} horas em ${plural(c3.semestres, "semestre", "semestres")}${cr2 === null ? "" : `, com CR calculado de ${num2(cr2, 2)}`}.`,
       virar: () => {
-        if (!estado.festa.vista) aplicar(marcarFesta);
+        if (estado.festa.vista) return;
+        aplicar(marcarFesta);
+        location.hash = "#painel";
+        scrollTo(0, 0);
       }
     });
   }
