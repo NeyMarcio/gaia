@@ -19,7 +19,7 @@ test('leitor: totais, pendentes, índices e semestre atípico', () => {
 });
 test('leitor: não guarda dados pessoais', () => { const s = JSON.stringify(cheio()); assert.ok(!/ESTUDANTE|000\.000/i.test(s)); });
 test('leitor: recusa outro documento e denuncia linha estranha', () => {
-  assert.throws(() => lerHistorico(['Nota fiscal']), /não parece ser/); const l = [...linhas]; l.splice(l.indexOf('SEMINÁRIO'), 0, '2029.1 LINHA QUEBRADA'); assert.equal(lerHistorico(l).naoLidas.length, 1);
+  assert.throws(() => lerHistorico(['Nota fiscal']), /só reconhece/); const l = [...linhas]; l.splice(l.indexOf('SEMINÁRIO'), 0, '2029.1 LINHA QUEBRADA'); assert.equal(lerHistorico(l).naoLidas.length, 1);
 });
 test('títulos em português', () => { assert.equal(titulo('SEMINÁRIOS DE PRÁTICAS DE GESTÃO II'), 'Seminários de Práticas de Gestão II'); assert.equal(titulo('MATEMATICA I'), 'Matematica I'); });
 test('CR: pesos, reprovação refeita, semestre atípico e regra de falta', () => {
@@ -109,4 +109,8 @@ test('cores para daltonismo: dados da versão 3 migram desligados e valor estran
 });
 test('formatura: semestre pelo ritmo, sem contar o que está em andamento como faltante', () => {
   const f = preverFormatura(cheio()); assert.match(f.semestre, /^20\d\d\.[12]$/); assert.equal(f.faltam, 160); assert.equal(f.cursando, 60); assert.ok(f.ritmo > 0 && f.melhor >= f.ritmo); assert.equal(preverFormatura(estadoVazio()), null);
+});
+test('leitor: registro não reconhecido é avisado e não suja a disciplina seguinte; outra instituição é recusada com orientação', () => {
+  const r = lerHistorico(linhas.map(l => l.replace('60 8.0 APR', '60 SS APR'))); assert.equal(r.naoLidas.length, 1); assert.match(r.naoLidas[0], /MATEMATICA I/); assert.equal(r.cursadas[0].nome, 'Um Nome Bem Comprido Que Ocupa Duas Linhas');
+  assert.throws(() => lerHistorico(linhas.map(l => l.replaceAll('UFBA', 'UFXX'))), /só reconhece .* UFBA/);
 });

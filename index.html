@@ -139,6 +139,7 @@ html{overflow-x:clip}
 [data-cores=daltonismo] .selo.atencao::before{width:13px;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}[data-cores=daltonismo] .selo.risco::before{width:12px;border-radius:0;clip-path:polygon(0 18%,18% 0,50% 32%,82% 0,100% 18%,68% 50%,100% 82%,82% 100%,50% 68%,18% 100%,0 82%,32% 50%)}
 .a-aparencia{flex:none}
 dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:none}
+.dois-cr{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}.dois-cr+.selo+.mudo{margin-top:6px}
 
 /* Rodapé: gramado e placa de madeira */
 .rodape{grid-column:2;position:relative;margin-top:12px;overflow:hidden}
@@ -58601,12 +58602,11 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   var cor = (s3) => s3 === "aprovada" ? "" : s3.startsWith("reprovada") ? "risco" : s3 === "em_andamento" ? "atencao" : "neutro";
   var selo = (s3) => `<span class="selo ${cor(s3)}">${esc(SITUACOES[s3])}</span>`;
   var vazio = (e3) => !ativas(e3).length;
-  function situacaoCR(e3, curto = false) {
+  function situacaoCR(e3) {
     const c3 = calcularCR(e3).valor, o3 = e3.indices?.cr ?? null;
     if (c3 === null) return "";
-    if (o3 === null) return '<span class="selo neutro">Ainda sem CR do SIGAA para comparar</span>';
-    const q3 = e3.indices.origem === "pdf" ? `no histórico de ${dia(e3.indices.emitidoEm)}` : "informado por você";
-    return mesmoCR(c3, o3) ? `<span class="selo">Igual ao SIGAA${curto ? "" : ", " + q3}</span>` : `<span class="selo atencao">SIGAA: ${num(o3, 4)}${curto ? "" : ", " + q3}</span>`;
+    if (o3 === null) return '<span class="selo neutro">Sem CR do SIGAA para comparar</span>';
+    return mesmoCR(c3, o3) ? `<span class="selo">CR do SIGAA: ${num(o3, 4)}, igual</span>` : `<span class="selo atencao">CR do SIGAA: ${num(o3, 4)}, diferente</span>`;
   }
   var colunas = (l3, k3, rot) => l3.length ? `<div class="colunas" role="img" aria-label="${esc(rot + ": " + l3.map((x3) => `${x3.semestre}, ${num(x3[k3], 2)}`).join("; "))}">${l3.map((x3) => `<div><b>${num(x3[k3], 1)}</b><i style="height:${(x3[k3] * 7.6).toFixed(1)}%"></i>${x3.semestre.slice(2)}${x3.parcial ? "<em>parcial</em>" : "<em>&nbsp;</em>"}</div>`).join("")}</div>` : '<p class="mudo">Aparece quando houver notas.</p>';
   var alternar = (ui3, rot) => `<div class="linha" role="group" aria-label="${rot}">${[["", "Todas as notas"], ["1", "Só aprovadas"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="mediaDe" data-aprovadas="${v3}" aria-pressed="${!!ui3.soAprovadas === !!v3}">${t3}</button>`).join("")}</div>`;
@@ -58632,7 +58632,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       const p3 = proj(e3);
       if (!p3) return '<p class="mudo">Aparece quando houver notas registradas.</p>';
       if (!p3.horas) return '<p class="mudo">Não encontrei disciplinas pendentes. Leia o PDF do histórico ou informe o total do curso em Ajustes.</p>';
-      return `<div class="num">${num(p3.estimado, 1)}</div><p style="margin-top:6px"><b>Faixa esperada: de ${num(p3.baixo, 1)} a ${num(p3.alto, 1)}.</b> Hoje você tem ${num(p3.atual, 2)}.</p><p class="mudo" style="margin-top:8px">Faltam ${inteiro(p3.horas)} h com nota. A estimativa para elas é uma média de ${num(p3.media)}, contando que você passe em todas na primeira vez.</p>`;
+      return `<div class="num">${num(p3.estimado, 1)}</div><p style="margin-top:6px"><b>Faixa esperada: de ${num(p3.baixo, 1)} a ${num(p3.alto, 1)}.</b> Hoje seu CR calculado é ${num(p3.atual, 2)}.</p><p class="mudo" style="margin-top:8px">Faltam ${inteiro(p3.horas)} h com nota. A estimativa para elas é uma média de ${num(p3.media)}, contando que você passe em todas na primeira vez.</p>`;
     },
     meta(e3) {
       const p3 = proj(e3);
@@ -58673,13 +58673,15 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     },
     crPainel: (e3) => {
       const c3 = calcularCR(e3).valor;
-      return c3 === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(c3, 2)}</div>${situacaoCR(e3, true)}${((p3) => p3?.horas ? `<p style="margin-top:10px">Estimado ao se formar: <b>${num(p3.estimado, 1)}</b>, entre ${num(p3.baixo, 1)} e ${num(p3.alto, 1)}. <a href="#projecao">Ver projeção</a></p>` : "")(proj(e3))}`;
+      return c3 === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(c3, 2)}</div>${situacaoCR(e3)}${((p3) => p3?.horas ? `<p style="margin-top:10px">Estimado ao se formar: <b>${num(p3.estimado, 1)}</b>, entre ${num(p3.baixo, 1)} e ${num(p3.alto, 1)}. <a href="#projecao">Ver projeção</a></p>` : "")(proj(e3))}`;
     },
-    evolucaoCR: (e3) => colunas(evolucao(e3), "acumulado", "CR acumulado"),
-    crOficial(e3) {
-      const r3 = calcularCR(e3);
+    evolucaoCR: (e3) => colunas(evolucao(e3), "acumulado", "CR calculado, acumulado"),
+    crComparado(e3) {
+      const r3 = calcularCR(e3), o3 = e3.indices?.cr ?? null;
       if (r3.valor === null) return `<p class="mudo">O CR aparece quando houver notas.</p>${comecar()}`;
-      return `<div class="num">${num(r3.valor, 4)}</div><p style="margin-top:8px">${situacaoCR(e3)}</p><p class="mudo">${plural(r3.entram.length, "nota", "notas")} em ${inteiro(r3.horas)} h, com peso pela carga horária.</p>${r3.fora.length ? `<details><summary>${plural(r3.fora.length, "nota ficou de fora", "notas ficaram de fora")}</summary>${r3.fora.map((f3) => `<p class="mudo">${esc(f3.cursada.nome)}, ${esc(f3.cursada.semestre)}, nota ${num(f3.cursada.nota)}: ${esc(f3.motivo)}. Regra ainda não validada.</p>`).join("")}</details>` : ""}`;
+      const origem = e3.indices?.origem === "pdf" ? `Valor oficial, lido no histórico de ${dia(e3.indices.emitidoEm)}` : "Digitado por você nos dados do curso";
+      const juizo = o3 === null ? "" : mesmoCR(r3.valor, o3) ? '<span class="selo">Os dois são iguais</span>' : `<span class="selo atencao">Diferença de ${num(Math.abs(r3.valor - o3), 4)}</span><p class="mudo">Pode ser uma regra marcada em Ajustes, uma nota lançada à mão ou um histórico antigo. Na dúvida, vale o do SIGAA.</p>`;
+      return `<div class="marcos dois-cr"><div><h3>CR calculado</h3><div class="num">${num(r3.valor, 4)}</div><p class="mudo">Conta da GAIA com ${plural(r3.entram.length, "nota", "notas")} em ${inteiro(r3.horas)} h, pelas <a href="#ajustes">regras marcadas</a></p></div><div><h3>CR do SIGAA</h3><div class="num">${o3 === null ? "–" : num(o3, 4)}</div><p class="mudo">${o3 === null ? "Leia o PDF do histórico ou digite em Ajustes, nos dados do curso" : origem}</p></div></div>${juizo}${r3.fora.length ? `<details><summary>${plural(r3.fora.length, "nota ficou de fora", "notas ficaram de fora")} do CR calculado</summary>${r3.fora.map((f3) => `<p class="mudo">${esc(f3.cursada.nome)}, ${esc(f3.cursada.semestre)}, nota ${num(f3.cursada.nota)}: ${esc(f3.motivo)}. Regra ainda não validada.</p>`).join("")}</details>` : ""}`;
     },
     crAprovadas: (e3) => {
       const r3 = calcularCR(e3, { filtro: (c3) => c3.situacao === "aprovada" });
@@ -58727,7 +58729,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       return [["", "Todos", ativas(e3).length], ...s3.map((r3) => [r3, r3, ativas(e3).filter((c3) => c3.semestre === r3).length])].map(([v3, t3, n5]) => `<button class="item" type="button" data-acao="filtrar" data-semestre="${esc(v3)}" aria-pressed="${(ui3.semestre ?? "") === v3}"><span>${esc(t3)}${e3.semestres.find((x3) => x3.rotulo === v3)?.atipico ? " <small>atípico</small>" : ""}</span><small>${n5}</small></button>`).join("");
     },
     cursadas(e3, ui3) {
-      if (vazio(e3)) return `<p class="mudo" style="max-width:52ch;margin-bottom:14px">Escolha o PDF do histórico emitido no SIGAA para preencher tudo de uma vez, ou registre uma disciplina por vez. Você confere antes de salvar.</p>${comecar()}`;
+      if (vazio(e3)) return `<p class="mudo" style="max-width:52ch;margin-bottom:14px">Escolha o PDF do histórico emitido no SIGAA da UFBA para preencher tudo de uma vez, ou registre uma disciplina por vez. Você confere antes de salvar.</p>${comecar()}`;
       const ss2 = semestresCom(e3).filter((s3) => !ui3.semestre || s3 === ui3.semestre).reverse();
       return `<div style="margin-bottom:18px">${comecar()}</div>` + ss2.map((s3) => {
         const l3 = ativas(e3).filter((c3) => c3.semestre === s3).sort((a3, b3) => a3.nome.localeCompare(b3.nome)), m3 = calcularCR(e3, { filtro: (c3) => c3.semestre === s3 }).valor, ap = calcularCR(e3, { filtro: (c3) => c3.semestre === s3 && c3.situacao === "aprovada" }).valor;
@@ -58738,7 +58740,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       return `<p class="mudo">${ui3.semDisco ? "Este navegador não está guardando os dados. Salve um backup antes de sair." : e3.ultimoBackup ? `Último backup em ${dia(e3.ultimoBackup, true)}.` : "Você ainda não salvou um backup."} Seus dados ficam só neste navegador; se ele for limpo, só o backup os traz de volta.</p><div class="linha" style="margin-top:14px"><button class="botao" type="button" data-acao="backup">Salvar backup</button><button class="botao leve" type="button" data-acao="restaurar">Restaurar</button><button class="botao leve" type="button" data-acao="copias">Cópias internas</button></div><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="apagar">Apagar meus dados</button></p>`;
     },
     regras(e3) {
-      return `<p class="mudo">CR com as regras marcadas: <b style="color:var(--tinta)">${num(calcularCR(e3).valor, 4)}</b> ${situacaoCR(e3, true)}</p>${REGRAS.map((r3) => `<label class="regra"><input type="checkbox" data-regra="${r3.chave}" ${e3.regras[r3.chave] ? "checked" : ""}><span><b>${esc(r3.titulo)}</b><br><span class="mudo"><span class="selo atencao">Não validada</span> ${esc(r3.nota)}${r3.url ? ` <a href="${r3.url}">${esc(r3.fonte)}</a>` : ""}</span></span></label>`).join("")}${FIXAS.map((f3) => `<p class="regra"><span></span><span>${esc(f3.titulo)}<br><a class="mudo" href="${REGPG}">${esc(f3.fonte)}</a></span></p>`).join("")}<p style="margin-top:8px"><button class="botao leve mini" type="button" data-acao="curso">Editar dados do curso</button></p>`;
+      return `<p class="mudo">CR calculado com as regras marcadas: <b style="color:var(--tinta)">${num(calcularCR(e3).valor, 4)}</b> ${situacaoCR(e3)}</p>${REGRAS.map((r3) => `<label class="regra"><input type="checkbox" data-regra="${r3.chave}" ${e3.regras[r3.chave] ? "checked" : ""}><span><b>${esc(r3.titulo)}</b><br><span class="mudo"><span class="selo atencao">Não validada</span> ${esc(r3.nota)}${r3.url ? ` <a href="${r3.url}">${esc(r3.fonte)}</a>` : ""}</span></span></label>`).join("")}${FIXAS.map((f3) => `<p class="regra"><span></span><span>${esc(f3.titulo)}<br><a class="mudo" href="${REGPG}">${esc(f3.fonte)}</a></span></p>`).join("")}<p style="margin-top:8px"><button class="botao leve mini" type="button" data-acao="curso">Editar dados do curso</button></p>`;
     },
     aparencia: (e3) => `<div class="linha" role="group" aria-label="Tema">${[["sistema", `Igual ao aparelho${e3.tema === "sistema" ? `, ${noEscuro() ? "escuro" : "claro"} agora` : ""}`], ["claro", "Claro"], ["escuro", "Escuro"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`).join("")}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
     alteracoes: (e3) => e3.alteracoes.length ? `<ul class="lista">${e3.alteracoes.slice(0, 12).map((a3) => `<li>${esc(a3.acao)}: ${esc(a3.alvo)}<br><span class="mudo">${dia(a3.em, true)}</span></li>`).join("")}</ul>` : '<p class="mudo">As mudanças aparecem aqui.</p>'
@@ -59107,8 +59109,8 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   // src/interface/telas.js
   var icone = { painel: '<path d="M12 21v-9M12 12C7 12 4 9 4 4c5 0 8 3 8 8zM12 15c0-4 3-7 8-7 0 5-3 7-8 7z"/>', desempenho: '<path d="M4 20h16M7 20v-5M12 20V9M17 20V4"/>', projecao: '<path d="M4 4v16h16M7 16c5 0 5-8 11-8M14.5 5l3.500 3l-3.500 3"/>', historico: '<path d="M12 7v5l3 2M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/>', ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' };
   var telas = {
-    painel: ["Painel", [["Progresso da graduação", 12, 3, "n1", "progresso"], ["Destaques", 7, 7, "n2", "destaques"], ["CR oficial", 5, 3, "n3", "crPainel"], ["Evolução do CR", 5, 4, "n3", "evolucaoCR"]]],
-    desempenho: ["Desempenho", [["CR oficial UFBA", 6, 4, "n1", "crOficial"], ["CR ponderado pessoal", 6, 2, "n3", "crAprovadas"], ["CR recente", 6, 2, "n3", "crRecente"], ["Desempenho por área", 7, 9, "n3", "porArea"], ["Média por carga horária", 5, 4, "n3", "carga"], ["Média de cada semestre", 5, 5, "n3", "mediaSemestre"], ["Professores", 12, 4, "n3", "professores"]]],
+    painel: ["Painel", [["Progresso da graduação", 12, 3, "n1", "progresso"], ["Destaques", 7, 7, "n2", "destaques"], ["CR calculado", 5, 3, "n3", "crPainel"], ["Evolução do CR calculado", 5, 4, "n3", "evolucaoCR"]]],
+    desempenho: ["Desempenho", [["CR calculado e CR do SIGAA", 6, 4, "n1", "crComparado"], ["CR ponderado pessoal", 6, 2, "n3", "crAprovadas"], ["CR recente", 6, 2, "n3", "crRecente"], ["Desempenho por área", 7, 9, "n3", "porArea"], ["Média por carga horária", 5, 4, "n3", "carga"], ["Média de cada semestre", 5, 5, "n3", "mediaSemestre"], ["Professores", 12, 4, "n3", "professores"]]],
     projecao: ["Projeção", [["CR estimado ao se formar", 7, 4, "n1", "estimado"], ["Que média eu preciso?", 5, 4, "n2", "meta"], ["Simulador de notas", 12, 6, "n3", "simulador"], ["Como a estimativa é feita", 12, 3, "n3", "metodo"]]],
     historico: ["Histórico", [["Horas integralizadas", 6, 3, "n1", "horas"], ["Créditos obtidos", 3, 3, "n3 meia", "creditos"], ["Reprovações", 3, 3, "n3 meia", "reprovacoes"], ["Semestres", 3, 8, "n2 topo-fixo", "semestres"], ["Disciplinas cursadas", 9, 8, "n3", "cursadas"]]],
     ajustes: ["Ajustes", [["Backup e restauração", 5, 5, "n1", "backup"], ["Regras da UFBA", 7, 8, "n3", "regras"], ["Aparência", 5, 3, "n3", "aparencia"], ["Histórico de alterações", 12, 3, "n3", "alteracoes"]]]
@@ -59747,15 +59749,16 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   var n2 = (v3) => +v3.replace(",", ".");
   function lerHistorico(linhas) {
     const t3 = linhas.join("\n");
-    if (!/Hist[óo]rico Escolar/i.test(t3) || !/UFBA/.test(t3)) throw new Error("Este PDF não parece ser um histórico escolar da UFBA.");
+    if (!/Hist[óo]rico Escolar/i.test(t3) || !/UFBA/.test(t3)) throw new Error("Por enquanto a leitura automática só reconhece o histórico escolar emitido no SIGAA da UFBA. Para outra instituição, preencha as disciplinas à mão.");
     const cursadas = [], naoLidas = [];
     let ini = linhas.findIndex((l3) => /^Componentes Curriculares Cursados/.test(l3)), fim = linhas.findIndex((l3, i3) => i3 > ini && /^(Carga Horária e Créditos|Atividades Autônomas|Legenda)/.test(l3));
     if (ini < 0) throw new Error("Não encontrei a lista de disciplinas neste PDF.");
-    let nome = [], ultima = null;
+    let nome = [], ultima = null, pulando = false;
     for (const l3 of linhas.slice(ini + 1, fim < 0 ? void 0 : fim)) {
       if (CABECALHO.test(l3)) continue;
       const m3 = l3.match(REGISTRO);
       if (m3) {
+        pulando = false;
         ultima = { semestre: m3[1], codigo: m3[4], nome: titulo([...nome, m3[2]].filter(Boolean).join(" ")), ch: +m3[5], nota: m3[6] === "--" ? null : n2(m3[6]), situacao: SIGLAS[m3[7]], natureza: m3[3] ?? null, professor: "" };
         cursadas.push(ultima);
         nome = [];
@@ -59763,7 +59766,14 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
         continue;
       }
       if (/^20\d\d\.\d\s/.test(l3)) {
-        naoLidas.push(l3);
+        naoLidas.push([...nome, l3].join(" "));
+        nome = [];
+        ultima = null;
+        pulando = true;
+        continue;
+      }
+      if (pulando) {
+        if (/\(\d+h\)$/.test(l3)) pulando = false;
         continue;
       }
       if (ultima?.aberta) {

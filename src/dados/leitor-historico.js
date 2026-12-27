@@ -14,15 +14,16 @@ const CABECALHO = /^(UFBA - |Rua Augusto|Documento Oficial|Histórico Escolar|No
 const n = v => +v.replace(',', '.');
 export function lerHistorico(linhas) {
   const t = linhas.join('\n');
-  if (!/Hist[óo]rico Escolar/i.test(t) || !/UFBA/.test(t)) throw new Error('Este PDF não parece ser um histórico escolar da UFBA.');
+  if (!/Hist[óo]rico Escolar/i.test(t) || !/UFBA/.test(t)) throw new Error('Por enquanto a leitura automática só reconhece o histórico escolar emitido no SIGAA da UFBA. Para outra instituição, preencha as disciplinas à mão.');
   const cursadas = [], naoLidas = []; let ini = linhas.findIndex(l => /^Componentes Curriculares Cursados/.test(l)), fim = linhas.findIndex((l, i) => i > ini && /^(Carga Horária e Créditos|Atividades Autônomas|Legenda)/.test(l));
   if (ini < 0) throw new Error('Não encontrei a lista de disciplinas neste PDF.');
-  let nome = [], ultima = null;
+  let nome = [], ultima = null, pulando = false; // pulando: linhas que pertencem a um registro não reconhecido
   for (const l of linhas.slice(ini + 1, fim < 0 ? undefined : fim)) {
     if (CABECALHO.test(l)) continue;
     const m = l.match(REGISTRO);
-    if (m) { ultima = { semestre: m[1], codigo: m[4], nome: titulo([...nome, m[2]].filter(Boolean).join(' ')), ch: +m[5], nota: m[6] === '--' ? null : n(m[6]), situacao: SIGLAS[m[7]], natureza: m[3] ?? null, professor: '' }; cursadas.push(ultima); nome = []; ultima.aberta = []; continue; }
-    if (/^20\d\d\.\d\s/.test(l)) { naoLidas.push(l); continue; }
+    if (m) { pulando = false; ultima = { semestre: m[1], codigo: m[4], nome: titulo([...nome, m[2]].filter(Boolean).join(' ')), ch: +m[5], nota: m[6] === '--' ? null : n(m[6]), situacao: SIGLAS[m[7]], natureza: m[3] ?? null, professor: '' }; cursadas.push(ultima); nome = []; ultima.aberta = []; continue; }
+    if (/^20\d\d\.\d\s/.test(l)) { naoLidas.push([...nome, l].join(' ')); nome = []; ultima = null; pulando = true; continue; }
+    if (pulando) { if (/\(\d+h\)$/.test(l)) pulando = false; continue; }
     if (ultima?.aberta) { ultima.aberta.push(l); if (/\(\d+h\)$/.test(l)) { ultima.professor = titulo(ultima.aberta.join(' ').replace(/\s*\(\d+h\)/g, '')); delete ultima.aberta; } continue; }
     nome.push(l);
   }
