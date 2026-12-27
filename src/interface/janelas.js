@@ -1,10 +1,10 @@
 // Janelas: formulário manual, prévia do PDF, backup e confirmações.
 import { $, esc, num, plural, dia } from './util.js';
-import { AREAS, areaSugerida } from '../conteudo/areas-tema.js';
+import { areasDe, areaAutomatica } from '../conteudo/areas-tema.js';
 import { SITUACOES, NATUREZAS } from '../conteudo/regras-ufba.js';
 const j = () => $('janela');
 export function abrirJanela(html, aoAgir = {}) {
-  const d = j(); d.innerHTML = html; d.setAttribute('aria-labelledby', 'janela-titulo');
+  const d = j(); if (d.contains($('aviso'))) document.body.append($('aviso')); d.innerHTML = html; d.setAttribute('aria-labelledby', 'janela-titulo');
   d.onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; if (b.dataset.j === 'fechar') d.close(); else aoAgir[b.dataset.j]?.(d, b); };
   d.onsubmit = e => { e.preventDefault(); aoAgir.enviar?.(d); }; if (!d.open) d.showModal(); d.scrollTop = 0; return d;
 }
@@ -16,7 +16,7 @@ export function mostrarErros(d, erros) {
   d.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid')); d.querySelectorAll('.falha').forEach(x => x.textContent = ''); let p;
   for (const [k, t] of Object.entries(erros)) { const c = d.querySelector('#c-' + k); if (!c) continue; c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', 'f-' + k); d.querySelector('#f-' + k).textContent = t; p = !p || c.compareDocumentPosition(p) & 4 ? c : p; } p?.focus();
 }
-export function formulario(c, { salvar, arquivar, area = '' }) {
+export function formulario(c, { salvar, arquivar, area = '', estado }) {
   const novo = !c.id;
   abrirJanela(`<form novalidate><h2 id="janela-titulo">${novo ? 'Nova disciplina' : 'Editar disciplina'}</h2>${c.origem === 'pdf' ? '<p class="mudo">Veio do PDF. Se você ler o histórico de novo, poderá escolher entre a sua versão e a dele.</p>' : ''}<div class="campos">
   ${campo('nome', 'Nome', `<input id="c-nome" value="${esc(c.nome)}" autocomplete="off">`, 't')}
@@ -27,7 +27,7 @@ export function formulario(c, { salvar, arquivar, area = '' }) {
   ${campo('nota', 'Nota final', `<input id="c-nota" value="${c.nota === null || c.nota === undefined ? '' : num(c.nota)}" inputmode="decimal" placeholder="Vazio se não houver">`, 'm')}
   ${campo('natureza', 'Tipo', `<select id="c-natureza">${opcoes(NATUREZAS, c.natureza, 'Não informado')}</select>`, 'm')}
   ${campo('professor', 'Professor', `<input id="c-professor" value="${esc(c.professor)}" autocomplete="off">`, 'm')}
-  ${campo('area', 'Área', `<select id="c-area">${opcoes(Object.fromEntries(AREAS.map(a => [a, a])), area, c.nome ? `Automática (${esc(areaSugerida(c.nome))})` : 'Automática, pelo nome')}</select>`, 't')}
+  ${campo('area', 'Área', `<select id="c-area">${opcoes(Object.fromEntries(areasDe(estado).map(a => [a, a])), area, c.nome ? `Automática (${esc(areaAutomatica(estado, c).area)})` : 'Automática, pelo nome')}</select>`, 't')}
   </div><div class="acoes"><button class="botao" type="submit">Salvar</button><button class="botao leve" type="button" data-j="fechar">Cancelar</button>${novo ? '' : '<button class="botao leve fim" type="button" data-j="arquivar">Arquivar</button>'}</div></form>`, {
     enviar: d => { const v = k => d.querySelector('#c-' + k).value; salvar({ nome: v('nome').trim(), codigo: v('codigo').trim().toUpperCase(), semestre: v('semestre').trim().replace(',', '.'), ch: lerNumero(v('ch')), nota: lerNumero(v('nota')), situacao: v('situacao'), natureza: v('natureza') || null, professor: v('professor').trim() }, d, v('area')); }, arquivar });
 }

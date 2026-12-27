@@ -140,6 +140,9 @@ html{overflow-x:clip}
 .a-aparencia{flex:none}
 dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:none}
 .dois-cr{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}.dois-cr+.selo+.mudo{margin-top:6px}
+.mover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:4px 14px;align-items:center;line-height:1.3}.mover small{display:block;font-size:14px;color:var(--tinta2)}.mover select,.campo{width:100%;min-height:44px;padding:0 10px;font:16px var(--texto);color:var(--tinta);background:var(--papel);border:1.5px solid var(--linha);border-radius:0 12px 0 12px}.campo{width:auto}
+@media(max-width:639px){.mover{grid-template-columns:1fr}}
+@media(max-width:639px){[data-area=organizar] .campos label{grid-column:1/-1}}
 
 /* Rodapé: gramado e placa de madeira */
 .rodape{grid-column:2;position:relative;margin-top:12px;overflow:hidden}
@@ -58394,29 +58397,6 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   var SIGLAS = { APR: "aprovada", REP: "reprovada", REPF: "reprovada_falta", REPMF: "reprovada_nota_falta", MATR: "em_andamento", TRANC: "trancada", DISP: "dispensada", CANC: "cancelada", TRANS: "transferida", INCORP: "incorporada", CUMP: "cumprida" };
   var NATUREZAS = { OB: "Obrigatória", OP: "Optativa", EB: "Equivalente a obrigatória", EP: "Equivalente a optativa", LV: "Livre", EC: "Equivalente a complementar" };
 
-  // src/conteudo/areas-tema.js
-  var REGRAS2 = [
-    ["Direito", /\bdireito|legislac|juridic|tributari/],
-    ["Setor público", /financas publicas|politicas? publicas?|governamental|gestao publica|administracao (publica|politica)|estado e sociedade/],
-    ["Finanças e contabilidade", /financeir|financas|contab|custos|orcament|investimento/],
-    ["Marketing", /mercadologic|marketing|consumidor|\bvendas/],
-    ["Gestão de pessoas", /\bpessoas|recursos humanos|diversidade|lideranca/],
-    ["Estratégia e negócios", /estrateg|empreended|negocio|inovacao/],
-    ["Tecnologia", /informatic|sistemas de inform|tecnolog|computac|automacao|programacao/],
-    ["Pesquisa e prática", /pesquisa|iniciacao cientifica|metodos qualitativos|metodologia|seminarios? de pratica|estagio|conclusao de curso|\btcc\b/],
-    ["Operações e projetos", /producao|operac|logistic|qualidade|projetos/],
-    ["Métodos quantitativos", /matematic|estatistic|quantitativ|calculo/],
-    ["Economia", /econom/],
-    ["Comunicação", /comunicac|redacao|portugues|ingles|espanhol|libras/],
-    ["Organizações", /organizac|administrador|introducao a administracao|teorias? .*administra/],
-    ["Humanidades", /filosof|psicolog|sociolog|antropolog|\betica/]
-  ];
-  var OUTRAS = "Outras";
-  var AREAS = [...REGRAS2.map((r3) => r3[0]), OUTRAS].sort((a3, b3) => a3 === OUTRAS ? 1 : b3 === OUTRAS ? -1 : a3.localeCompare(b3, "pt-BR"));
-  var simples = (s3) => (s3 ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  var areaSugerida = (nome) => REGRAS2.find(([, r3]) => r3.test(simples(nome)))?.[0] ?? OUTRAS;
-  var areaDe = (e3, c3) => e3.areas?.[c3.codigo] ?? areaSugerida(c3.nome);
-
   // src/dominio/projecao.js
   var PESOS = { geral: 4, area: 1, carga: 0.5, semelhante: 2, recente: 3, teto: 6 };
   var VAZIAS = /* @__PURE__ */ new Set(["de", "da", "do", "das", "dos", "e", "a", "o", "as", "os", "para", "em", "na", "no", "por", "i", "ii", "iii", "iv", "v", "vi"]);
@@ -58533,6 +58513,69 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   }
   var mediaNecessaria = (p3, meta) => p3.horas ? (meta * (p3.horasFeitas + p3.horas) - p3.pontos) / p3.horas : null;
   var paraCima = (v3) => Math.ceil(v3 * 10 - 1e-9) / 10;
+
+  // src/conteudo/areas-tema.js
+  var ADMINISTRACAO = [
+    ["Direito", /\bdireito|legislac|juridic|tributari/],
+    ["Setor público", /financas publicas|politicas? publicas?|governamental|gestao publica|administracao (publica|politica)|estado e sociedade/],
+    ["Finanças e contabilidade", /financeir|financas|contab|custos|orcament|investimento/],
+    ["Marketing", /mercadologic|marketing|consumidor|\bvendas/],
+    ["Gestão de pessoas", /\bpessoas|recursos humanos|diversidade|lideranca/],
+    ["Estratégia e negócios", /estrateg|empreended|negocio|inovacao/],
+    ["Tecnologia", /informatic|sistemas (de inform|operaciona)|software|algoritm|redes de comput|tecnolog|computac|automacao|programacao/],
+    ["Pesquisa e prática", /pesquisa|iniciacao cientifica|metodos qualitativos|metodologia|seminarios? de pratica|estagio|conclusao de curso|\btcc\b/],
+    ["Operações e projetos", /producao|operac|logistic|qualidade|projetos/],
+    ["Métodos quantitativos", /matematic|estatistic|quantitativ|calculo/],
+    ["Economia", /econom/],
+    ["Comunicação", /comunicac|redacao|portugues|ingles|espanhol|libras/],
+    ["Organizações", /organizac|administrador|introducao a administracao|teorias? .*administra/],
+    ["Humanidades", /filosof|psicolog|sociolog|antropolog|\betica/]
+  ];
+  var GERAIS = [
+    ["Pesquisa e prática", /pesquisa|iniciacao cientifica|metodologia (cientifica|do trabalho)|estagio|internato|conclusao de curso|\btcc\b|monografia/],
+    ["Computação", /computac|programac|algoritm|software|compilador|banco de dados|redes de comput|sistemas (operaciona|de inform|distribu)|inteligencia artificial|estrutura de dados|informatic/],
+    ["Direito", /direito|juridic|legislac|processo (civil|penal|do trabalho)|criminolog|constituc/],
+    ["Educação", /pedagog|didatic|\bensino\b|educac|curriculo|libras/],
+    ["Saúde", /saude|medic|clinic|cirurg|enferm|farmac|patolog|anatom|fisiolog|semiolog|epidemiolog|nutric|odonto|terapeut|pediatr|psiquiatr|imunolog|parasitolog/],
+    ["Biologia", /biolog|genetic|ecolog|zoolog|botanic|celular|histolog|embriolog|bioquimic|microbiolog/],
+    ["Engenharias", /engenharia|resistencia dos materiais|mecanica dos (fluidos|solidos|solos)|desenho tecnico|estruturas|circuitos|eletron|hidraulic|concreto|topograf|termodinamic|construcao/],
+    ["Química", /quimic/],
+    ["Física", /\bfisica\b|mecanica|optica|eletromagnet|ondas/],
+    ["Matemática e estatística", /matematic|calculo|algebra|geometria|estatistic|probabilidade|equacoes|numeric/],
+    ["Administração e economia", /administra|econom|contab|financ|marketing|empreended|gestao|orcament|mercado/],
+    ["Letras e línguas", /literatura|linguistic|\blingua|latim|grego|portugues|ingles|espanhol|frances|redacao|producao de texto|semantic|fonetic|morfolog/],
+    ["Artes e comunicação", /\barte|music|teatro|danca|desenho|design|comunicac|jornalis|cinema|audiovisual|fotograf|estetica|arquitet|urbanis/],
+    ["Humanas e sociais", /filosof|sociolog|antropolog|histor|psicolog|geograf|politic|\betica|sociedade|cultura/]
+  ];
+  var OUTRAS = "Outras";
+  var CONJUNTOS = { administracao: { nome: "Administração", regras: ADMINISTRACAO }, geral: { nome: "Gerais, para qualquer curso", regras: GERAIS }, minhas: { nome: "Só as que eu criar", regras: [] } };
+  var ordenar = (l3) => [...new Set(l3)].filter((a3) => a3 !== OUTRAS).sort((a3, b3) => a3.localeCompare(b3, "pt-BR")).concat(OUTRAS);
+  var AREAS = ordenar(ADMINISTRACAO.map((r3) => r3[0]));
+  var simples = (s3) => (s3 ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  var areaSugerida = (nome, conjunto = "administracao") => CONJUNTOS[conjunto].regras.find(([, r3]) => r3.test(simples(nome)))?.[0] ?? OUTRAS;
+  var conjuntoDe = (e3) => e3.conjunto ?? (!e3.curriculo?.curso || /administra/.test(simples(e3.curriculo.curso)) ? "administracao" : "geral");
+  var areasDe = (e3) => ordenar([...CONJUNTOS[conjuntoDe(e3)].regras.map((r3) => r3[0]), ...e3.areasProprias ?? [], ...Object.values(e3.areas ?? {})]);
+  function disciplinas(e3) {
+    const m3 = /* @__PURE__ */ new Map();
+    for (const c3 of [...ativas(e3), ...(e3.curriculo?.pendentes ?? []).filter((p3) => p3.ch >= 15)]) if (!m3.has(c3.codigo)) m3.set(c3.codigo, { codigo: c3.codigo, nome: c3.nome });
+    return [...m3.values()].sort((a3, b3) => a3.nome.localeCompare(b3.nome, "pt-BR"));
+  }
+  var memoria = /* @__PURE__ */ new WeakMap();
+  var escolhidas = (e3) => {
+    let l3 = memoria.get(e3);
+    if (!l3) memoria.set(e3, l3 = Object.keys(e3.areas ?? {}).length ? disciplinas(e3).filter((d3) => e3.areas[d3.codigo]).map((d3) => ({ ...d3, area: e3.areas[d3.codigo] })) : []);
+    return l3;
+  };
+  function areaAutomatica(e3, c3) {
+    let melhor = null;
+    for (const d3 of escolhidas(e3)) {
+      if (d3.codigo === c3.codigo) continue;
+      const s3 = semelhanca(d3.nome, c3.nome);
+      if (s3 >= 0.6 && s3 > (melhor?.s ?? 0)) melhor = { s: s3, area: d3.area, modelo: d3.nome };
+    }
+    return melhor ?? { area: areaSugerida(c3.nome, conjuntoDe(e3)), modelo: null };
+  }
+  var areaDe = (e3, c3) => e3.areas?.[c3.codigo] ?? areaAutomatica(e3, c3).area;
 
   // src/dominio/formatura.js
   function preverFormatura(e3) {
@@ -58695,7 +58738,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     porArea(e3, ui3) {
       const l3 = agrupar(e3, (c3) => areaDe(e3, c3), ui3.soAprovadas);
       if (!l3.length) return '<p class="mudo">Aparece quando houver notas.</p>';
-      return `${alternar(ui3, "Notas consideradas na média por área")}<div class="barras">${l3.map((d3) => `<details data-k="${esc(d3.nome)}"><summary><span>${esc(d3.nome)}</span><b>${num(d3.media)}</b>${barra(d3)}<small>${plural(d3.notas, "nota", "notas")}</small></summary><ul class="lista">${d3.cursadas.map((c3) => `<li class="prof"><span>${esc(c3.nome)}<small>${esc(c3.semestre)}, ${c3.ch} h${c3.situacao === "aprovada" ? "" : ", " + esc(SITUACOES[c3.situacao].toLowerCase())}${c3.nota !== null && !d3.dentro.has(c3.id) ? ", fora desta média" : ""}</small></span><b class="v">${num(c3.nota)}</b><button class="icone" type="button" data-acao="editar" data-id="${esc(c3.id)}" aria-label="Editar ${esc(c3.nome)}">${LAPIS}</button></li>`).join("")}</ul></details>`).join("")}</div>${POUCO}<p class="mudo">A GAIA deduz a área pelo nome. Abra uma área para ver as disciplinas e corrigir no lápis.</p>`;
+      return `${alternar(ui3, "Notas consideradas na média por área")}<div class="barras">${l3.map((d3) => `<details data-k="${esc(d3.nome)}"><summary><span>${esc(d3.nome)}</span><b>${num(d3.media)}</b>${barra(d3)}<small>${plural(d3.notas, "nota", "notas")}</small></summary><ul class="lista">${d3.cursadas.map((c3) => `<li class="prof"><span>${esc(c3.nome)}<small>${esc(c3.semestre)}, ${c3.ch} h${c3.situacao === "aprovada" ? "" : ", " + esc(SITUACOES[c3.situacao].toLowerCase())}${c3.nota !== null && !d3.dentro.has(c3.id) ? ", fora desta média" : ""}</small></span><b class="v">${num(c3.nota)}</b><button class="icone" type="button" data-acao="editar" data-id="${esc(c3.id)}" aria-label="Editar ${esc(c3.nome)}">${LAPIS}</button></li>`).join("")}</ul></details>`).join("")}</div>${POUCO}<p class="mudo">A GAIA deduz a área pelo nome da disciplina e pode errar.</p><p style="margin-top:10px"><button class="botao leve mini" type="button" data-acao="organizar">Organizar áreas</button></p>`;
     },
     carga(e3, ui3) {
       const l3 = porCarga(e3, ui3.soAprovadas);
@@ -58743,6 +58786,17 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       return `<p class="mudo">CR calculado com as regras marcadas: <b style="color:var(--tinta)">${num(calcularCR(e3).valor, 4)}</b> ${situacaoCR(e3)}</p>${REGRAS.map((r3) => `<label class="regra"><input type="checkbox" data-regra="${r3.chave}" ${e3.regras[r3.chave] ? "checked" : ""}><span><b>${esc(r3.titulo)}</b><br><span class="mudo"><span class="selo atencao">Não validada</span> ${esc(r3.nota)}${r3.url ? ` <a href="${r3.url}">${esc(r3.fonte)}</a>` : ""}</span></span></label>`).join("")}${FIXAS.map((f3) => `<p class="regra"><span></span><span>${esc(f3.titulo)}<br><a class="mudo" href="${REGPG}">${esc(f3.fonte)}</a></span></p>`).join("")}<p style="margin-top:8px"><button class="botao leve mini" type="button" data-acao="curso">Editar dados do curso</button></p>`;
     },
     aparencia: (e3) => `<div class="linha" role="group" aria-label="Tema">${[["sistema", `Igual ao aparelho${e3.tema === "sistema" ? `, ${noEscuro() ? "escuro" : "claro"} agora` : ""}`], ["claro", "Claro"], ["escuro", "Escuro"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`).join("")}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
+    resumoAreas(e3) {
+      const l3 = disciplinas(e3), sem = l3.filter((d3) => areaDe(e3, d3) === OUTRAS).length, c3 = e3.curriculo.curso;
+      return `<p>${esc(CONJUNTOS[conjuntoDe(e3)].nome)}${e3.areasProprias.length ? `, mais ${plural(e3.areasProprias.length, "área sua", "áreas suas")}` : ""}</p><p class="mudo">${e3.conjunto ? "Escolhidas por você." : c3 ? `Escolhidas pelo curso do histórico: ${esc(c3)}.` : "Padrão da GAIA. Para trocar, abra a organização."} ${l3.length ? sem ? `${plural(sem, "disciplina está", "disciplinas estão")} em Outras.` : "Todas as disciplinas têm área." : ""}</p><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="organizar">Organizar áreas</button></p>`;
+    },
+    organizar(e3, ui3) {
+      const cj = conjuntoDe(e3), nomes = areasDe(e3), todas = disciplinas(e3).map((d3) => ({ ...d3, area: areaDe(e3, d3), auto: areaAutomatica(e3, d3) })), f3 = nomes.includes(ui3.filtroArea) ? ui3.filtroArea : "", l3 = f3 ? todas.filter((d3) => d3.area === f3) : todas, n5 = (a3) => todas.filter((d3) => d3.area === a3).length;
+      const op = (v3, t3, s3) => `<option value="${esc(v3)}" ${s3 ? "selected" : ""}>${esc(t3)}</option>`;
+      return `<div class="campos"><label class="m">Áreas do curso<select data-conjunto="1">${Object.entries(CONJUNTOS).map(([k3, c3]) => op(k3, c3.nome, k3 === cj)).join("")}</select></label><label class="m">Mostrar<select data-filtro="1">${op("", `Todas as disciplinas (${todas.length})`, !f3)}${nomes.map((a3) => op(a3, `${a3} (${n5(a3)})`, a3 === f3)).join("")}</select></label></div>
+    <h3>Suas áreas</h3>${e3.areasProprias.length ? `<ul class="lista">${e3.areasProprias.map((a3) => `<li class="linha"><input class="cresce campo" data-renomear="${esc(a3)}" value="${esc(a3)}" maxlength="30" autocomplete="off" aria-label="Nome da área ${esc(a3)}"><small class="mudo">${plural(n5(a3), "disciplina", "disciplinas")}</small><button class="botao leve mini" type="button" data-acao="excluirArea" data-area-nome="${esc(a3)}">Excluir</button></li>`).join("")}</ul>` : '<p class="mudo">Crie áreas que façam sentido no seu curso, como Clínica ou Direito Penal.</p>'}<div class="linha" style="margin-top:8px"><input class="cresce campo" data-nova-area="1" maxlength="30" autocomplete="off" placeholder="Nome da nova área" aria-label="Nome da nova área"><button class="botao mini" type="button" data-acao="criarArea">Criar área</button></div>
+    <h3>Disciplinas</h3><p class="mudo">Ao trocar uma área, as disciplinas automáticas de nome parecido acompanham.</p>${l3.length ? `<ul class="lista">${l3.map((d3) => `<li class="mover"><span>${esc(d3.nome)}<small>${esc(d3.codigo)}${!e3.areas[d3.codigo] && d3.auto.modelo ? `, como ${esc(d3.auto.modelo)}` : ""}</small></span><select data-mover="${esc(d3.codigo)}" aria-label="Área de ${esc(d3.nome)}">${op("", `${d3.auto.area} (automática)`, !e3.areas[d3.codigo])}${nomes.map((a3) => op(a3, a3, e3.areas[d3.codigo] === a3)).join("")}</select></li>`).join("")}</ul>` : `<p>${todas.length ? "Nenhuma disciplina nesta área." : "As disciplinas aparecem depois da leitura do histórico."}</p>`}`;
+    },
     alteracoes: (e3) => e3.alteracoes.length ? `<ul class="lista">${e3.alteracoes.slice(0, 12).map((a3) => `<li>${esc(a3.acao)}: ${esc(a3.alvo)}<br><span class="mudo">${dia(a3.em, true)}</span></li>`).join("")}</ul>` : '<p class="mudo">As mudanças aparecem aqui.</p>'
   };
 
@@ -59113,7 +59167,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     desempenho: ["Desempenho", [["CR calculado e CR do SIGAA", 6, 4, "n1", "crComparado"], ["CR ponderado pessoal", 6, 2, "n3", "crAprovadas"], ["CR recente", 6, 2, "n3", "crRecente"], ["Desempenho por área", 7, 9, "n3", "porArea"], ["Média por carga horária", 5, 4, "n3", "carga"], ["Média de cada semestre", 5, 5, "n3", "mediaSemestre"], ["Professores", 12, 4, "n3", "professores"]]],
     projecao: ["Projeção", [["CR estimado ao se formar", 7, 4, "n1", "estimado"], ["Que média eu preciso?", 5, 4, "n2", "meta"], ["Simulador de notas", 12, 6, "n3", "simulador"], ["Como a estimativa é feita", 12, 3, "n3", "metodo"]]],
     historico: ["Histórico", [["Horas integralizadas", 6, 3, "n1", "horas"], ["Créditos obtidos", 3, 3, "n3 meia", "creditos"], ["Reprovações", 3, 3, "n3 meia", "reprovacoes"], ["Semestres", 3, 8, "n2 topo-fixo", "semestres"], ["Disciplinas cursadas", 9, 8, "n3", "cursadas"]]],
-    ajustes: ["Ajustes", [["Backup e restauração", 5, 5, "n1", "backup"], ["Regras da UFBA", 7, 8, "n3", "regras"], ["Aparência", 5, 3, "n3", "aparencia"], ["Histórico de alterações", 12, 3, "n3", "alteracoes"]]]
+    ajustes: ["Ajustes", [["Backup e restauração", 5, 5, "n1", "backup"], ["Regras da UFBA", 7, 8, "n3", "regras"], ["Aparência", 5, 3, "n3", "aparencia"], ["Áreas das disciplinas", 5, 3, "n3", "resumoAreas"], ["Histórico de alterações", 7, 3, "n3", "alteracoes"]]]
   };
   var folhinha = '<path d="M0 0C-9 -5 -9 -17 2 -26C9 -18 8 -5 0 0z"/>';
   function montar() {
@@ -59130,7 +59184,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       d3.innerHTML = areas[d3.dataset.area](estado2, ui3);
       for (const x3 of d3.querySelectorAll("details")) if (abertos.includes(x3.dataset.k ?? "")) x3.open = true;
       d3.querySelectorAll("[data-planta]").forEach(plantar);
-      const volta2 = k3 && [...d3.querySelectorAll("button,input,summary,a")].find((x3) => chave2(x3) === k3);
+      const volta2 = k3 && [...d3.querySelectorAll("button,input,select,summary,a")].find((x3) => chave2(x3) === k3);
       if (volta2) {
         volta2.focus({ preventScroll: true });
         if (escrito !== null) volta2.value = escrito;
@@ -59303,6 +59357,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   var j = () => $("janela");
   function abrirJanela(html, aoAgir = {}) {
     const d3 = j();
+    if (d3.contains($("aviso"))) document.body.append($("aviso"));
     d3.innerHTML = html;
     d3.setAttribute("aria-labelledby", "janela-titulo");
     d3.onclick = (e3) => {
@@ -59340,7 +59395,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     }
     p3?.focus();
   }
-  function formulario(c3, { salvar, arquivar: arquivar2, area = "" }) {
+  function formulario(c3, { salvar, arquivar: arquivar2, area = "", estado: estado2 }) {
     const novo = !c3.id;
     abrirJanela(`<form novalidate><h2 id="janela-titulo">${novo ? "Nova disciplina" : "Editar disciplina"}</h2>${c3.origem === "pdf" ? '<p class="mudo">Veio do PDF. Se você ler o histórico de novo, poderá escolher entre a sua versão e a dele.</p>' : ""}<div class="campos">
   ${campo("nome", "Nome", `<input id="c-nome" value="${esc(c3.nome)}" autocomplete="off">`, "t")}
@@ -59351,7 +59406,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   ${campo("nota", "Nota final", `<input id="c-nota" value="${c3.nota === null || c3.nota === void 0 ? "" : num(c3.nota)}" inputmode="decimal" placeholder="Vazio se não houver">`, "m")}
   ${campo("natureza", "Tipo", `<select id="c-natureza">${opcoes(NATUREZAS, c3.natureza, "Não informado")}</select>`, "m")}
   ${campo("professor", "Professor", `<input id="c-professor" value="${esc(c3.professor)}" autocomplete="off">`, "m")}
-  ${campo("area", "Área", `<select id="c-area">${opcoes(Object.fromEntries(AREAS.map((a3) => [a3, a3])), area, c3.nome ? `Automática (${esc(areaSugerida(c3.nome))})` : "Automática, pelo nome")}</select>`, "t")}
+  ${campo("area", "Área", `<select id="c-area">${opcoes(Object.fromEntries(areasDe(estado2).map((a3) => [a3, a3])), area, c3.nome ? `Automática (${esc(areaAutomatica(estado2, c3).area)})` : "Automática, pelo nome")}</select>`, "t")}
   </div><div class="acoes"><button class="botao" type="submit">Salvar</button><button class="botao leve" type="button" data-j="fechar">Cancelar</button>${novo ? "" : '<button class="botao leve fim" type="button" data-j="arquivar">Arquivar</button>'}</div></form>`, {
       enviar: (d3) => {
         const v3 = (k3) => d3.querySelector("#c-" + k3).value;
@@ -59396,7 +59451,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   } });
 
   // src/dados/esquema.js
-  var VERSAO = 4;
+  var VERSAO = 5;
   var agora = () => (/* @__PURE__ */ new Date()).toISOString();
   function novoId() {
     if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
@@ -59407,12 +59462,14 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     versao: VERSAO,
     rev: 0,
     atualizadoEm: null,
-    curriculo: { nome: null, ingresso: null, prazoPadrao: null, prazoMaximo: null, exigido: null, integralizado: null, pendente: null, pendentes: [], equivalencias: [] },
+    curriculo: { nome: null, curso: null, ingresso: null, prazoPadrao: null, prazoMaximo: null, exigido: null, integralizado: null, pendente: null, pendentes: [], equivalencias: [] },
     indices: null,
     semestres: [],
     cursadas: [],
     regras: regrasPadrao(),
     areas: {},
+    areasProprias: [],
+    conjunto: null,
     simulacao: { notas: {}, meta: null },
     tema: "sistema",
     daltonismo: false,
@@ -59422,6 +59479,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   var SEMESTRE = /^20\d\d\.[1-3]$/;
   var txt = (v3, max = 200) => typeof v3 === "string" && v3.length <= max;
   var num2 = (v3, a3, b3) => typeof v3 === "number" && Number.isFinite(v3) && v3 >= a3 && v3 <= b3;
+  var nomeDeArea = (a3) => txt(a3, 30) && a3.trim() === a3 && a3.length > 1;
   function errosDaCursada(c3) {
     const e3 = {};
     if (!SEMESTRE.test(c3.semestre ?? "")) e3.semestre = "Use o formato 2026.2.";
@@ -59442,7 +59500,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     for (const k3 of ["cursadas", "semestres", "alteracoes"]) if (!Array.isArray(d3[k3])) e3.push(`Falta a lista "${k3}".`);
     if (!obj(d3.curriculo) || !Array.isArray(d3.curriculo.pendentes) || !["exigido", "integralizado", "pendente"].every((k3) => horas(d3.curriculo[k3] ?? null))) e3.push("Os dados do currículo estão incompletos.");
     if (!obj(d3.regras)) e3.push("Faltam as regras de cálculo.");
-    if (!obj(d3.areas) || !Object.values(d3.areas).every((a3) => AREAS.includes(a3))) e3.push("A lista de áreas é inválida.");
+    if (!obj(d3.areas) || !Object.values(d3.areas).every(nomeDeArea) || !Array.isArray(d3.areasProprias) || d3.areasProprias.length > 60 || !d3.areasProprias.every(nomeDeArea) || !(d3.conjunto === null || Object.hasOwn(CONJUNTOS, d3.conjunto))) e3.push("A lista de áreas é inválida.");
     const s3 = d3.simulacao;
     if (!obj(s3) || !obj(s3.notas) || !Object.values(s3.notas).every((v3) => num2(v3, 0, 10)) || !(s3.meta === null || num2(s3.meta, 0, 10))) e3.push("A simulação salva é inválida.");
     if (typeof d3.daltonismo !== "boolean") e3.push("A opção de cores para daltonismo é inválida.");
@@ -59512,6 +59570,37 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     if (area) e3.areas[codigo] = area;
     else delete e3.areas[codigo];
     return anotar(e3, "Mudou a área", codigo, antes || "automática", area || "automática");
+  }
+  var igual = (a3, b3) => a3.localeCompare(b3, "pt-BR", { sensitivity: "base" }) === 0;
+  var conferirNome = (e3, nome) => {
+    const n5 = nome.trim().replace(/\s+/g, " ");
+    if (!nomeDeArea(n5)) throw new Error("O nome da área precisa ter de 2 a 30 letras.");
+    if (areasDe(e3).some((a3) => igual(a3, n5))) throw new Error(`A área ${n5} já existe.`);
+    return n5;
+  };
+  function criarArea(e0, nome) {
+    const n5 = conferirNome(e0, nome), e3 = structuredClone(e0);
+    if (e3.areasProprias.length >= 60) throw new Error("O limite é de 60 áreas próprias.");
+    e3.areasProprias.push(n5);
+    return anotar(e3, "Criou a área", n5);
+  }
+  function renomearArea(e0, antes, nome) {
+    if (nome.trim() === antes) return e0;
+    const semEla = { ...e0, areasProprias: e0.areasProprias.filter((a3) => a3 !== antes), areas: Object.fromEntries(Object.entries(e0.areas).filter(([, a3]) => a3 !== antes)) }, n5 = conferirNome(semEla, nome), e3 = structuredClone(e0);
+    e3.areasProprias = e3.areasProprias.map((a3) => a3 === antes ? n5 : a3);
+    for (const k3 in e3.areas) if (e3.areas[k3] === antes) e3.areas[k3] = n5;
+    return anotar(e3, "Renomeou a área", n5, antes, n5);
+  }
+  function excluirArea(e0, nome) {
+    const e3 = structuredClone(e0);
+    e3.areasProprias = e3.areasProprias.filter((a3) => a3 !== nome);
+    for (const k3 in e3.areas) if (e3.areas[k3] === nome) delete e3.areas[k3];
+    return anotar(e3, "Excluiu a área", nome);
+  }
+  function definirConjunto(e0, c3) {
+    if (e0.conjunto === c3) return e0;
+    if (!Object.hasOwn(CONJUNTOS, c3)) throw new Error("Conjunto de áreas desconhecido.");
+    return anotar({ ...structuredClone(e0), conjunto: c3 }, "Trocou as áreas para", CONJUNTOS[c3].nome);
   }
   function arquivar(e0, id, volta2 = false) {
     const e3 = structuredClone(e0), x3 = e3.cursadas.find((x4) => x4.id === id);
@@ -59606,8 +59695,10 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     // áreas escolhidas à mão, por código de disciplina
     2: (d3) => ({ ...d3, simulacao: { notas: {}, meta: null } }),
     // notas simuladas e meta de CR
-    3: (d3) => ({ ...d3, daltonismo: false })
+    3: (d3) => ({ ...d3, daltonismo: false }),
     // cores para daltonismo
+    4: (d3) => ({ ...d3, areasProprias: [], conjunto: null, curriculo: { curso: null, ...d3.curriculo } })
+    // áreas por curso e áreas próprias
   };
   function migrar(d3, passos = MIGRACOES, alvo = VERSAO) {
     if (!Number.isInteger(d3?.versao)) throw new Error("Falta a versão do modelo de dados.");
@@ -59805,6 +59896,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       naoLidas,
       atipicos: [...t3.matchAll(/Semestre (20\d\d\.\d) definido como atípico/g)].map((m3) => m3[1]),
       curriculo: {
+        curso: ((c3) => c3 && titulo(c3).slice(0, 80))(g3(/^Curso:[ \t]*(\p{L}[^\n\/]*?)(?:\/| - |$)/mu)),
         nome: g3(/Currículo:\s*(\S+ - 20\d\d\.\d)/),
         ingresso: g3(/Ingresso:\s*(20\d\d\.\d)/),
         prazoPadrao: prazo?.[1] ?? null,
@@ -59875,6 +59967,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       };
       a3.append(b3);
     }
+    ($("janela").open ? $("janela") : document.body).append(a3);
     a3.hidden = false;
     clearTimeout(relogio);
     relogio = setTimeout(() => {
@@ -59916,6 +60009,7 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
   });
   var manual = (c3) => formulario({ nome: "", codigo: "", semestre: ui2.semestre || "", ch: null, nota: null, situacao: "aprovada", natureza: null, professor: "", ...c3 }, {
     area: estado.areas[c3.codigo] ?? "",
+    estado,
     async salvar(d3, janela, area) {
       try {
         if (await aplicar((e3) => definirArea(salvarCursada(e3, d3, c3.id ?? null), d3.codigo, area), { texto: c3.id ? "Disciplina atualizada." : "Disciplina registrada." })) fechar();
@@ -60003,6 +60097,24 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     },
     tema: (b3) => aplicar((e3) => ({ ...e3, tema: b3.dataset.tema })),
     limparSim: () => aplicar(limparSimulacao, { texto: "Simulação limpa." }),
+    organizar: () => {
+      ui2.filtroArea = "";
+      abrirJanela('<h2 id="janela-titulo">Organizar áreas</h2><div data-area="organizar"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>');
+      pintar();
+    },
+    criarArea: async () => {
+      const c3 = $("janela").querySelector("[data-nova-area]"), nome = c3.value;
+      await tentar((s3) => criarArea(s3, nome), () => {
+        const n5 = $("janela").querySelector("[data-nova-area]");
+        n5.value = "";
+        n5.focus();
+        return `Área ${nome.trim()} criada.`;
+      });
+    },
+    excluirArea: (b3) => {
+      const a3 = b3.dataset.areaNome, antes = estado;
+      return tentar((s3) => excluirArea(s3, a3), () => `Área ${a3} excluída. As disciplinas dela voltaram à classificação automática.`, () => aplicar((s3) => ({ ...structuredClone(s3), areasProprias: antes.areasProprias, areas: antes.areas }), { texto: "Área recuperada." }));
+    },
     curso: () => dadosDoCurso(estado, async (d3) => {
       if (await aplicar((e3) => salvarCurso(e3, d3), { texto: "Dados do curso atualizados." })) fechar();
     }),
@@ -60010,6 +60122,22 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
       if (await aplicar(apagarTudo, { motivo: "Antes de apagar tudo", texto: "Dados apagados." })) fechar();
     }, true)
   };
+  async function tentar(comando, texto, desfazer = null) {
+    try {
+      if (await aplicar(comando)) avisar(texto(), { desfazer });
+      return true;
+    } catch (x3) {
+      avisar(x3.message, { erro: true });
+      return false;
+    }
+  }
+  async function mover2(codigo, area) {
+    const antes = new Map(disciplinas(estado).map((d3) => [d3.codigo, areaDe(estado, d3)])), velha = estado.areas[codigo] ?? "";
+    await tentar((s3) => definirArea(s3, codigo, area), () => {
+      const junto = disciplinas(estado).filter((d3) => d3.codigo !== codigo && areaDe(estado, d3) !== antes.get(d3.codigo)).map((d3) => d3.nome);
+      return `Área atualizada.${junto.length ? ` Também ${junto.length === 1 ? "mudou" : "mudaram"}: ${junto.slice(0, 3).join(", ")}${junto.length > 3 ? "…" : ""}.` : ""}`;
+    }, () => aplicar((s3) => definirArea(s3, codigo, velha), { texto: "Mudança desfeita." }));
+  }
   $("tela").addEventListener("click", (e3) => {
     const b3 = e3.target.closest("[data-acao]");
     if (b3) acoes[b3.dataset.acao]?.(b3);
@@ -60051,10 +60179,28 @@ dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:non
     abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>').classList.add("leve");
     pintar();
   });
-  $("janela").addEventListener("close", () => $("janela").classList.remove("leve"));
+  $("janela").addEventListener("close", () => {
+    $("janela").classList.remove("leve");
+    document.body.append($("aviso"));
+  });
   $("janela").addEventListener("click", (e3) => {
-    const b3 = e3.target.closest("[data-acao=tema]");
-    if (b3) acoes.tema(b3);
+    const b3 = e3.target.closest("[data-acao]");
+    if (b3) acoes[b3.dataset.acao]?.(b3);
+  });
+  $("janela").addEventListener("keydown", (e3) => {
+    if (e3.key === "Enter" && e3.target.dataset.novaArea) {
+      e3.preventDefault();
+      acoes.criarArea();
+    }
+  });
+  $("janela").addEventListener("change", async (e3) => {
+    const d3 = e3.target.dataset, v3 = e3.target.value;
+    if (d3.mover !== void 0) mover2(d3.mover, v3);
+    else if (d3.filtro) {
+      ui2.filtroArea = v3;
+      pintar();
+    } else if (d3.conjunto) tentar((s3) => definirConjunto(s3, v3), () => "Áreas do curso trocadas. O que você escolheu à mão continua valendo.");
+    else if (d3.renomear !== void 0 && !await tentar((s3) => renomearArea(s3, d3.renomear, v3), () => "Área renomeada.")) pintar();
   });
   for (const i3 of ["tela", "janela"]) $(i3).addEventListener("change", (e3) => {
     if (e3.target.dataset.cores !== void 0) aplicar((s3) => ({ ...s3, daltonismo: e3.target.checked }));

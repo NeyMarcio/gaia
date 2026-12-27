@@ -9,7 +9,7 @@ const telas = {
   desempenho: ['Desempenho', [['CR calculado e CR do SIGAA', 6, 4, 'n1', 'crComparado'], ['CR ponderado pessoal', 6, 2, 'n3', 'crAprovadas'], ['CR recente', 6, 2, 'n3', 'crRecente'], ['Desempenho por área', 7, 9, 'n3', 'porArea'], ['Média por carga horária', 5, 4, 'n3', 'carga'], ['Média de cada semestre', 5, 5, 'n3', 'mediaSemestre'], ['Professores', 12, 4, 'n3', 'professores']]],
   projecao: ['Projeção', [['CR estimado ao se formar', 7, 4, 'n1', 'estimado'], ['Que média eu preciso?', 5, 4, 'n2', 'meta'], ['Simulador de notas', 12, 6, 'n3', 'simulador'], ['Como a estimativa é feita', 12, 3, 'n3', 'metodo']]],
   historico: ['Histórico', [['Horas integralizadas', 6, 3, 'n1', 'horas'], ['Créditos obtidos', 3, 3, 'n3 meia', 'creditos'], ['Reprovações', 3, 3, 'n3 meia', 'reprovacoes'], ['Semestres', 3, 8, 'n2 topo-fixo', 'semestres'], ['Disciplinas cursadas', 9, 8, 'n3', 'cursadas']]],
-  ajustes: ['Ajustes', [['Backup e restauração', 5, 5, 'n1', 'backup'], ['Regras da UFBA', 7, 8, 'n3', 'regras'], ['Aparência', 5, 3, 'n3', 'aparencia'], ['Histórico de alterações', 12, 3, 'n3', 'alteracoes']]],
+  ajustes: ['Ajustes', [['Backup e restauração', 5, 5, 'n1', 'backup'], ['Regras da UFBA', 7, 8, 'n3', 'regras'], ['Aparência', 5, 3, 'n3', 'aparencia'], ['Áreas das disciplinas', 5, 3, 'n3', 'resumoAreas'], ['Histórico de alterações', 7, 3, 'n3', 'alteracoes']]],
 };
 const folhinha = '<path d="M0 0C-9 -5 -9 -17 2 -26C9 -18 8 -5 0 0z"/>';
 export function montar() {
@@ -24,7 +24,7 @@ export function preencher(estado, ui) {
     const foco = d.contains(document.activeElement) ? document.activeElement : null, k = foco && chave(foco), escrito = foco?.matches('input:not([type=checkbox])') && foco.value !== foco.defaultValue ? foco.value : null;
     const abertos = [...d.querySelectorAll('details[open]')].map(x => x.dataset.k ?? '');
     d.innerHTML = areas[d.dataset.area](estado, ui); for (const x of d.querySelectorAll('details')) if (abertos.includes(x.dataset.k ?? '')) x.open = true; d.querySelectorAll('[data-planta]').forEach(plantar);
-    const volta = k && [...d.querySelectorAll('button,input,summary,a')].find(x => chave(x) === k); if (volta) { volta.focus({ preventScroll: true }); if (escrito !== null) volta.value = escrito; else if (volta.matches('input:not([type=checkbox])')) volta.select(); }
+    const volta = k && [...d.querySelectorAll('button,input,select,summary,a')].find(x => chave(x) === k); if (volta) { volta.focus({ preventScroll: true }); if (escrito !== null) volta.value = escrito; else if (volta.matches('input:not([type=checkbox])')) volta.select(); }
   }
 }
 export function mostrar(foco) {

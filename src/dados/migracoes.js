@@ -4,6 +4,7 @@ export const MIGRACOES = {
   1: d => ({ ...d, areas: {} }), // áreas escolhidas à mão, por código de disciplina
   2: d => ({ ...d, simulacao: { notas: {}, meta: null } }), // notas simuladas e meta de CR
   3: d => ({ ...d, daltonismo: false }), // cores para daltonismo
+  4: d => ({ ...d, areasProprias: [], conjunto: null, curriculo: { curso: null, ...d.curriculo } }), // áreas por curso e áreas próprias
 };
 export function migrar(d, passos = MIGRACOES, alvo = VERSAO) {
   if (!Number.isInteger(d?.versao)) throw new Error('Falta a versão do modelo de dados.');

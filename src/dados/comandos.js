@@ -1,5 +1,6 @@
 // Cada comando devolve um novo estado e registra o que mudou. Nenhum altera o estado recebido.
-import { novoId, agora, errosDaCursada, estadoVazio } from './esquema.js';
+import { novoId, agora, errosDaCursada, estadoVazio, nomeDeArea } from './esquema.js';
+import { areasDe, CONJUNTOS } from '../conteudo/areas-tema.js';
 import { calcularCR, mesmoCR } from '../dominio/cr.js';
 export const CAMPOS = ['semestre', 'codigo', 'nome', 'ch', 'nota', 'situacao', 'natureza', 'professor'];
 const so = c => Object.fromEntries(CAMPOS.map(k => [k, c[k] ?? (k === 'professor' ? '' : null)]));
@@ -25,6 +26,14 @@ export function definirArea(e0, codigo, area) {
   const antes = e0.areas[codigo] ?? ''; if (antes === (area || '')) return e0;
   const e = structuredClone(e0); if (area) e.areas[codigo] = area; else delete e.areas[codigo]; return anotar(e, 'Mudou a área', codigo, antes || 'automática', area || 'automática');
 }
+const igual = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
+const conferirNome = (e, nome) => { const n = nome.trim().replace(/\s+/g, ' '); if (!nomeDeArea(n)) throw new Error('O nome da área precisa ter de 2 a 30 letras.'); if (areasDe(e).some(a => igual(a, n))) throw new Error(`A área ${n} já existe.`); return n; };
+export function criarArea(e0, nome) { const n = conferirNome(e0, nome), e = structuredClone(e0); if (e.areasProprias.length >= 60) throw new Error('O limite é de 60 áreas próprias.'); e.areasProprias.push(n); return anotar(e, 'Criou a área', n); }
+export function renomearArea(e0, antes, nome) { if (nome.trim() === antes) return e0; const semEla = { ...e0, areasProprias: e0.areasProprias.filter(a => a !== antes), areas: Object.fromEntries(Object.entries(e0.areas).filter(([, a]) => a !== antes)) }, n = conferirNome(semEla, nome), e = structuredClone(e0);
+  e.areasProprias = e.areasProprias.map(a => a === antes ? n : a); for (const k in e.areas) if (e.areas[k] === antes) e.areas[k] = n; return anotar(e, 'Renomeou a área', n, antes, n); }
+/* As disciplinas da área excluída voltam à classificação automática. */
+export function excluirArea(e0, nome) { const e = structuredClone(e0); e.areasProprias = e.areasProprias.filter(a => a !== nome); for (const k in e.areas) if (e.areas[k] === nome) delete e.areas[k]; return anotar(e, 'Excluiu a área', nome); }
+export function definirConjunto(e0, c) { if (e0.conjunto === c) return e0; if (!Object.hasOwn(CONJUNTOS, c)) throw new Error('Conjunto de áreas desconhecido.'); return anotar({ ...structuredClone(e0), conjunto: c }, 'Trocou as áreas para', CONJUNTOS[c].nome); }
 export function arquivar(e0, id, volta = false) {
   const e = structuredClone(e0), x = e.cursadas.find(x => x.id === id);
   if (volta && e.cursadas.some(o => !o.arquivadoEm && chave(o) === chave(x))) throw new Error('Já existe outro registro dessa disciplina no mesmo semestre.');

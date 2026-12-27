@@ -8,6 +8,7 @@ import { abrir, Conflito } from './dados/armazenamento.js';
 import { estadoVazio } from './dados/esquema.js';
 import { criarBackup, lerBackup, comparar } from './dados/backup.js';
 import { lerHistorico } from './dados/leitor-historico.js';
+import { areaDe, disciplinas } from './conteudo/areas-tema.js';
 import { ativas } from './dominio/cr.js';
 
 let estado = estadoVazio(), disco = null, fila = Promise.resolve(), relogio; const ui = { semestre: '', semDisco: false };
@@ -22,6 +23,7 @@ const tema = () => { const r = document.documentElement; if (estado.tema === 'si
 const pintar = () => { tema(); preencher(estado, ui); };
 function avisar(t, { desfazer = null, erro = false } = {}) {
   const a = $('aviso'); a.className = erro ? 'erro' : ''; a.textContent = t; if (desfazer) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Desfazer'; b.onclick = () => { a.hidden = true; desfazer(); }; a.append(b); }
+  ($('janela').open ? $('janela') : document.body).append(a); // com janela aberta, só o que está dentro dela aparece e recebe clique
   a.hidden = false; clearTimeout(relogio); relogio = setTimeout(() => { a.hidden = true; }, erro ? 9000 : 6000);
 }
 /* Toda mudança passa por aqui: calcula, grava e só então mostra. */
@@ -39,7 +41,7 @@ function aplicar(comando, { motivo = null, texto = null, desfazer = null } = {})
 canal?.addEventListener('message', async () => { if (disco) { estado = await disco.carregar(); pintar(); } });
 
 const manual = c => J.formulario({ nome: '', codigo: '', semestre: ui.semestre || '', ch: null, nota: null, situacao: 'aprovada', natureza: null, professor: '', ...c }, {
-  area: estado.areas[c.codigo] ?? '',
+  area: estado.areas[c.codigo] ?? '', estado,
   async salvar(d, janela, area) { try { if (await aplicar(e => C.definirArea(C.salvarCursada(e, d, c.id ?? null), d.codigo, area), { texto: c.id ? 'Disciplina atualizada.' : 'Disciplina registrada.' })) J.fechar(); } catch (x) { if (x instanceof C.Invalida) J.mostrarErros(janela, x.erros); else avisar(x.message, { erro: true }); } },
   async arquivar() { if (await aplicar(e => C.arquivar(e, c.id), { texto: 'Disciplina arquivada.', desfazer: () => aplicar(e => C.arquivar(e, c.id, true), { texto: 'Disciplina recuperada.' }) })) J.fechar(); },
 });
@@ -75,9 +77,18 @@ const acoes = {
   filtrar: b => { ui.semestre = b.dataset.semestre; pintar(); }, mediaDe: b => { ui.soAprovadas = !!b.dataset.aprovadas; pintar(); },
   tema: b => aplicar(e => ({ ...e, tema: b.dataset.tema })),
   limparSim: () => aplicar(C.limparSimulacao, { texto: 'Simulação limpa.' }),
+  organizar: () => { ui.filtroArea = ''; J.abrirJanela('<h2 id="janela-titulo">Organizar áreas</h2><div data-area="organizar"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>'); pintar(); },
+  criarArea: async () => { const c = $('janela').querySelector('[data-nova-area]'), nome = c.value; await tentar(s => C.criarArea(s, nome), () => { const n = $('janela').querySelector('[data-nova-area]'); n.value = ''; n.focus(); return `Área ${nome.trim()} criada.`; }); },
+  excluirArea: b => { const a = b.dataset.areaNome, antes = estado; return tentar(s => C.excluirArea(s, a), () => `Área ${a} excluída. As disciplinas dela voltaram à classificação automática.`, () => aplicar(s => ({ ...structuredClone(s), areasProprias: antes.areasProprias, areas: antes.areas }), { texto: 'Área recuperada.' })); },
   curso: () => J.dadosDoCurso(estado, async d => { if (await aplicar(e => C.salvarCurso(e, d), { texto: 'Dados do curso atualizados.' })) J.fechar(); }),
   apagar: () => J.confirmar('Apagar todos os seus dados?', '<p>As disciplinas, o CR e as regras saem da GAIA. Uma cópia interna fica guardada neste navegador, em Cópias internas.</p>', 'Apagar tudo', async () => { if (await aplicar(C.apagarTudo, { motivo: 'Antes de apagar tudo', texto: 'Dados apagados.' })) J.fechar(); }, true),
 };
+// Mudança com nome digitado: mostra o erro em vez de falhar em silêncio.
+async function tentar(comando, texto, desfazer = null) { try { if (await aplicar(comando)) avisar(texto(), { desfazer }); return true; } catch (x) { avisar(x.message, { erro: true }); return false; } }
+async function mover(codigo, area) {
+  const antes = new Map(disciplinas(estado).map(d => [d.codigo, areaDe(estado, d)])), velha = estado.areas[codigo] ?? '';
+  await tentar(s => C.definirArea(s, codigo, area), () => { const junto = disciplinas(estado).filter(d => d.codigo !== codigo && areaDe(estado, d) !== antes.get(d.codigo)).map(d => d.nome); return `Área atualizada.${junto.length ? ` Também ${junto.length === 1 ? 'mudou' : 'mudaram'}: ${junto.slice(0, 3).join(', ')}${junto.length > 3 ? '…' : ''}.` : ''}`; }, () => aplicar(s => C.definirArea(s, codigo, velha), { texto: 'Mudança desfeita.' }));
+}
 $('tela').addEventListener('click', e => { const b = e.target.closest('[data-acao]'); if (b) acoes[b.dataset.acao]?.(b); });
 $('tela').addEventListener('change', e => { const k = e.target.dataset.regra; if (k) return aplicar(s => C.definirRegra(s, k, e.target.checked), { texto: 'Regra alterada.' });
   const { sim, meta } = e.target.dataset; if (sim === undefined && meta === undefined) return;
@@ -90,8 +101,12 @@ montar(); pintar(); addEventListener('hashchange', () => mostrar(true)); mostrar
 document.querySelector('.marca').addEventListener('click', e => crescer(e.currentTarget.querySelector('svg')));
 
 $('tema').addEventListener('click', () => { J.abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>').classList.add('leve'); pintar(); });
-$('janela').addEventListener('close', () => $('janela').classList.remove('leve'));
-$('janela').addEventListener('click', e => { const b = e.target.closest('[data-acao=tema]'); if (b) acoes.tema(b); });
+$('janela').addEventListener('close', () => { $('janela').classList.remove('leve'); document.body.append($('aviso')); });
+$('janela').addEventListener('click', e => { const b = e.target.closest('[data-acao]'); if (b) acoes[b.dataset.acao]?.(b); });
+$('janela').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.novaArea) { e.preventDefault(); acoes.criarArea(); } });
+$('janela').addEventListener('change', async e => { const d = e.target.dataset, v = e.target.value;
+  if (d.mover !== undefined) mover(d.mover, v); else if (d.filtro) { ui.filtroArea = v; pintar(); } else if (d.conjunto) tentar(s => C.definirConjunto(s, v), () => 'Áreas do curso trocadas. O que você escolheu à mão continua valendo.');
+  else if (d.renomear !== undefined && !(await tentar(s => C.renomearArea(s, d.renomear, v), () => 'Área renomeada.'))) pintar(); });
 for (const i of ['tela', 'janela']) $(i).addEventListener('change', e => { if (e.target.dataset.cores !== undefined) aplicar(s => ({ ...s, daltonismo: e.target.checked })); });
 
 /* Abertura: uma vez por sessão */

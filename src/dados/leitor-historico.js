@@ -34,7 +34,7 @@ export function lerHistorico(linhas) {
   const pendentes = [...bloco.matchAll(new RegExp(`^(${COD}) (.+?)( Matriculado)? (\\d+) h$`, 'gm'))].map(m => ({ codigo: m[1], nome: titulo(m[2]), ch: +m[4], matriculado: !!m[3] }));
   const d = t.match(/Emitido em: (\d\d)\/(\d\d)\/(\d{4}) às (\d\d:\d\d)/), g = r => t.match(r)?.[1] ?? null, cr = g(/\bCR:\s*(\d+[.,]\d+)/), iap = g(/\bIAP:\s*(\d+[.,]\d+)/), prazo = t.match(/Máximo\):\s*(20\d\d\.\d)\s*\/\s*(20\d\d\.\d)/);
   return { cursadas, naoLidas, atipicos: [...t.matchAll(/Semestre (20\d\d\.\d) definido como atípico/g)].map(m => m[1]),
-    curriculo: { nome: g(/Currículo:\s*(\S+ - 20\d\d\.\d)/), ingresso: g(/Ingresso:\s*(20\d\d\.\d)/), prazoPadrao: prazo?.[1] ?? null, prazoMaximo: prazo?.[2] ?? null, exigido: horas('Exigido'), integralizado: horas('Integralizado'), pendente: horas('Pendente'), pendentes,
+    curriculo: { curso: (c => c && titulo(c).slice(0, 80))(g(/^Curso:[ \t]*(\p{L}[^\n\/]*?)(?:\/| - |$)/mu)), nome: g(/Currículo:\s*(\S+ - 20\d\d\.\d)/), ingresso: g(/Ingresso:\s*(20\d\d\.\d)/), prazoPadrao: prazo?.[1] ?? null, prazoMaximo: prazo?.[2] ?? null, exigido: horas('Exigido'), integralizado: horas('Integralizado'), pendente: horas('Pendente'), pendentes,
       equivalencias: [...t.matchAll(new RegExp(`Cumpriu (${COD}) - .*? através de (${COD}) - `, 'g'))].map(m => ({ cumpriu: m[1], por: m[2] })) },
     indices: { cr: cr && n(cr), iap: iap && n(iap), emitidoEm: d ? `${d[3]}-${d[2]}-${d[1]}T${d[4]}` : null } };
 }
