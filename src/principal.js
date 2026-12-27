@@ -11,7 +11,7 @@ import { ativas } from './dominio/cr.js';
 
 let estado = estadoVazio(), disco = null, fila = Promise.resolve(), relogio; const ui = { semestre: '', semDisco: false };
 let canal = null; try { canal = new BroadcastChannel('gaia'); } catch { /* sem aviso entre abas */ }
-const tema = () => { const r = document.documentElement; if (estado.tema === 'sistema') { if (r.dataset.gaia) { delete r.dataset.theme; delete r.dataset.gaia; } } else { r.dataset.theme = estado.tema === 'escuro' ? 'dark' : 'light'; r.dataset.gaia = '1'; } };
+const tema = () => { const r = document.documentElement; if (estado.tema === 'sistema') { if (r.dataset.gaia) { delete r.dataset.theme; delete r.dataset.gaia; } } else { r.dataset.theme = estado.tema === 'escuro' ? 'dark' : 'light'; r.dataset.gaia = '1'; } if (estado.daltonismo) r.dataset.cores = 'daltonismo'; else delete r.dataset.cores; };
 const pintar = () => { tema(); preencher(estado, ui); };
 function avisar(t, { desfazer = null, erro = false } = {}) {
   const a = $('aviso'); a.className = erro ? 'erro' : ''; a.textContent = t; if (desfazer) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Desfazer'; b.onclick = () => { a.hidden = true; desfazer(); }; a.append(b); }
@@ -81,8 +81,10 @@ $('arquivo-backup').addEventListener('change', async e => { const f = e.target.f
 
 montar(); pintar(); addEventListener('hashchange', () => mostrar(true)); mostrar();
 document.querySelector('.marca').addEventListener('click', e => crescer(e.currentTarget.querySelector('svg')));
-$('crescer').addEventListener('click', e => crescer(e.currentTarget.previousElementSibling));
-$('tema').addEventListener('click', () => { const r = document.documentElement, esc = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; aplicar(e => ({ ...e, tema: esc ? 'claro' : 'escuro' })); });
+
+$('tema').addEventListener('click', () => { J.abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>'); pintar(); });
+$('janela').addEventListener('click', e => { const b = e.target.closest('[data-acao=tema]'); if (b) acoes.tema(b); });
+for (const i of ['tela', 'janela']) $(i).addEventListener('change', e => { if (e.target.dataset.cores !== undefined) aplicar(s => ({ ...s, daltonismo: e.target.checked })); });
 
 /* Abertura: uma vez por sessão */
 const ab = $('abertura'); let vista = false; try { vista = !!sessionStorage.getItem('gaia-abertura'); sessionStorage.setItem('gaia-abertura', '1'); } catch { /* segue sem lembrar */ }

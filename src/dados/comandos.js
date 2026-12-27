@@ -70,4 +70,4 @@ export function salvarCurso(e0, d) {
   return anotar(e, 'Editou os dados do curso', 'Curso', antes, d);
 }
 export const restaurar = (atual, novo, origem) => anotar({ ...structuredClone(novo), rev: atual.rev }, 'Restaurou dados', origem);
-export const apagarTudo = e => anotar({ ...estadoVazio(), rev: e.rev, tema: e.tema }, 'Apagou os dados', 'Todos');
+export const apagarTudo = e => anotar({ ...estadoVazio(), rev: e.rev, tema: e.tema, daltonismo: e.daltonismo }, 'Apagou os dados', 'Todos');

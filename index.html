@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>GAIA</title>
-<meta name="claude:search" content="GAIA, um site pessoal de gestão acadêmica com tema de natureza. Lê o histórico escolar em PDF ou aceita preenchimento manual, calcula o CR, mostra o progresso do curso e guarda tudo no navegador, com backup. O logo tem letras de madeira, com casca e anéis, de onde brotam folhas que reagem ao mouse. Mostra destaques, desempenho por área, por carga horária e por professor. Tem painel, desempenho, histórico, ajustes e uma página de identidade visual com cores, tipografia e hierarquia. Verde profundo, tema claro e escuro.">
+<meta name="claude:search" content="GAIA, um site pessoal de gestão acadêmica com tema de natureza. Lê o histórico escolar em PDF ou aceita preenchimento manual, calcula o CR, mostra o progresso do curso e guarda tudo no navegador, com backup. O logo tem letras de madeira, com casca e anéis, de onde brotam folhas que reagem ao mouse. Mostra destaques, desempenho por área, por carga horária e por professor. Tem painel, desempenho, projeção, histórico e ajustes. Verde profundo, tema claro e escuro e cores para daltonismo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* GAIA. Dominante: mata. Apoio: broto. Acento único: ipê. Forma: folha (dois cantos opostos arredondados). */
@@ -12,6 +12,10 @@
 --mata:light-dark(#174a32,#123524);--sobre-mata:#eff7e4;--folha:light-dark(#6a9a6c,#77ab79);--broto:light-dark(#dcebc6,#1f3d2b);
 --linha:light-dark(#b9cdb4,#31503d);--ipe:light-dark(#d9a21b,#ebb93a);--urucum:light-dark(#a83c1c,#f0906d);
 --titulo:Jost,Futura,"Century Gothic",sans-serif;--texto:"Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
+/* Cores que carregam significado. O resto da identidade não muda no modo para daltonismo. */
+:root{--dado:var(--folha);--dado-atual:light-dark(#174a32,#ebb93a)}.lado,.n1{--urucum:#f0906d}
+:root[data-cores=daltonismo]{--dado:light-dark(#2b7bba,#5aa9e6);--dado-atual:light-dark(#123a5c,#ffd34d);--ipe:light-dark(#d99a00,#ffd34d);--urucum:light-dark(#7a1f3d,#e0567a)}
+:root[data-cores=daltonismo] .n1{--dado:#5aa9e6;--ipe:#ffd34d;--urucum:#f28aa4}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--texto);overflow-x:clip}
@@ -51,7 +55,6 @@ nav a .marcador{margin-left:auto;width:16px;height:22px;fill:#d9a21b;stroke:#102
 nav a[aria-current] .marcador{transform:rotate(18deg)}
 .tema{border:0;background:none;font:inherit;font-weight:600;cursor:pointer;text-align:left;margin-top:4px}
 .mato{margin:auto -14px 0;flex:0 1 190px;min-height:0;opacity:.75}.mato svg{width:100%;height:100%}
-.topo{display:none}
 
 main{padding:30px clamp(16px,2.6vw,44px) 48px;max-width:1480px;width:100%}
 h1{font-size:clamp(36px,3.800vw,52px);font-weight:600;letter-spacing:-.01em;margin-bottom:22px}h1:focus{outline:none}
@@ -68,18 +71,7 @@ h1{font-size:clamp(36px,3.800vw,52px);font-weight:600;letter-spacing:-.01em;marg
 .brotar .regiao{animation:brotar .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*40ms)}
 @keyframes brotar{from{clip-path:ellipse(0 0 at 0 100%);transform:translateY(8px)}to{clip-path:ellipse(150% 150% at 0 100%);transform:none}}
 
-.id{display:grid;gap:clamp(40px,5vw,72px)}.id>div>h2{font-size:30px;font-weight:600;margin-bottom:18px}
-.palco{background:var(--broto);border-radius:0 56px 0 56px;padding:12px clamp(12px,4vw,56px) 24px;text-align:center}
-.palco .planta{width:100%;max-width:820px;height:auto;margin:0 auto 18px;touch-action:pan-y}
-.versoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.versoes div{padding:26px clamp(16px,5vw,72px);border-radius:0 26px 0 26px}.versoes svg{width:100%;height:auto}
-.v-claro{background:#fbfdf8;border:1px solid var(--linha)}.v-escuro{background:#174a32;}
-.cores{display:grid;grid-template-columns:3fr 2fr 2fr 1.300fr 1.300fr 1.300fr;gap:0}
-.cores div{min-height:190px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.35}.cores b{font:600 20px/1.2 var(--titulo)}.cores span{font-size:14px}
-.cores div:first-child{border-radius:0 0 0 40px}.cores div:last-child{border-radius:0 40px 0 0}
-.tipos>div{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--linha)}.tipos small{font-size:14px;color:var(--tinta2)}
-.niveis{display:grid;grid-template-columns:2fr 1.400fr 1fr;gap:16px;align-items:end}.niveis .regiao{grid-column:auto;grid-row:auto;min-height:130px}.niveis .n1{min-height:210px}.niveis .n2{min-height:170px}.niveis p{margin-top:8px;font-size:15px;line-height:1.4;max-width:34ch}
-.regras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.regras h3{font-size:20px;font-weight:600;margin-bottom:6px}.regras p{color:var(--tinta2)}
-@media(max-width:1000px){.cores{grid-template-columns:1fr 1fr}.cores div{min-height:130px}.cores div:first-child{grid-column:1/-1;border-radius:0 40px 0 0}.cores div:last-child{grid-column:1/-1;min-height:96px;border-radius:0 0 0 40px}}
+/* Ajustes por tamanho de tela */
 @media(min-width:640px) and (max-width:1000px){.regiao{padding:13px 12px}.n1 h2{font-size:22px}.n2 h2{font-size:18px}.n3 h2{font-size:16px}}
 @media(min-width:640px) and (max-width:780px){.regiao{padding:12px 9px}.n2 h2{font-size:16px}.n3 h2{font-size:15px}}
 @media(max-height:660px){.mato{display:none}}
@@ -88,12 +80,10 @@ h1{font-size:clamp(36px,3.800vw,52px);font-weight:600;letter-spacing:-.01em;marg
   .app{display:block;min-height:0}
   .lado{position:static;height:auto;flex-direction:row;align-items:center;gap:2px;padding:8px 8px 8px 14px;overflow:visible}
   .marca{padding:0;width:104px;margin-right:auto}.mato,.tema span{display:none}.tema{margin:0;padding:0 11px}
-  .topo{display:flex;align-items:center;min-height:44px;padding:0 7px;color:inherit;font-weight:600;font-size:15px;text-underline-offset:4px;text-decoration:none}.topo[aria-current]{text-decoration:underline 2px #ebb93a}
   nav{position:fixed;z-index:2;inset:auto 0 0;display:flex;gap:0;background:var(--mata);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
   nav a{flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-height:60px;padding:0 2px;font-size:13px;line-height:1.1;letter-spacing:-.02em;border-radius:0 14px 0 14px}
-  nav a .marcador,nav a.extra{display:none}
+  nav a .marcador{display:none}
   main{padding:22px 16px 32px}.folhas{grid-auto-rows:auto;gap:14px}.regiao{grid-column:1/-1;grid-row:auto;min-height:112px}.meia{grid-column:span 6}.alta{min-height:330px}.n1{min-height:140px}
-  .tipos>div{grid-template-columns:1fr;gap:2px}.niveis,.regras{grid-template-columns:1fr}
 }
 
 /* Conteúdo das áreas: números, listas, tabela, formulários */
@@ -103,10 +93,10 @@ h1{font-size:clamp(36px,3.800vw,52px);font-weight:600;letter-spacing:-.01em;marg
 .linha{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.cresce{flex:1 1 160px}
 .a-progresso{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:6px 28px}.a-progresso .planta{flex:1 1 100%;width:100%;height:auto}
 .botao{white-space:nowrap}.n1 .botao{background:#dcebc6;color:#10261b}.botao.leve{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.botao.perigo{background:var(--urucum);color:var(--papel)}.botao.mini{min-height:44px;padding:0 12px;font-size:15px}
-.selo{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.3;font-weight:600}.selo::before{content:"";width:9px;height:12px;border-radius:0 9px 0 9px;background:var(--folha);flex:none}.selo.atencao::before{background:var(--ipe)}.selo.risco::before{background:var(--urucum)}.selo.neutro::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+.selo{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.3;font-weight:600}.selo::before{content:"";width:9px;height:12px;border-radius:0 9px 0 9px;background:var(--dado);flex:none}.selo.atencao::before{background:var(--ipe)}.selo.risco::before{background:var(--urucum)}.selo.neutro::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
 .lista{list-style:none;margin:0;padding:0;display:grid;gap:2px}.lista li{padding:8px 0;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}.lista li:first-child{border:0}
 .item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0 14px 0 14px}.item:hover{background:color-mix(in srgb,var(--folha) 22%,transparent)}.item[aria-pressed=true]{background:var(--mata);color:var(--sobre-mata)}.item small{font-size:14px}
-.colunas{flex:1;display:flex;align-items:flex-end;gap:clamp(4px,1vw,14px);min-height:170px;padding-top:6px}.colunas div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}.colunas i{display:block;width:min(100%,46px);background:var(--folha);border-radius:0 12px 0 0;margin:3px 0 5px}.colunas div:last-child i{background:light-dark(#174a32,#ebb93a)}
+.colunas{flex:1;display:flex;align-items:flex-end;gap:clamp(4px,1vw,14px);min-height:170px;padding-top:6px}.colunas div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}.colunas i{display:block;width:min(100%,46px);background:var(--dado);border-radius:0 12px 0 0;margin:3px 0 5px}.colunas div:last-child i{background:var(--dado-atual)}
 .sem{margin-top:20px}.sem:first-child{margin-top:0}.sem h3{font-size:18px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding-bottom:6px;border-bottom:1.5px solid var(--folha)}.sem h3 span{font:400 14px/1.3 var(--texto);color:var(--tinta2)}
 .disc{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 176px 44px;gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linha);line-height:1.3}.disc b{font-weight:600}.disc small{display:block;font-size:14px;color:var(--tinta2)}.disc .v{text-align:right;font-variant-numeric:tabular-nums}
 .icone{width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;border-radius:0 14px 0 14px}.icone:hover{background:var(--broto)}.icone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -127,18 +117,23 @@ a{color:inherit;text-underline-offset:3px}.colunas em{font-style:normal;font-siz
 html{overflow-x:clip}
 @media(min-width:640px) and (max-width:1000px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:6px}.n1 .num{font-size:40px}}
 .prof{display:grid;grid-template-columns:minmax(0,1fr) 72px 48px;gap:4px 14px;align-items:start;line-height:1.35}.prof small{display:block;font-size:14px;color:var(--tinta2);margin-top:2px}.prof .v{text-align:right;font-variant-numeric:tabular-nums}.prof b.v{font-size:18px;line-height:1.2}
-.barras{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}.barras>li,.barras summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;line-height:1.3}.barras b{font-variant-numeric:tabular-nums}.barras i{grid-column:1/-1;height:10px;background:var(--folha);border-radius:0 8px 0 0}.barras i.pouco{background:color-mix(in srgb,var(--folha) 42%,var(--papel))}.barras>li>small,.barras summary small{grid-column:1/-1;font-weight:400;font-size:13px;color:var(--tinta2)}
+.barras{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}.barras>li,.barras summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;line-height:1.3}.barras b{font-variant-numeric:tabular-nums}.barras i{grid-column:1/-1;height:10px;background:var(--dado);border-radius:0 8px 0 0}.barras i.pouco{background:color-mix(in srgb,var(--dado) 42%,var(--papel))}.barras>li>small,.barras summary small{grid-column:1/-1;font-weight:400;font-size:13px;color:var(--tinta2)}
 .barras{gap:2px}.barras>li{padding:4px 0}.barras summary{padding:4px 0;border-radius:0 12px 0 12px}.barras summary:hover{background:color-mix(in srgb,var(--broto) 60%,transparent)}.barras summary span::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 2px 10px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .2s}.barras details[open] summary span::after{transform:translateY(3px) rotate(-135deg)}.barras details[open]{padding-bottom:8px;border-bottom:1.5px solid var(--folha);margin-bottom:6px}.barras .prof{grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;padding:3px 0}.barras .prof b.v{font-size:16px}
+.a-progresso .marcos,.a-progresso .fatos,.a-progresso .pontas,.a-progresso details{flex:1 1 100%}.marcos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 32px;align-items:start}.marcos h3,.fatos span{font:400 15px/1.35 var(--texto);color:color-mix(in srgb,var(--sobre-mata) 82%,var(--mata))}.marcos .num{margin:6px 0 8px}.marcos .selo{margin-top:6px}
+.pontas{display:flex;justify-content:space-between;gap:16px;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}.pontas span:last-child{text-align:right}
+.fatos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 28px;margin-top:12px;padding-top:14px;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent)}.fatos p{display:grid;gap:2px;align-content:start}.fatos small{font-size:15px;line-height:1.35}.fatos b{font:600 22px/1.2 var(--titulo);font-variant-numeric:tabular-nums}.a-progresso details .mudo{max-width:78ch;padding-bottom:6px}
 .a-destaques .lista li{padding:12px 0}.a-destaques .selo{font:600 17px/1.3 var(--titulo)}.a-destaques p{line-height:1.45}
 .lista.sims{gap:4px}.lista .sim{position:relative;padding:0;border:0}.sim summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;margin:0 -8px;padding:6px 98px 6px 8px;font-weight:400;line-height:1.3;border-radius:0 14px 0 14px;list-style:none;transition:background .15s}.sim summary::-webkit-details-marker{display:none}.sim summary:hover{background:color-mix(in srgb,var(--broto) 45%,transparent)}.sim small{display:block;font-size:14px;color:var(--tinta2)}
 .est{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;width:82px;min-height:36px;padding:0 13px 0 12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tinta);background:var(--broto);border-radius:0 12px 0 12px}.est::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .2s}.sim summary:hover .est,.sim [open] .est{background:var(--mata);color:var(--sobre-mata)}.sim [open] .est::after{transform:translateY(4px) rotate(225deg)}
-.pesos{margin:4px 0 14px;padding:12px 16px 10px;background:color-mix(in srgb,var(--broto) 45%,var(--papel));border-radius:0 18px 0 18px}.pesos table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.pesos th{text-align:left;font-weight:400}.pesos td,.pesos th{padding:5px 0}.pesos thead th{font-size:14px;color:var(--tinta2)}.pesos td:not(.peso){width:54px;text-align:right}.pesos th:last-child{text-align:right}.pesos .peso{width:46%;padding-left:16px}.pesos i{display:block;height:12px;background:var(--folha);border-radius:0 8px 0 0}.pesos thead th[colspan]{padding-left:16px}.pesos tfoot>tr>*{font-weight:600;padding-top:9px}
+.pesos{margin:4px 0 14px;padding:12px 16px 10px;background:color-mix(in srgb,var(--broto) 45%,var(--papel));border-radius:0 18px 0 18px}.pesos table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.pesos th{text-align:left;font-weight:400}.pesos td,.pesos th{padding:5px 0}.pesos thead th{font-size:14px;color:var(--tinta2)}.pesos td:not(.peso){width:54px;text-align:right}.pesos th:last-child{text-align:right}.pesos .peso{width:46%;padding-left:16px}.pesos i{display:block;height:12px;background:var(--dado);border-radius:0 8px 0 0}.pesos thead th[colspan]{padding-left:16px}.pesos tfoot>tr>*{font-weight:600;padding-top:9px}
 .cab-sim .cab+.cab{margin-left:0;width:76px;text-align:right}.cab-sim .cab{width:82px}
 .sim input{position:absolute;right:0;top:6px}.sim input,.curto{width:76px;min-height:44px;padding:0 10px;text-align:right;font:600 16px var(--texto);color:var(--tinta);background:var(--papel);border:1.5px solid var(--linha);border-radius:0 12px 0 12px}.sim input:not(:placeholder-shown){border-color:var(--ipe);border-width:2px}::placeholder{color:var(--tinta2);opacity:.75;font-weight:400}
 .sem h3 .cab{margin-left:auto}.resumo{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:6px 32px;align-items:center;margin:12px 0 18px;padding:10px 0;background:var(--papel);border-bottom:1.5px solid var(--folha)}.resumo p{display:grid;line-height:1.25}.resumo span{font-size:14px;color:var(--tinta2)}.resumo b{font:600 28px/1.1 var(--titulo);font-variant-numeric:tabular-nums}.resumo .botao{margin-left:auto}
 .texto{display:grid;gap:10px;max-width:78ch}
 @media(max-width:639px){.cab-sim{display:grid!important;grid-template-columns:minmax(0,1fr) 72px 66px;gap:8px;align-items:end}.sim summary{align-items:start;gap:8px;padding-right:82px}.sim input{width:66px}.est{width:72px;padding:0 10px;margin-top:4px}.cab-sim .cab{width:72px;font-size:13px}.cab-sim .cab+.cab{width:66px}.pesos{padding:10px 12px}.pesos .peso{width:26%;padding-left:10px}.pesos thead th[colspan]{padding-left:10px}.pesos td:not(.peso){width:44px}.resumo{gap:6px 20px}}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[data-cores=daltonismo] .selo.atencao::before{width:13px;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}[data-cores=daltonismo] .selo.risco::before{width:12px;border-radius:0;clip-path:polygon(0 18%,18% 0,50% 32%,82% 0,100% 18%,68% 50%,100% 82%,82% 100%,50% 68%,18% 100%,0 82%,32% 50%)}
+.a-aparencia{flex:none}
 </style>
 </head>
 <body>
@@ -149,36 +144,12 @@ html{overflow-x:clip}
 <header class="lado">
   <a class="marca" href="#painel" aria-label="GAIA, ir para o painel"><svg class="planta" data-planta="compacta" aria-hidden="true"></svg></a>
   <nav aria-label="Telas" id="menu"></nav>
-  <button class="tema" id="tema" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg><span>Mudar tema</span></button>
+  <button class="tema" id="tema" type="button" aria-label="Aparência" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg><span>Aparência</span></button>
   <div class="mato" aria-hidden="true"><svg class="planta" data-planta="mato"></svg></div>
 </header>
 
 <main id="tela"></main>
 </div>
-
-
-<template id="identidade">
-<div class="id">
-  <div><div class="palco"><svg class="planta" data-planta="completa" role="img" aria-label="Logo GAIA em letras de madeira, com folhas brotando"></svg><button class="botao" type="button" id="crescer">Crescer de novo</button></div>
-  <div class="versoes"><div class="v-claro"><svg class="planta" data-planta="compacta" role="img" aria-label="Versão compacta em fundo claro"></svg></div><div class="v-escuro"><svg class="planta" data-planta="compacta" role="img" aria-label="Versão compacta em fundo escuro"></svg></div></div></div>
-  <div><h2>Cores</h2><div class="cores">
-    <div style="background:#174a32;color:#eff7e4"><b>Mata</b><span>#174A32</span><span>Menu, logo e destaque principal</span></div>
-    <div style="background:#6a9a6c;color:#0a1a11"><b>Folha</b><span>#6A9A6C</span><span>Folhas e situação normal</span></div>
-    <div style="background:#dcebc6;color:#10261b"><b>Broto</b><span>#DCEBC6</span><span>Áreas que pedem ação</span></div>
-    <div style="background:#d9a21b;color:#10261b"><b>Ipê</b><span>#D9A21B</span><span>Acento e atenção</span></div>
-    <div style="background:#a83c1c;color:#fff"><b>Urucum</b><span>#A83C1C</span><span>Só para risco</span></div>
-    <div style="background:#6d472b;color:#fbf1de"><b>Casca</b><span>#6D472B</span><span>Madeira do logo</span></div></div></div>
-  <div class="tipos"><h2>Tipografia</h2>
-    <div><span style="font:600 clamp(36px,3.800vw,52px)/1.1 var(--titulo)">Título da tela</span><small>Jost 600, 36 a 52 px</small></div>
-    <div><span style="font:600 24px/1.2 var(--titulo)">Área principal</span><small>Jost 600, 24 px</small></div>
-    <div><span style="font:600 20px/1.2 var(--titulo)">Área de ação</span><small>Jost 600, 20 px</small></div>
-    <div><span style="font:500 17px/1.2 var(--titulo)">Área de consulta</span><small>Jost 500, 17 px</small></div>
-    <div><span>Texto corrido, listas e formulários</span><small>Atkinson Hyperlegible Next 400, 16 px</small></div>
-    <div><span style="font-size:14px">Apoio, datas e legendas</span><small>Atkinson Hyperlegible Next 400, 14 px</small></div></div>
-  <div><h2>Hierarquia</h2><div class="niveis"><div class="regiao n1"><h2>Principal</h2><p>Uma por tela, no máximo. É o que se vê primeiro.</p></div><div class="regiao n2"><h2>Ação</h2><p>O que precisa de você agora.</p></div><div class="regiao n3"><h2>Consulta</h2><p>O restante, em contorno.</p></div></div></div>
-  <div class="regras"><div><h3>Forma</h3><p>Dois cantos opostos arredondados, como uma folha. Sem sombras.</p></div><div><h3>Movimento</h3><p>Tudo cresce a partir da base. O vento é leve e só o mouse causa movimentos maiores.</p></div><div><h3>Limite</h3><p>Madeira só no logo. Plantas ficam no logo, no menu e nas bordas. Nunca atrás de números ou textos longos.</p></div></div>
-</div>
-</template>
 
 <div id="aviso" role="status" aria-live="polite" hidden></div>
 <dialog id="janela"></dialog>
@@ -58532,6 +58503,30 @@ html{overflow-x:clip}
   var mediaNecessaria = (p3, meta) => p3.horas ? (meta * (p3.horasFeitas + p3.horas) - p3.pontos) / p3.horas : null;
   var paraCima = (v3) => Math.ceil(v3 * 10 - 1e-9) / 10;
 
+  // src/dominio/formatura.js
+  function preverFormatura(e3) {
+    const indice = (s3) => {
+      const m3 = /(20\d\d)\.([1-3])/.exec(s3 ?? "");
+      return m3 ? m3[1] * 2 + (m3[2] > 1 ? 1 : 0) : null;
+    };
+    const rotulo = (i4) => `${Math.floor(i4 / 2)}.${i4 % 2 + 1}`, soma = (l3) => l3.reduce((a3, c3) => a3 + c3.ch, 0);
+    const feitas = ativas(e3).filter((c3) => !["dispensada", "cumprida", "incorporada"].includes(c3.situacao) && indice(c3.semestre) !== null);
+    const cursando = feitas.filter((c3) => c3.situacao === "em_andamento"), atual = cursando.length ? Math.max(...cursando.map((c3) => indice(c3.semestre))) : null;
+    const fechadas = feitas.filter((c3) => atual === null || indice(c3.semestre) < atual);
+    if (!fechadas.length) return null;
+    const is2 = fechadas.map((c3) => indice(c3.semestre)), ini = Math.min(...is2), fim = Math.max(...is2);
+    const porSemestre = Array.from({ length: fim - ini + 1 }, (_3, k3) => soma(fechadas.filter((c3) => c3.situacao === "aprovada" && indice(c3.semestre) === ini + k3)));
+    const matPorSemestre = porSemestre.map((_3, k3) => fechadas.filter((c3) => c3.situacao === "aprovada" && indice(c3.semestre) === ini + k3).length);
+    const ritmo = porSemestre.reduce((a3, h3) => a3 + h3, 0) / porSemestre.length, melhor = Math.max(...porSemestre);
+    const restam = oQueFalta(e3, (c3) => areaDe(e3, c3)).filter((i4) => i4.tipo !== "andamento"), faltam = soma(restam);
+    if (!ritmo || !faltam && atual === null) return null;
+    const d3 = /* @__PURE__ */ new Date(), hoje = d3.getFullYear() * 2 + (d3.getMonth() > 5 ? 1 : 0), base = Math.max(atual ?? fim, hoje - 1);
+    const quando = (h3) => base + Math.ceil(faltam / h3 - 1e-9), i3 = quando(ritmo), padrao = indice(e3.curriculo.prazoPadrao), maximo = indice(e3.curriculo.prazoMaximo);
+    const selo2 = padrao !== null && i3 <= padrao ? ["", "Dentro do prazo padrão"] : maximo !== null && i3 > maximo ? ["risco", "Depois do prazo máximo"] : padrao !== null ? ["atencao", maximo !== null ? "Depois do padrão, dentro do máximo" : "Depois do prazo padrão"] : null;
+    const alvo = faltam ? [["padrão", padrao], ["máximo", maximo]].find(([, p3]) => p3 !== null && p3 > base && i3 > p3) : null;
+    return { semestre: rotulo(i3), extenso: `${i3 % 2 + 1}º semestre de ${Math.floor(i3 / 2)}`, inicio: rotulo(Math.min(ini, indice(e3.curriculo.ingresso) ?? ini)), restantes: i3 - base, ritmo, fechados: porSemestre.length, materias: matPorSemestre.reduce((a3, q3) => a3 + q3, 0) / matPorSemestre.length, melhorMaterias: matPorSemestre[porSemestre.indexOf(melhor)], melhor, cedo: rotulo(quando(melhor)), faltam, cursando: soma(cursando), selo: selo2, alvo: alvo && { nome: alvo[0], semestre: rotulo(alvo[1]), horas: Math.ceil(faltam / (alvo[1] - base)), materias: restam.length / (alvo[1] - base) } };
+  }
+
   // src/dominio/destaques.js
   var MIN = 3;
   var DIF = 0.5;
@@ -58637,7 +58632,14 @@ html{overflow-x:clip}
       const p3 = progresso(e3), planta = `<svg class="planta" data-planta="trepadeira" data-max="${p3.fracao ?? 0}" aria-hidden="true"></svg>`;
       if (vazio(e3) && !p3.oficial) return `<p class="mudo cresce">Comece pelo seu histórico. A leitura acontece no seu aparelho.</p>${comecar()}${planta}`;
       if (p3.fracao === null) return `<div class="num">${inteiro(p3.horas)} <small>horas aprovadas</small></div><button class="botao mini" type="button" data-acao="curso">Informar total do curso</button>${planta}`;
-      return `<div class="num">${Math.round(p3.fracao * 100)}%</div><p class="mudo">${inteiro(p3.horas)} de ${inteiro(p3.exigido)} h${p3.extra ? `, com ${p3.extra} h lançadas à mão` : ""}${e3.curriculo.prazoPadrao ? `<br>Prazo padrão ${esc(e3.curriculo.prazoPadrao)}, máximo ${esc(e3.curriculo.prazoMaximo)}` : ""}</p>${planta}`;
+      const f3 = preverFormatura(e3), prazos = e3.curriculo.prazoPadrao ? `Prazo padrão ${esc(e3.curriculo.prazoPadrao)}, máximo ${esc(e3.curriculo.prazoMaximo)}` : "";
+      const feito = `<div class="num">${Math.round(p3.fracao * 100)}%</div><p class="mudo">${inteiro(p3.horas)} de ${inteiro(p3.exigido)} h${p3.extra ? `, com ${p3.extra} h lançadas à mão` : ""}`;
+      if (!f3) return `${feito}${prazos ? "<br>" + prazos : ""}</p>${planta}`;
+      const materias = (q3) => {
+        const v3 = Math.round(q3 * 10) / 10;
+        return `${v3.toLocaleString("pt-BR")} ${v3 < 2 ? "matéria" : "matérias"}`;
+      };
+      return `<div class="marcos"><div><h3>Curso concluído</h3>${feito}</p></div><div><h3>Formatura estimada</h3><div class="num">${f3.semestre}</div><p class="mudo">${f3.extenso}${prazos ? "<br>" + prazos : ""}</p>${f3.selo ? `<span class="selo ${f3.selo[0]}">${f3.selo[1]}</span>` : ""}</div></div>${planta}<div class="pontas"><span>Início em ${f3.inicio}</span><span>${f3.restantes ? `${f3.restantes === 1 ? "Falta" : "Faltam"} ${plural(f3.restantes, "semestre", "semestres")} depois do atual` : "Último semestre"}</span></div><div class="fatos"><p><span>Seu ritmo médio</span><b>${inteiro(Math.round(f3.ritmo))} h por semestre</b><small>${materias(f3.materias)} por semestre, em média</small></p>${f3.faltam ? `<p><span>No ritmo do seu melhor semestre, ${inteiro(f3.melhor)} h</span><b>Formatura em ${f3.cedo}</b><small>${materias(f3.melhorMaterias)} naquele semestre</small></p>` : ""}${f3.alvo ? `<p><span>Para o prazo ${f3.alvo.nome}, ${f3.alvo.semestre}</span><b>${inteiro(f3.alvo.horas)} h por semestre</b><small>${materias(f3.alvo.materias)} por semestre, em média</small></p>` : ""}</div><details data-k="formatura"><summary>Como a data é estimada</summary><p class="mudo">Depois do semestre atual, faltam ${inteiro(f3.faltam)} h em disciplinas. Divido isso pelas horas em que você foi aprovado, em média, ${f3.fechados === 1 ? "no semestre já fechado" : `nos ${f3.fechados} semestres já fechados`}. ${f3.cursando ? `Conto com a aprovação nas ${inteiro(f3.cursando)} h em andamento. ` : ""}O número de matérias do ritmo conta as aprovadas; o do prazo conta as que faltam, com Estágio e TCC valendo uma cada e optativas em blocos de 60 h. Pré-requisitos, oferta de turmas e horas complementares ficam fora da conta e podem adiar a data.</p></details>`;
     },
     crPainel: (e3) => {
       const c3 = calcularCR(e3).valor;
@@ -58708,7 +58710,7 @@ html{overflow-x:clip}
     regras(e3) {
       return `<p class="mudo">CR com as regras marcadas: <b style="color:var(--tinta)">${num(calcularCR(e3).valor, 4)}</b> ${situacaoCR(e3, true)}</p>${REGRAS.map((r3) => `<label class="regra"><input type="checkbox" data-regra="${r3.chave}" ${e3.regras[r3.chave] ? "checked" : ""}><span><b>${esc(r3.titulo)}</b><br><span class="mudo"><span class="selo atencao">Não validada</span> ${esc(r3.nota)}${r3.url ? ` <a href="${r3.url}">${esc(r3.fonte)}</a>` : ""}</span></span></label>`).join("")}${FIXAS.map((f3) => `<p class="regra"><span></span><span>${esc(f3.titulo)}<br><a class="mudo" href="${REGPG}">${esc(f3.fonte)}</a></span></p>`).join("")}<p style="margin-top:8px"><button class="botao leve mini" type="button" data-acao="curso">Editar dados do curso</button></p>`;
     },
-    aparencia: (e3) => `<div class="linha">${[["sistema", "Igual ao aparelho"], ["claro", "Claro"], ["escuro", "Escuro"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`).join("")}</div>`,
+    aparencia: (e3) => `<div class="linha" role="group" aria-label="Tema">${[["sistema", "Igual ao aparelho"], ["claro", "Claro"], ["escuro", "Escuro"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`).join("")}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
     alteracoes: (e3) => e3.alteracoes.length ? `<ul class="lista">${e3.alteracoes.slice(0, 12).map((a3) => `<li>${esc(a3.acao)}: ${esc(a3.alvo)}<br><span class="mudo">${dia(a3.em, true)}</span></li>`).join("")}</ul>` : '<p class="mudo">As mudanças aparecem aqui.</p>'
   };
 
@@ -59073,20 +59075,18 @@ html{overflow-x:clip}
   }
 
   // src/interface/telas.js
-  var icone = { painel: '<path d="M12 21v-9M12 12C7 12 4 9 4 4c5 0 8 3 8 8zM12 15c0-4 3-7 8-7 0 5-3 7-8 7z"/>', desempenho: '<path d="M4 20h16M7 20v-5M12 20V9M17 20V4"/>', projecao: '<path d="M4 4v16h16M7 16c5 0 5-8 11-8M14.5 5l3.500 3l-3.500 3"/>', historico: '<path d="M12 7v5l3 2M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/>', ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', identidade: '<path d="M5 19C4 10 9 4 20 4c0 11-6 16-15 15zM5 19l8-8"/>' };
+  var icone = { painel: '<path d="M12 21v-9M12 12C7 12 4 9 4 4c5 0 8 3 8 8zM12 15c0-4 3-7 8-7 0 5-3 7-8 7z"/>', desempenho: '<path d="M4 20h16M7 20v-5M12 20V9M17 20V4"/>', projecao: '<path d="M4 4v16h16M7 16c5 0 5-8 11-8M14.5 5l3.500 3l-3.500 3"/>', historico: '<path d="M12 7v5l3 2M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4"/>', ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' };
   var telas = {
     painel: ["Painel", [["Progresso da graduação", 12, 3, "n1", "progresso"], ["Destaques", 7, 7, "n2", "destaques"], ["CR oficial", 5, 3, "n3", "crPainel"], ["Evolução do CR", 5, 4, "n3", "evolucaoCR"]]],
     desempenho: ["Desempenho", [["CR oficial UFBA", 6, 4, "n1", "crOficial"], ["CR ponderado pessoal", 6, 2, "n3", "crAprovadas"], ["CR recente", 6, 2, "n3", "crRecente"], ["Desempenho por área", 7, 9, "n3", "porArea"], ["Média por carga horária", 5, 4, "n3", "carga"], ["Média de cada semestre", 5, 5, "n3", "mediaSemestre"], ["Professores", 12, 4, "n3", "professores"]]],
     projecao: ["Projeção", [["CR estimado ao se formar", 7, 4, "n1", "estimado"], ["Que média eu preciso?", 5, 4, "n2", "meta"], ["Simulador de notas", 12, 6, "n3", "simulador"], ["Como a estimativa é feita", 12, 3, "n3", "metodo"]]],
     historico: ["Histórico", [["Horas integralizadas", 6, 3, "n1", "horas"], ["Créditos obtidos", 3, 3, "n3 meia", "creditos"], ["Reprovações", 3, 3, "n3 meia", "reprovacoes"], ["Semestres", 3, 8, "n2 topo-fixo", "semestres"], ["Disciplinas cursadas", 9, 8, "n3", "cursadas"]]],
-    ajustes: ["Ajustes", [["Backup e restauração", 5, 5, "n1", "backup"], ["Regras da UFBA", 7, 8, "n3", "regras"], ["Aparência", 5, 3, "n3", "aparencia"], ["Histórico de alterações", 12, 3, "n3", "alteracoes"]]],
-    identidade: ["Identidade visual"]
+    ajustes: ["Ajustes", [["Backup e restauração", 5, 5, "n1", "backup"], ["Regras da UFBA", 7, 8, "n3", "regras"], ["Aparência", 5, 3, "n3", "aparencia"], ["Histórico de alterações", 12, 3, "n3", "alteracoes"]]]
   };
   var folhinha = '<path d="M0 0C-9 -5 -9 -17 2 -26C9 -18 8 -5 0 0z"/>';
   function montar() {
-    $("menu").innerHTML = Object.keys(telas).map((k3) => `<a href="#${k3}"${k3 === "identidade" ? ' class="extra"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${icone[k3]}</svg><span>${telas[k3][0].split(" ")[0]}</span><svg class="marcador" viewBox="-11 -28 22 30" aria-hidden="true">${folhinha}</svg></a>`).join("");
-    $("tema").insertAdjacentHTML("beforebegin", '<a class="topo" href="#identidade">Identidade</a>');
-    $("tela").innerHTML = Object.entries(telas).map(([k3, [nome, rs2]]) => `<section data-tela="${k3}" aria-label="${nome}" hidden><h1 tabindex="-1">${nome}</h1>${rs2 ? `<div class="folhas">${rs2.map(([n5, c3, l3, cl, area = ""], i3) => `<div class="regiao ${cl}" style="--c:${c3};--l:${l3};--i:${i3}"><h2>${n5}</h2>${area.startsWith("<") ? area : `<div class="corpo${area ? " a-" + area : ""}" ${area ? `data-area="${area}"` : ""}>${area ? "" : breve()}</div>`}</div>`).join("")}</div>` : $("identidade").innerHTML}</section>`).join("");
+    $("menu").innerHTML = Object.keys(telas).map((k3) => `<a href="#${k3}"><svg viewBox="0 0 24 24" aria-hidden="true">${icone[k3]}</svg><span>${telas[k3][0].split(" ")[0]}</span><svg class="marcador" viewBox="-11 -28 22 30" aria-hidden="true">${folhinha}</svg></a>`).join("");
+    $("tela").innerHTML = Object.entries(telas).map(([k3, [nome, rs2]]) => `<section data-tela="${k3}" aria-label="${nome}" hidden><h1 tabindex="-1">${nome}</h1><div class="folhas">${rs2.map(([n5, c3, l3, cl, area = ""], i3) => `<div class="regiao ${cl}" style="--c:${c3};--l:${l3};--i:${i3}"><h2>${n5}</h2>${area.startsWith("<") ? area : `<div class="corpo${area ? " a-" + area : ""}" ${area ? `data-area="${area}"` : ""}>${area ? "" : breve()}</div>`}</div>`).join("")}</div></section>`).join("");
     document.querySelectorAll("[data-planta]").forEach(plantar);
     gramar($("tela").querySelectorAll(".regiao"));
   }
@@ -59112,7 +59112,7 @@ html{overflow-x:clip}
       s4.hidden = s4.dataset.tela !== k3;
       s4.classList.toggle("brotar", !s4.hidden);
     }
-    for (const a3 of document.querySelectorAll("#menu a,.topo")) a3.hash === "#" + k3 ? a3.setAttribute("aria-current", "page") : a3.removeAttribute("aria-current");
+    for (const a3 of document.querySelectorAll("#menu a")) a3.hash === "#" + k3 ? a3.setAttribute("aria-current", "page") : a3.removeAttribute("aria-current");
     const s3 = $("tela").querySelector("section:not([hidden])");
     s3.querySelectorAll("[data-planta]").forEach(crescer);
     if (foco) {
@@ -59218,7 +59218,7 @@ html{overflow-x:clip}
   } });
 
   // src/dados/esquema.js
-  var VERSAO = 3;
+  var VERSAO = 4;
   var agora = () => (/* @__PURE__ */ new Date()).toISOString();
   function novoId() {
     if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
@@ -59237,6 +59237,7 @@ html{overflow-x:clip}
     areas: {},
     simulacao: { notas: {}, meta: null },
     tema: "sistema",
+    daltonismo: false,
     ultimoBackup: null,
     alteracoes: []
   });
@@ -59266,6 +59267,7 @@ html{overflow-x:clip}
     if (!obj(d3.areas) || !Object.values(d3.areas).every((a3) => AREAS.includes(a3))) e3.push("A lista de áreas é inválida.");
     const s3 = d3.simulacao;
     if (!obj(s3) || !obj(s3.notas) || !Object.values(s3.notas).every((v3) => num2(v3, 0, 10)) || !(s3.meta === null || num2(s3.meta, 0, 10))) e3.push("A simulação salva é inválida.");
+    if (typeof d3.daltonismo !== "boolean") e3.push("A opção de cores para daltonismo é inválida.");
     if (d3.indices !== null && !(obj(d3.indices) && (d3.indices.cr === null || num2(d3.indices.cr, 0, 10)))) e3.push("O CR informado é inválido.");
     if (e3.length) return e3;
     const ids = /* @__PURE__ */ new Set(), chaves = /* @__PURE__ */ new Set();
@@ -59418,14 +59420,16 @@ html{overflow-x:clip}
     return anotar(e3, "Editou os dados do curso", "Curso", antes, d3);
   }
   var restaurar = (atual, novo, origem) => anotar({ ...structuredClone(novo), rev: atual.rev }, "Restaurou dados", origem);
-  var apagarTudo = (e3) => anotar({ ...estadoVazio(), rev: e3.rev, tema: e3.tema }, "Apagou os dados", "Todos");
+  var apagarTudo = (e3) => anotar({ ...estadoVazio(), rev: e3.rev, tema: e3.tema, daltonismo: e3.daltonismo }, "Apagou os dados", "Todos");
 
   // src/dados/migracoes.js
   var MIGRACOES = {
     1: (d3) => ({ ...d3, areas: {} }),
     // áreas escolhidas à mão, por código de disciplina
-    2: (d3) => ({ ...d3, simulacao: { notas: {}, meta: null } })
+    2: (d3) => ({ ...d3, simulacao: { notas: {}, meta: null } }),
     // notas simuladas e meta de CR
+    3: (d3) => ({ ...d3, daltonismo: false })
+    // cores para daltonismo
   };
   function migrar(d3, passos = MIGRACOES, alvo = VERSAO) {
     if (!Number.isInteger(d3?.versao)) throw new Error("Falta a versão do modelo de dados.");
@@ -59651,6 +59655,8 @@ html{overflow-x:clip}
       r3.dataset.theme = estado.tema === "escuro" ? "dark" : "light";
       r3.dataset.gaia = "1";
     }
+    if (estado.daltonismo) r3.dataset.cores = "daltonismo";
+    else delete r3.dataset.cores;
   };
   var pintar = () => {
     tema();
@@ -59842,10 +59848,16 @@ html{overflow-x:clip}
   addEventListener("hashchange", () => mostrar(true));
   mostrar();
   document.querySelector(".marca").addEventListener("click", (e3) => crescer(e3.currentTarget.querySelector("svg")));
-  $("crescer").addEventListener("click", (e3) => crescer(e3.currentTarget.previousElementSibling));
   $("tema").addEventListener("click", () => {
-    const r3 = document.documentElement, esc2 = r3.dataset.theme ? r3.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
-    aplicar((e3) => ({ ...e3, tema: esc2 ? "claro" : "escuro" }));
+    abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>');
+    pintar();
+  });
+  $("janela").addEventListener("click", (e3) => {
+    const b3 = e3.target.closest("[data-acao=tema]");
+    if (b3) acoes.tema(b3);
+  });
+  for (const i3 of ["tela", "janela"]) $(i3).addEventListener("change", (e3) => {
+    if (e3.target.dataset.cores !== void 0) aplicar((s3) => ({ ...s3, daltonismo: e3.target.checked }));
   });
   var ab = $("abertura");
   var vista = false;

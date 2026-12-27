@@ -4,6 +4,10 @@
 --mata:light-dark(#174a32,#123524);--sobre-mata:#eff7e4;--folha:light-dark(#6a9a6c,#77ab79);--broto:light-dark(#dcebc6,#1f3d2b);
 --linha:light-dark(#b9cdb4,#31503d);--ipe:light-dark(#d9a21b,#ebb93a);--urucum:light-dark(#a83c1c,#f0906d);
 --titulo:Jost,Futura,"Century Gothic",sans-serif;--texto:"Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
+/* Cores que carregam significado. O resto da identidade não muda no modo para daltonismo. */
+:root{--dado:var(--folha);--dado-atual:light-dark(#174a32,#ebb93a)}.lado,.n1{--urucum:#f0906d}
+:root[data-cores=daltonismo]{--dado:light-dark(#2b7bba,#5aa9e6);--dado-atual:light-dark(#123a5c,#ffd34d);--ipe:light-dark(#d99a00,#ffd34d);--urucum:light-dark(#7a1f3d,#e0567a)}
+:root[data-cores=daltonismo] .n1{--dado:#5aa9e6;--ipe:#ffd34d;--urucum:#f28aa4}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--texto);overflow-x:clip}

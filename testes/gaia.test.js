@@ -3,6 +3,7 @@ import { linhas } from './amostra.js'; import { lerHistorico, titulo } from '../
 import { calcularCR, progresso, crRecente, evolucao, professores, agrupar, porCarga, semTitulo } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
 import { areaSugerida, areaDe, AREAS } from '../src/conteudo/areas-tema.js'; import { destaques } from '../src/dominio/destaques.js';
 import { inteirosQueSomam100 } from '../src/interface/areas.js';
+import { preverFormatura } from '../src/dominio/formatura.js';
 import { projetar, estimar, semelhanca, mediaNecessaria, paraCima, testarNoPassado, baseDeNotas } from '../src/dominio/projecao.js';
 import { migrar } from '../src/dados/migracoes.js'; import { criarBackup, lerBackup, comparar } from '../src/dados/backup.js'; import { abrir, Conflito } from '../src/dados/armazenamento.js';
 const cheio = () => C.importar(estadoVazio(), lerHistorico(linhas)), nova = (x = {}) => ({ semestre: '2029.2', codigo: 'TST100', nome: 'Teste', ch: 60, nota: null, situacao: 'em_andamento', natureza: 'OB', professor: '', ...x });
@@ -102,3 +103,10 @@ test('estimativa: usa as pistas, reconhece nomes parecidos e o teste no passado 
   const l = [...Array(6)].map((_, i) => ({ id: i, codigo: 'Y' + i, nome: 'A' + i, ch: 60, nota: 7, semestre: '2028.1', area: 'M' })); const t1 = testarNoPassado([...l, { ...l[0], semestre: '2028.2', nota: 3 }]), t2 = testarNoPassado([...l, { ...l[0], semestre: '2028.2', nota: 3 }, { ...l[0], semestre: '2029.1', nota: 0 }]); assert.equal(t1.erros[0].prev, t2.erros[0].prev); assert.equal(t1.erro, 4);
 });
 test('pesos mostrados somam 100%', () => { assert.deepEqual(inteirosQueSomam100([.417, .317, .158, .108]).reduce((a, x) => a + x, 0), 100); assert.deepEqual(inteirosQueSomam100([1]), [100]); assert.deepEqual(inteirosQueSomam100([.5, .5]), [50, 50]); });
+test('cores para daltonismo: dados da versão 3 migram desligados e valor estranho é recusado', () => {
+  const { daltonismo, ...v3 } = { ...cheio(), versao: 3 }; const r = migrar(v3); assert.equal(r.daltonismo, false); assert.equal(r.versao, VERSAO); assert.deepEqual(validar(r), []);
+  assert.ok(validar({ ...r, daltonismo: 'sim' }).length); assert.equal(C.apagarTudo({ ...r, daltonismo: true }).daltonismo, true);
+});
+test('formatura: semestre pelo ritmo, sem contar o que está em andamento como faltante', () => {
+  const f = preverFormatura(cheio()); assert.match(f.semestre, /^20\d\d\.[12]$/); assert.equal(f.faltam, 160); assert.equal(f.cursando, 60); assert.ok(f.ritmo > 0 && f.melhor >= f.ritmo); assert.equal(preverFormatura(estadoVazio()), null);
+});

@@ -9,6 +9,8 @@ Sistema pessoal de gestão acadêmica. Roda no navegador, sem servidor e sem log
 - CR calculado e comparado com o do SIGAA, evolução por semestre e progresso do curso.
 - Análises por área, carga horária, semestre e professor, com destaques que mostram os dados usados.
 - Projeção do CR final, média necessária para uma meta e simulador de notas, com o erro do método medido nos semestres passados.
+- Semestre de formatura estimado pelo ritmo de horas aprovadas.
+- Tema claro e escuro, e cores para daltonismo que valem para todos os tipos e graus.
 - Salvamento no navegador, backup em arquivo, restauração, cópias internas e histórico de alterações.
 
 ## Usar
@@ -26,7 +28,7 @@ npm run build
 - `src/dominio`: cálculos puros
 - `src/dados`: modelo, validação, migração, armazenamento, backup, leitor de PDF
 - `src/conteudo`: regras da UFBA, com fonte e situação de validação
-- `src/interface` e `src/estilos`: telas, logo e identidade
+- `src/interface` e `src/estilos`: telas e logo; as regras visuais estão em `docs/identidade.md`
 - `testes`: testes com dados fictícios
 
 ## Privacidade
