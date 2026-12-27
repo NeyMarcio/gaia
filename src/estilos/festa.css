@@ -1,0 +1,108 @@
+/* Curso concluído: a mata vira ouro. Só cores de identidade; as situações continuam legíveis. */
+:root.dourado {
+  --papel: light-dark(#fffdf4, #171208);
+  --tinta: light-dark(#2b2109, #f8efd8);
+  --tinta2: light-dark(#675428, #cdbb8e);
+  --mata: light-dark(#e2ae2f, #3b2a0a);
+  --sobre-mata: light-dark(#2b2004, #fff4d2);
+  --folha: light-dark(#c8931c, #dba935);
+  --broto: light-dark(#f8e8b6, #44330f);
+  --broto-claro: #f9e6a8;
+  --linha: light-dark(#dfcb93, #5d4b1f);
+  --dado-atual: light-dark(#6d4d0e, #ffe08a);
+  --fo1: light-dark(#eeb93c, #f0c04a);
+  --fo2: light-dark(#cf9518, #d9a21b);
+  --fo3: light-dark(#6d4a0a, #5a3d08);
+}
+/* Sobre o dourado cheio: madeira escura, folhas claras e sinais escuros. No tema escuro, o contrário. */
+.dourado .lado,
+.dourado .n1 {
+  --m1: light-dark(#6d472b, #a97b4c);
+  --m2: light-dark(#87603b, #c39661);
+  --m3: light-dark(#a57a4e, #dcb581);
+  --m4: light-dark(#472c19, #7a5230);
+  --m5: light-dark(#321d10, #5b3a20);
+  --m6: light-dark(#b98d5e, #ecd0a0);
+  --c1: light-dark(#e8c793, #f5e2bd);
+  --c2: light-dark(#a87a48, #bb8d5a);
+  --fo1: light-dark(#fff3bd, #f6cd62);
+  --fo2: light-dark(#fae08a, #e0a925);
+  --fo3: light-dark(#7a5206, #4a3306);
+  --ipe: light-dark(#7a3b00, #ffd34d);
+  --urucum: light-dark(#8e1f12, #f0906d);
+}
+.dourado .o .lam {
+  fill: #e8904a;
+}
+.dourado .o .lam.esc {
+  fill: #cf7430;
+}
+/* "Normal" continua verde ao lado do amarelo de "atenção". */
+:root.dourado:not([data-cores='daltonismo']) .selo:not(.atencao, .risco, .neutro)::before {
+  background: light-dark(#5f8f4e, #8cc07a);
+}
+:root.dourado:not([data-cores='daltonismo']) .n1 .selo:not(.atencao, .risco, .neutro)::before {
+  background: light-dark(#2f5a2a, #a9d490);
+}
+.virando,
+.virando * {
+  transition:
+    background-color 1.8s,
+    color 1.8s,
+    border-color 1.8s,
+    fill 1.8s,
+    stroke 1.8s !important;
+}
+#festa {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--papel);
+}
+#festa[open] {
+  display: grid;
+  place-items: center;
+  animation: surgir 0.6s;
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+#festa canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.festa-centro {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 16px 7vh;
+  text-align: center;
+}
+.festa-centro .planta {
+  width: min(94vw, 1080px, 150vh);
+  height: auto;
+  margin-bottom: 14px;
+}
+#festa h2 {
+  font-size: clamp(28px, 4vw, 46px);
+  margin: 0;
+}
+#festa p {
+  font-size: 18px;
+  max-width: 46ch;
+  text-wrap: balance;
+}
+#festa .botao {
+  margin-top: 12px;
+}

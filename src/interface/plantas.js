@@ -1,3 +1,4 @@
+import { palavra } from './letras.js';
 /* ---------- Plantas: brotos são curvas vivas; as letras são troncos gerados com casca, veios e nós ---------- */
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -156,7 +157,54 @@ const haste = (x, h, dx, i, fs) =>
     1.1,
     fs,
   );
+const parabens = palavra('PARABÉNS');
+const [lp, la, lr, la2, lb, le, ln, ls] = parabens.inicios;
+const ramosParabens = [
+  broto(lp + 20, 134, -10, 50, 22, 1.5, [
+    [0.5, -60, 0.7],
+    [0.74, 52, 0.76],
+    [1, -4, 1],
+  ]),
+  broto(la + 104, 130, 8, 46, 14, 1.6, [
+    [0.55, -58, 0.62],
+    [1, 2, 0.98],
+  ]),
+  broto(lr + 26, 134, 12, 44, -20, 1.8, [
+    [0.55, 58, 0.6],
+    [1, -4, 0.9],
+  ]),
+  broto(lr + 126, 190, 58, 26, -24, 2, [[1, 4, 0.7]], 6),
+  broto(la2 + 104, 130, -12, 48, 14, 1.9, [
+    [0.5, -58, 0.6],
+    [0.7, 54, 0.66],
+    [1, 2, 0.96],
+  ]),
+  broto(lb + 22, 134, -16, 42, 18, 2, [
+    [0.55, -56, 0.6],
+    [1, 0, 0.9],
+  ]),
+  broto(lb + 142, 300, 66, 24, -28, 2.3, [[1, 2, 0.66]], 6),
+  broto(le + 18, 134, -28, 34, 16, 2.1, [[1, -6, 0.8]], 7),
+  broto(ln + 150, 134, 6, 54, 12, 2.2, [
+    [0.5, -58, 0.66],
+    [0.7, 54, 0.7],
+    [1, 2, 1.02],
+  ]),
+  broto(ln + 20, 134, -22, 28, 10, 2.2, [[1, -8, 0.7]], 6),
+  broto(ls + 84, 148, 10, 46, 16, 2.4, [
+    [0.55, -56, 0.62],
+    [1, 4, 0.96],
+  ]),
+  broto(ls + 30, 224, -64, 22, 30, 2.5, [[1, 0, 0.62]], 6),
+];
 const especies = {
+  parabens: {
+    vb: `0 26 ${parabens.largura} 358`,
+    troncos: parabens.troncos,
+    det: 0.7,
+    ramos: ramosParabens,
+    largo: parabens.largura,
+  },
   completa: { vb: '22 6 836 384', troncos, det: 1, ramos: brotos },
   compacta: { vb: '30 20 820 364', troncos, det: 0.4, ramos: brotos },
   mato: {
@@ -379,7 +427,7 @@ function plantar(svg) {
           .join(' ')}"/>`
       : '') +
     (e.troncos
-      ? `<clipPath id="${id}"><path d="M0 0H900V376Q858 374 815 376T735 376T650 376T560 376T480 376T400 376T310 376T170 380T0 380z"/></clipPath><g clip-path="url(#${id})">${e.troncos.map((t, i) => `<g class="tronco">${camadas.map(c => `<path class="${c[0]}"/>`).join('')}${veios(t, am[i], e.det, i + 1)}${t.corte ? aneis(am[i]) : ''}</g>`).join('')}</g>`
+      ? `<clipPath id="${id}"><path d="${e.largo ? `M0 0H${e.largo}V377H0z` : 'M0 0H900V376Q858 374 815 376T735 376T650 376T560 376T480 376T400 376T310 376T170 380T0 380z'}"/></clipPath><g clip-path="url(#${id})">${e.troncos.map((t, i) => `<g class="tronco">${camadas.map(c => `<path class="${c[0]}"/>`).join('')}${veios(t, am[i], e.det, i + 1)}${t.corte ? aneis(am[i]) : ''}</g>`).join('')}</g>`
       : '') +
     '<g class="vivo">' +
     e.ramos

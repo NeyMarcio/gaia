@@ -15,6 +15,22 @@ const TONS = {
     curta: ['#d6eab0', '#a0c26f', '#cbe39c'],
   },
 };
+const DOURADO = {
+  claro: {
+    chao: '#7a560f',
+    alta: ['#8a6212', '#a87a18', '#c4932a'],
+    letra: '#fff0b8',
+    curta: ['#fff6d6', '#f3d987', '#ffefb0'],
+  },
+  escuro: {
+    chao: '#3a2a08',
+    alta: ['#4a360b', '#624810', '#7d5d17'],
+    letra: '#f6dc8c',
+    curta: ['#ffeeb4', '#d9b451', '#f3d67e'],
+  },
+};
+const tons = () =>
+  (document.documentElement.classList.contains('dourado') ? DOURADO : TONS)[noEscuro() ? 'escuro' : 'claro'];
 const largo = () => matchMedia('(min-width:956px)').matches; // a mesma largura em que a placa vai para o lado, em rodape.css
 const LINHA = 7,
   PASSO = 6,
@@ -40,7 +56,7 @@ function semear() {
   m.height = h;
   const x = m.getContext('2d', { willReadFrequently: true });
   x.font = FONTE;
-  x.fillStyle = TONS[noEscuro() ? 'escuro' : 'claro'].letra;
+  x.fillStyle = tons().letra;
   x.textBaseline = 'alphabetic';
   const lado = largo(),
     margem = Math.max(18, w * 0.035),
@@ -98,7 +114,7 @@ function semear() {
 function desenhar(s, dt) {
   semear();
   if (!G.l.length) return;
-  const cor = TONS[noEscuro() ? 'escuro' : 'claro'],
+  const cor = tons(),
     { w, h, t } = G,
     b = el.getBoundingClientRect(),
     mx = rato.x - b.left,

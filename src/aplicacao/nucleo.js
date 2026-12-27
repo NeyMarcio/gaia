@@ -17,9 +17,14 @@ try {
 } catch {
   /* sem aviso entre abas */
 }
+let depois = () => {};
+export const depoisDePintar = f => {
+  depois = f;
+};
 export const pintar = () => {
   aplicarTema(estado);
   preencher(estado, ui);
+  depois();
 };
 export function avisar(t, { desfazer = null, erro = false } = {}) {
   const a = $('aviso');

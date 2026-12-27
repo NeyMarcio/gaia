@@ -14,7 +14,7 @@ const r = await build({
   external: ['canvas', 'fs', 'http', 'https', 'url', 'zlib', 'path2d'],
   logLevel: 'error',
 });
-const css = ['base', 'fontes', 'abertura', 'moldura', 'telas', 'responsivo', 'componentes', 'rodape']
+const css = ['base', 'fontes', 'abertura', 'moldura', 'telas', 'responsivo', 'componentes', 'rodape', 'festa']
   .map(n => readFileSync(`src/estilos/${n}.css`, 'utf8'))
   .join('\n');
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');

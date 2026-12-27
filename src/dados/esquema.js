@@ -1,5 +1,5 @@
 import { regrasPadrao, SITUACOES, NATUREZAS } from '../conteudo/regras-ufba.js';
-export const VERSAO = 5;
+export const VERSAO = 6;
 export const agora = () => new Date().toISOString();
 export function novoId() {
   if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
@@ -32,6 +32,7 @@ export const estadoVazio = () => ({
   simulacao: { notas: {}, meta: null },
   tema: 'sistema',
   daltonismo: false,
+  festa: { vista: false, dourado: true },
   ultimoBackup: null,
   alteracoes: [],
 });
@@ -85,6 +86,8 @@ export function validar(d) {
     !(s.meta === null || num(s.meta, 0, 10))
   )
     e.push('A simulação salva é inválida.');
+  if (!obj(d.festa) || typeof d.festa.vista !== 'boolean' || typeof d.festa.dourado !== 'boolean')
+    e.push('A opção de comemoração é inválida.');
   if (typeof d.daltonismo !== 'boolean') e.push('A opção de cores para daltonismo é inválida.');
   if (d.indices !== null && !(obj(d.indices) && (d.indices.cr === null || num(d.indices.cr, 0, 10))))
     e.push('O CR informado é inválido.');

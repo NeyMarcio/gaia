@@ -1,4 +1,5 @@
 // Tela Projeção: CR estimado, média necessária, simulador e explicação do método.
+import { conclusao } from '../../dominio/conclusao.js';
 import { mediaNecessaria, paraCima } from '../../dominio/projecao.js';
 import { proj } from './comum.js';
 import { esc, inteiro, num } from '../util.js';
@@ -41,12 +42,15 @@ export const projecao = {
   estimado(e) {
     const p = proj(e);
     if (!p) return '<p class="mudo">Aparece quando houver notas registradas.</p>';
+    if (!p.horas && conclusao(e))
+      return `<div class="num">${num(p.atual, 2)}</div><p style="margin-top:6px"><b>Curso concluído.</b> Este é o seu CR calculado final.</p>`;
     if (!p.horas)
       return '<p class="mudo">Não encontrei disciplinas pendentes. Leia o PDF do histórico ou informe o total do curso em Ajustes.</p>';
     return `<div class="num">${num(p.estimado, 1)}</div><p style="margin-top:6px"><b>Faixa esperada: de ${num(p.baixo, 1)} a ${num(p.alto, 1)}.</b> Hoje seu CR calculado é ${num(p.atual, 2)}.</p><p class="mudo" style="margin-top:8px">Faltam ${inteiro(p.horas)} h com nota. A estimativa para elas é uma média de ${num(p.media)}, contando que você passe em todas na primeira vez.</p>`;
   },
   meta(e) {
     const p = proj(e);
+    if (conclusao(e)) return '<p class="mudo">Curso concluído: não falta nenhuma nota.</p>';
     if (!p?.horas) return '<p class="mudo">Depende das notas e das disciplinas que faltam.</p>';
     const m = e.simulacao.meta;
     const campo = `<label class="linha" for="meta-cr"><span>Quero me formar com CR</span><input id="meta-cr" class="curto" data-meta="1" inputmode="decimal" autocomplete="off" value="${m === null ? '' : num(m, Number.isInteger(m * 10) ? 1 : 2)}" placeholder="7,5"></label>`;
@@ -64,6 +68,7 @@ export const projecao = {
   },
   simulador(e) {
     const p = proj(e);
+    if (conclusao(e)) return '<p class="mudo">Curso concluído: não há mais notas para simular.</p>';
     if (!p?.itens.length) return '<p class="mudo">Aparece quando houver notas e disciplinas que faltam.</p>';
     const t = Object.keys(GRUPOS).filter(g => p.itens.some(i => i.tipo === g));
     return `<p style="max-width:70ch"><b>Clique na nota estimada, em verde, para ver o que pesou nela.</b> Na coluna ao lado, digite uma nota para testar. Onde você não digitar, vale a estimativa. Suas notas reais não mudam.</p><div class="resumo" aria-live="polite">${p.semestre === null ? '' : `<p><span>CR depois deste semestre</span><b>${num(p.semestre, 2)}</b></p>`}<p><span>CR ao se formar</span><b>${num(p.simulado, 2)}</b></p>${p.temSimulacao ? '<button class="botao leve mini" type="button" data-acao="limparSim">Limpar simulação</button>' : ''}</div>${t

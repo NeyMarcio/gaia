@@ -50,3 +50,10 @@ Cumpriu TST010 - OUTRA (60h) através de TST001 - MATEMATICA I (60h)
 Observações:
 - Semestre 2028.2 definido como atípico (exemplo)`.split('\n');
 // (8*60 + 4*60 + 7*60 + 8*120) / 300 = 7,0 com a regra; CR do arquivo é 6,75 de propósito
+// O mesmo estudante fictício com o curso concluído: 240 h exigidas e nada pendente.
+export const linhasConcluido = linhas
+  .join('\n')
+  .replace('Exigido 400 h 60 h 40 h 500 h', 'Exigido 240 h 0 h 0 h 240 h')
+  .replace('Pendente 160 h 60 h 40 h 260 h', 'Pendente 0 h 0 h 0 h 0 h')
+  .replace(/Pendentes:3\n[\s\S]*?\nEquivalências/, 'Pendentes:0\nEquivalências')
+  .split('\n');

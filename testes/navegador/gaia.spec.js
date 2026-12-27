@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { linhas } from '../amostra.js';
+import { linhas, linhasConcluido } from '../amostra.js';
 import { pdfFicticio } from '../pdf-ficticio.js';
 
 const historico = (buffer = pdfFicticio()) => ({ name: 'historico.pdf', mimeType: 'application/pdf', buffer });
@@ -126,4 +126,40 @@ test('todas as telas cabem na largura e têm um título', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), tela).toBeLessThanOrEqual(0);
   }
   await expect(page.locator('.placa')).toHaveAttribute('href', 'https://www.linkedin.com/in/ney-marcio/');
+});
+
+test('curso concluído: comemora uma vez, doura a GAIA e dá para voltar ao verde', async ({ page }) => {
+  const html = page.locator('html'),
+    festa = page.locator('#festa');
+  await page.setInputFiles('#arquivo-pdf', historico(pdfFicticio(linhasConcluido)));
+  await janela(page).locator('[data-j=ok]').click();
+  await expect(festa).toBeVisible();
+  await expect(festa).toContainText('Você concluiu');
+  await expect(festa).toContainText('240 horas');
+  await festa.getByRole('button', { name: 'Continuar' }).click();
+  await expect(festa).toBeHidden();
+  await expect(html).toHaveClass(/dourado/);
+  await expect(page.locator('.a-progresso')).toContainText('100%');
+  await page.reload();
+  await expect(html).toHaveClass(/dourado/);
+  await page.waitForTimeout(1200);
+  await expect(festa).toBeHidden();
+  await page.locator('[data-acao=festa]').click();
+  await expect(festa).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.click('#tema');
+  await janela(page).locator('[data-dourado]').uncheck();
+  await expect(html).not.toHaveClass(/dourado/);
+});
+
+test('prévia da comemoração não altera dados', async ({ page }) => {
+  await lerPdf(page);
+  await page.goto('/#parabens');
+  await expect(page.locator('#festa')).toContainText('Prévia');
+  await page.keyboard.press('Escape');
+  await expect(aviso(page)).toContainText('prévia');
+  await page.goto('/#painel');
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/dourado/);
+  await expect(page.locator('.a-progresso')).toContainText('48%');
 });

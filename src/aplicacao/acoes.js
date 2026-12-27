@@ -1,4 +1,5 @@
 // O que cada botão com data-acao faz.
+import { comemorar } from './comemoracao.js';
 import { salvarBackup, verCopias } from './arquivos.js';
 import { aplicar, avisar, estado, pintar, tentar, ui } from './nucleo.js';
 import * as C from '../dados/comandos.js';
@@ -62,6 +63,7 @@ export const acoes = {
     pintar();
   },
   tema: b => aplicar(e => ({ ...e, tema: b.dataset.tema })),
+  festa: () => comemorar(),
   limparSim: () => aplicar(C.limparSimulacao, { texto: 'Simulação limpa.' }),
   organizar: () => {
     ui.filtroArea = '';

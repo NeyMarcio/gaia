@@ -16,6 +16,7 @@
   --mata: light-dark(#174a32, #123524);
   --sobre-mata: #eff7e4;
   --folha: light-dark(#6a9a6c, #77ab79);
+  --broto-claro: #dcebc6;
   --broto: light-dark(#dcebc6, #1f3d2b);
   --linha: light-dark(#b9cdb4, #31503d);
   --ipe: light-dark(#d9a21b, #ebb93a);
@@ -332,7 +333,7 @@ nav a:hover,
   background: color-mix(in srgb, var(--sobre-mata) 13%, transparent);
 }
 nav a[aria-current] {
-  background: #dcebc6;
+  background: var(--broto-claro);
   color: #10261b;
 }
 nav a > svg,
@@ -672,7 +673,7 @@ h1:focus {
   white-space: nowrap;
 }
 .n1 .botao {
-  background: #dcebc6;
+  background: var(--broto-claro);
   color: #10261b;
 }
 .botao.leve {
@@ -1682,6 +1683,115 @@ dialog.leve::backdrop {
     height: 390px;
   }
 }
+
+/* Curso concluído: a mata vira ouro. Só cores de identidade; as situações continuam legíveis. */
+:root.dourado {
+  --papel: light-dark(#fffdf4, #171208);
+  --tinta: light-dark(#2b2109, #f8efd8);
+  --tinta2: light-dark(#675428, #cdbb8e);
+  --mata: light-dark(#e2ae2f, #3b2a0a);
+  --sobre-mata: light-dark(#2b2004, #fff4d2);
+  --folha: light-dark(#c8931c, #dba935);
+  --broto: light-dark(#f8e8b6, #44330f);
+  --broto-claro: #f9e6a8;
+  --linha: light-dark(#dfcb93, #5d4b1f);
+  --dado-atual: light-dark(#6d4d0e, #ffe08a);
+  --fo1: light-dark(#eeb93c, #f0c04a);
+  --fo2: light-dark(#cf9518, #d9a21b);
+  --fo3: light-dark(#6d4a0a, #5a3d08);
+}
+/* Sobre o dourado cheio: madeira escura, folhas claras e sinais escuros. No tema escuro, o contrário. */
+.dourado .lado,
+.dourado .n1 {
+  --m1: light-dark(#6d472b, #a97b4c);
+  --m2: light-dark(#87603b, #c39661);
+  --m3: light-dark(#a57a4e, #dcb581);
+  --m4: light-dark(#472c19, #7a5230);
+  --m5: light-dark(#321d10, #5b3a20);
+  --m6: light-dark(#b98d5e, #ecd0a0);
+  --c1: light-dark(#e8c793, #f5e2bd);
+  --c2: light-dark(#a87a48, #bb8d5a);
+  --fo1: light-dark(#fff3bd, #f6cd62);
+  --fo2: light-dark(#fae08a, #e0a925);
+  --fo3: light-dark(#7a5206, #4a3306);
+  --ipe: light-dark(#7a3b00, #ffd34d);
+  --urucum: light-dark(#8e1f12, #f0906d);
+}
+.dourado .o .lam {
+  fill: #e8904a;
+}
+.dourado .o .lam.esc {
+  fill: #cf7430;
+}
+/* "Normal" continua verde ao lado do amarelo de "atenção". */
+:root.dourado:not([data-cores='daltonismo']) .selo:not(.atencao, .risco, .neutro)::before {
+  background: light-dark(#5f8f4e, #8cc07a);
+}
+:root.dourado:not([data-cores='daltonismo']) .n1 .selo:not(.atencao, .risco, .neutro)::before {
+  background: light-dark(#2f5a2a, #a9d490);
+}
+.virando,
+.virando * {
+  transition:
+    background-color 1.8s,
+    color 1.8s,
+    border-color 1.8s,
+    fill 1.8s,
+    stroke 1.8s !important;
+}
+#festa {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--papel);
+}
+#festa[open] {
+  display: grid;
+  place-items: center;
+  animation: surgir 0.6s;
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+#festa canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.festa-centro {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 16px 7vh;
+  text-align: center;
+}
+.festa-centro .planta {
+  width: min(94vw, 1080px, 150vh);
+  height: auto;
+  margin-bottom: 14px;
+}
+#festa h2 {
+  font-size: clamp(28px, 4vw, 46px);
+  margin: 0;
+}
+#festa p {
+  font-size: 18px;
+  max-width: 46ch;
+  text-wrap: balance;
+}
+#festa .botao {
+  margin-top: 12px;
+}
 </style>
 </head>
 <body>
@@ -1711,6 +1821,7 @@ dialog.leve::backdrop {
 
 <div id="aviso" role="status" aria-live="polite" hidden></div>
 <dialog id="janela"></dialog>
+<dialog id="festa" aria-labelledby="festa-titulo"><canvas aria-hidden="true"></canvas><div class="festa-centro"><svg class="planta" role="img" aria-label="Parabéns, em letras de madeira com folhas brotando"></svg><h2 id="festa-titulo"></h2><p id="festa-texto"></p><button class="botao" type="button">Continuar</button></div></dialog>
 <input type="file" id="arquivo-pdf" accept="application/pdf,.pdf" hidden>
 <input type="file" id="arquivo-backup" accept="application/json,.json" hidden>
 <script>
@@ -4528,7 +4639,7 @@ dialog.leve::backdrop {
     if (e3) {
       const t4 = Qr.get(e3), s4 = l3 || (function getStyleToAppend(e4) {
         switch (e4) {
-          case lr:
+          case lr2:
             return "Bold";
           case hr:
             return "Italic";
@@ -4577,7 +4688,7 @@ dialog.leve::backdrop {
         e3.set(n5, null);
         return null;
       }
-      const t4 = /bold/gi.test(a3), i4 = /oblique|italic/gi.test(a3), r4 = t4 && i4 && Cr || t4 && lr || i4 && hr || cr;
+      const t4 = /bold/gi.test(a3), i4 = /oblique|italic/gi.test(a3), r4 = t4 && i4 && Cr || t4 && lr2 || i4 && hr || cr;
       o3 = { css: `"${getFamilyName(a3)}",${l3}`, guessFallback: true, loadedName: l3, baseFontName: a3, src: `local(${a3})`, style: r4 };
       e3.set(n5, o3);
       return o3;
@@ -4872,10 +4983,10 @@ dialog.leve::backdrop {
         if (!t4.isXFAObject) continue;
         let e4, s4;
         if (r3) {
-          s4 = ln.get(t4);
+          s4 = ln2.get(t4);
           if (!s4) {
             s4 = /* @__PURE__ */ new Map();
-            ln.set(t4, s4);
+            ln2.set(t4, s4);
           }
           e4 = s4.get(a4);
         }
@@ -4897,7 +5008,7 @@ dialog.leve::backdrop {
       }
       if (0 !== l3.length || o3 || 0 !== g3) e3 = isFinite(c3) ? l3.filter(((e4) => c3 < e4.length)).map(((e4) => e4[c3])) : l3.flat();
       else {
-        const i6 = t3[ls]();
+        const i6 = t3[ls2]();
         if (!(t3 = i6)) return null;
         g3 = -1;
         e3 = [t3];
@@ -4985,13 +5096,13 @@ dialog.leve::backdrop {
       let c3 = e3.font;
       if (!c3) {
         const t4 = e3[hs]();
-        let i4 = e3[ls]();
+        let i4 = e3[ls2]();
         for (; i4 && i4 !== t4; ) {
           if (i4.font) {
             c3 = i4.font;
             break;
           }
-          i4 = i4[ls]();
+          i4 = i4[ls2]();
         }
       }
       const l3 = (e3.w || t3.width) - s3, h3 = e3[Cs].fontFinder;
@@ -5364,7 +5475,7 @@ dialog.leve::backdrop {
   function setTabIndex(e3) {
     for (; e3; ) {
       if (!e3.traversal) {
-        e3[Ws] = e3[ls]()[Ws];
+        e3[Ws] = e3[ls2]()[Ws];
         return;
       }
       if (e3[Ws]) return;
@@ -5374,7 +5485,7 @@ dialog.leve::backdrop {
         break;
       }
       if (!t3 || !t3.ref) {
-        e3[Ws] = e3[ls]()[Ws];
+        e3[Ws] = e3[ls2]()[Ws];
         return;
       }
       const i3 = e3[hs]();
@@ -5399,7 +5510,7 @@ dialog.leve::backdrop {
     if ("table" === e3.layout) t3.role = "table";
     else if ("row" === e3.layout) t3.role = "row";
     else {
-      const i4 = e3[ls]();
+      const i4 = e3[ls2]();
       "row" === i4.layout && (t3.role = "TH" === i4.assist?.role ? "columnheader" : "cell");
     }
   }
@@ -5429,7 +5540,7 @@ dialog.leve::backdrop {
     const t3 = e3[hs]();
     let i3 = null;
     if (e3.target) {
-      i3 = t3[Ks](e3.target, e3[ls]());
+      i3 = t3[Ks](e3.target, e3[ls2]());
       if (!i3) return false;
       i3 = i3[0];
     }
@@ -5447,7 +5558,7 @@ dialog.leve::backdrop {
       return false;
     }
     i3 instanceof ContentArea || (i3 = null);
-    const s3 = i3 && i3[ls]();
+    const s3 = i3 && i3[ls2]();
     let n5, o3 = s3;
     if (e3.startNew) if (i3) {
       const e4 = s3.contentArea.children, t4 = e4.indexOf(r3), a4 = e4.indexOf(i3);
@@ -5822,7 +5933,7 @@ dialog.leve::backdrop {
     }
     return p3;
   }
-  var e, t, __webpack_exports__, i, a, r, s, n3, o, g, c, l, h, C, Q, E, u, d, f, p, m, y, w, b, D, S, k, R, N2, G2, M, U, x, L, H, J, v, Y, K, T, q, O, W, j2, X, V, Z, _, z, $2, AA, eA, tA, iA, aA, rA, sA, nA, oA, gA, IA, cA, lA, hA, CA, BA, QA, EA, uA, dA, fA, pA, mA, yA, wA, bA, DA, FA, SA, kA, RA, NA, GA, MA, UA, xA, LA, HA, JA, vA, YA, KA, TA, qA, OA, PA, WA, jA, XA, VA, ZA, _A, zA, $A, Ae, ee, te, ie, ae, re, se, ne, oe, ge, Ie, ce, le, he, Ce, Be, Qe, Ee, ue, de, fe, pe2, me, ye, we, be, De, Fe, Se, ke, Re, Ne, Ge, Me, Ue, xe, Le, He, Je, ve, Ye, Ke, Te, qe, Oe, Pe, We, je, Xe, Ve, Ze, _e, ze, $e, At, et, tt, it, at, rt, st, nt, ot, gt, It, ct, PasswordException, UnknownErrorException, InvalidPDFException, MissingPDFException, UnexpectedResponseException, FormatError, AbortException, FeatureTest, lt, Util, ht, Ct, Bt, Qt, Et, ut, dt, ft, Name, Cmd, pt, Dict, Ref, RefSet, RefSetCache, BaseStream, mt, yt, MissingDataException, ParserEOFException, XRefEntryException, XRefParseException, wt, bt, Stream, StringStream, NullStream, ChunkedStream, ChunkedStreamManager, ColorSpace, AlternateCS, PatternCS, IndexedCS, DeviceGrayCS, DeviceRgbCS, DeviceRgbaCS, DeviceCmykCS, CalGrayCS, CalRGBCS, LabCS, Dt, BinaryCMapStream, BinaryCMapReader, Ft, DecodeStream, StreamsSequenceStream, Ascii85Stream, AsciiHexStream, St, kt, Rt, Nt, Gt, Mt, Ut, CCITTFaxDecoder, CCITTFaxStream, xt, Lt, Ht, Jt, vt, FlateStream, Yt, ArithmeticDecoder, Jbig2Error, ContextCache, DecodingContext, Kt, Tt, qt, Ot, Pt, Wt, SimpleSegmentVisitor, HuffmanLine, HuffmanTreeNode, HuffmanTable, jt, Reader, Jbig2Image, Jbig2Stream, JpegError, DNLMarkerError, EOIMarkerError, Xt, Vt, Zt, _t, zt, $t, Ai, ei, ti, JpegImage, JpegStream, ii, ai, ri, JpxError, JpxImage, JpxStream, LZWStream, PredictorStream, RunLengthStream, Parser, si, Lexer, Linearization, ni, oi, CMap, IdentityCMap, CMapFactory, gi, Ii, ci, li, hi, Ci, Bi, Qi, Ei, ui2, di, fi, pi, mi, CFFParser, CFF, CFFHeader, CFFStrings, CFFIndex, CFFDict, yi, CFFTopDict, wi, CFFPrivateDict, bi, CFFCharset, CFFEncoding, CFFFDSelect, CFFOffsetTracker, CFFCompiler, Di, Fi, Si, ki, Ri, Ni, Gi, Mi, xi, Hi, Ji, vi, Yi, Ki, Ti, qi, Oi, Pi, Wi, ji, Xi, ToUnicodeMap, IdentityToUnicodeMap, CFFFont, Commands, CompiledFont, TrueTypeCompiled, Type2Compiled, FontRendererFactory, Vi, Zi, GlyfTable, Glyph, GlyphHeader, Contour, SimpleGlyph, CompositeGlyph, OpenTypeFileBuilder, _i, zi, $i, Aa, ea, ta, ia, aa, ra, sa, na, Type1CharString, Type1Parser, Type1Font, oa, ga, Ia, ca, fonts_Glyph, Font, ErrorFont, la, ha, Ca, Ba, Qa, Ea, Pattern, BaseShading, RadialAxialShading, MeshStreamReader, ua, MeshShading, DummyShading, da, fa, pa, ma, ya, wa, ba, Da, Fa, Sa, ka, Ra, Na, Ga, Ma, Ua, xa, La, Ha, Ja, va, Ya, Ka, Ta, qa, Oa, Pa, Wa, ja, Xa, Va, Za, _a, za, $a, Ar, er, tr, ir, ar, rr, PostScriptParser, sr, PostScriptToken, PostScriptLexer, BaseLocalCache, LocalImageCache, LocalColorSpaceCache, LocalFunctionCache, LocalGStateCache, LocalTilingPatternCache, RegionalImageCache, GlobalImageCache, PDFFunctionFactory, PDFFunction, PostScriptStack, PostScriptEvaluator, AstNode, AstArgument, AstLiteral, AstBinaryOperation, AstMin, AstVariable, AstVariableDefinition, ExpressionBuilderVisitor, PostScriptCompiler, nr, or, gr, Ir, cr, lr, hr, Cr, Qr, Er, ImageResizer, ur, dr, fr, MurmurHash3_64, pr, NullOptimizer, QueueOptimizer, OperatorList, PDFImage, mr, yr, wr, br, TimeSlotManager, PartialEvaluator, TranslatedFont, StateManager, TextState, EvalState, EvaluatorPreprocessor, DefaultAppearanceEvaluator, AppearanceStreamEvaluator, FakeUnicodeFont, NameOrNumberTree, NameTree, NumberTree, FileSpec, Dr, Fr, Sr, kr, Rr, Nr, Gr, XMLParserBase, SimpleDOMNode, SimpleXMLParser, MetadataParser, Mr, Ur, xr, Lr, Hr, StructTreeRoot, StructElementNode, StructElement, StructTreePage, Catalog, ObjectLoader, Jr, vr, Yr, Kr, Tr, qr, Or, Pr, Wr, jr, Xr, Vr, Zr, _r, zr, $r, As, es, ts, is, as, rs, ss, ns, os, gs, Is, cs, ls, hs, Cs, Bs, Qs, Es, us, ds, fs, ps, ms, ys, ws, bs, Ds, Fs, Ss, ks, Rs, Ns, Gs, Ms, Us, xs, Ls, Hs, Js, vs, Ys, Ks, Ts, qs, Os, Ws, js, Xs, Vs, Zs, _s, zs, $s, An, en, tn, HTMLResult, FontFinder, FontInfo, FontSelector, TextMeasure, an, rn, sn, nn, on, gn, In, cn, ln, hn, Cn, Bn, Qn, En, un, dn, fn, pn, mn, yn, wn, bn, Dn, Fn, Sn, kn, Rn, Nn, XFAObject, XFAObjectArray, XFAAttribute, XmlObject, ContentObject, OptionObject, StringObject, IntegerObject, Option01, Option10, Gn, Mn, Un, xn, Ln, Hn, AppearanceFilter, Arc, Area, Assist, Barcode, Bind, BindItems, Bookend, BooleanElement, Border, Break, BreakAfter, BreakBefore, Button, Calculate, Caption, Certificate, Certificates, CheckButton, ChoiceList, Color, Comb, Connect, ContentArea, Corner, DateElement, DateTime, DateTimeEdit, Decimal, DefaultUi, Desc, DigestMethod, DigestMethods, Draw, Edge, Encoding, Encodings, Encrypt, EncryptData, Encryption, EncryptionMethod, EncryptionMethods, Event2, ExData, ExObject, ExclGroup, Execute, Extras, Field, Fill, Filter, Float, template_Font, Format, Handler, Hyphenation, Image2, ImageEdit, Integer, Issuers, Items, Keep, KeyUsage, Line, Linear, LockDocument, Manifest, Margin, Mdp, Medium, Message, NumericEdit, Occur, Oid, Oids, Overflow, PageArea, PageSet, Para, PasswordEdit, template_Pattern, Picture, Proto, Radial, Reason, Reasons, Rectangle, RefElement, Script, SetProperty, SignData, Signature, Signing, Solid, Speak, Stipple, Subform, SubformSet, SubjectDN, SubjectDNs, Submit, Template, Text, TextEdit, Time, TimeStamp, ToolTip, Traversal, Traverse, Ui, Validate, Value, Variables, TemplateNamespace, Jn, Binder, DataHandler, vn, Acrobat, Acrobat7, ADBE_JSConsole, ADBE_JSDebugger, AddSilentPrint, AddViewerPreferences, AdjustData, AdobeExtensionLevel, Agent, AlwaysEmbed, Amd, config_Area, Attributes, AutoSave, Base, BatchOutput, BehaviorOverride, Cache, Change, Common, Compress, CompressLogicalStructure, CompressObjectStream, Compression, Config, Conformance, ContentCopy, Copies, Creator, CurrentPage, Data, Debug, DefaultTypeface, Destination, DocumentAssembly, Driver, DuplexOption, DynamicRender, Embed, config_Encrypt, config_Encryption, EncryptionLevel, Enforce, Equate, EquateRange, Exclude, ExcludeNS, FlipLabel, config_FontInfo, FormFieldFilling, GroupParent, IfEmpty, IncludeXDPContent, IncrementalLoad, IncrementalMerge, Interactive, Jog, LabelPrinter, Layout, Level, Linearized, Locale, LocaleSet, Log, MapElement, MediumInfo, config_Message, Messaging, Mode, ModifyAnnots, MsgId, NameAttr, NeverEmbed, NumberOfCopies, OpenAction, Output, OutputBin, OutputXSL, Overprint, Packets, PageOffset, PageRange, Pagination, PaginationOverride, Part, Pcl, Pdf, Pdfa, Permissions, PickTrayByPDFSize, config_Picture, PlaintextMetadata, Presence, Present, Print, PrintHighQuality, PrintScaling, PrinterName, Producer, Ps, Range2, Record, Relevant, Rename, RenderPolicy, RunScripts, config_Script, ScriptModel, Severity, SilentPrint, Staple, StartNode, StartPage, SubmitFormat, SubmitUrl, SubsetBelow, SuppressBanner, Tagged, config_Template, Threshold, To, TemplateCache, Trace, Transform, Type, Uri, config_Validate, ValidateApprovalSignatures, ValidationMessaging, Version, VersionControl, ViewerPreferences, WebClient, Whitespace, Window, Xdc, Xdp, Xsl, Zpl, ConfigNamespace, Yn, ConnectionSet, EffectiveInputPolicy, EffectiveOutputPolicy, Operation, RootElement, SoapAction, SoapAddress, connection_set_Uri, WsdlAddress, WsdlConnection, XmlConnection, XsdConnection, ConnectionSetNamespace, Kn, datasets_Data, Datasets, DatasetsNamespace, Tn, CalendarSymbols, CurrencySymbol, CurrencySymbols, DatePattern, DatePatterns, DateTimeSymbols, Day, DayNames, Era, EraNames, locale_set_Locale, locale_set_LocaleSet, Meridiem, MeridiemNames, Month, MonthNames, NumberPattern, NumberPatterns, NumberSymbol, NumberSymbols, TimePattern, TimePatterns, TypeFace, TypeFaces, LocaleSetNamespace, qn, signature_Signature, SignatureNamespace, On, Stylesheet, StylesheetNamespace, Pn, xdp_Xdp, XdpNamespace, Wn, jn, Xn, Vn, Zn, _n, zn, $n, XhtmlObject, A, B, Body, Br, Html, I, Li, Ol, P, Span, Sub, Sup, Ul, XhtmlNamespace, Ao, UnknownNamespace, Root, Empty, Builder, XFAParser, XFAFactory, AnnotationFactory, Annotation, AnnotationBorderStyle, MarkupAnnotation, WidgetAnnotation, TextWidgetAnnotation, ButtonWidgetAnnotation, ChoiceWidgetAnnotation, SignatureWidgetAnnotation, TextAnnotation, LinkAnnotation, PopupAnnotation, FreeTextAnnotation, LineAnnotation, SquareAnnotation, CircleAnnotation, PolylineAnnotation, PolygonAnnotation, CaretAnnotation, InkAnnotation, HighlightAnnotation, UnderlineAnnotation, SquigglyAnnotation, StrikeOutAnnotation, StampAnnotation, FileAttachmentAnnotation, DecryptStream, ARCFourCipher, eo, Word64, to, io, NullCipher, AESBaseCipher, AES128Cipher, AES256Cipher, PDF17, PDF20, CipherTransform, CipherTransformFactory, DatasetXMLParser, DatasetReader, XRef, ao, Page, ro, so2, no, PDFDocument, BasePdfManager, LocalPdfManager, NetworkPdfManager, oo, go, Io, co, lo, ho, Co, Bo, Qo, Eo, MessageHandler, PDFWorkerStream, PDFWorkerStreamReader, PDFWorkerStreamRangeReader, WorkerTask, WorkerMessageHandler, uo;
+  var e, t, __webpack_exports__, i, a, r, s, n3, o, g, c, l, h, C, Q, E, u, d, f, p, m, y, w, b, D, S, k, R, N2, G2, M, U, x, L, H, J, v, Y, K, T, q, O, W, j2, X, V, Z, _, z, $2, AA, eA, tA, iA, aA, rA, sA, nA, oA, gA, IA, cA, lA, hA, CA, BA, QA, EA, uA, dA, fA, pA, mA, yA, wA, bA, DA, FA, SA, kA, RA, NA, GA, MA, UA, xA, LA, HA, JA, vA, YA, KA, TA, qA, OA, PA, WA, jA, XA, VA, ZA, _A, zA, $A, Ae, ee, te, ie, ae, re, se, ne, oe, ge, Ie, ce, le2, he, Ce, Be, Qe, Ee, ue, de, fe, pe3, me, ye, we, be, De, Fe, Se, ke, Re, Ne, Ge, Me, Ue, xe, Le, He, Je, ve, Ye, Ke, Te, qe, Oe, Pe, We, je, Xe, Ve, Ze, _e, ze, $e, At, et, tt, it, at, rt, st, nt, ot, gt, It, ct, PasswordException, UnknownErrorException, InvalidPDFException, MissingPDFException, UnexpectedResponseException, FormatError, AbortException, FeatureTest, lt, Util, ht, Ct, Bt, Qt, Et, ut, dt, ft, Name, Cmd, pt, Dict, Ref, RefSet, RefSetCache, BaseStream, mt, yt, MissingDataException, ParserEOFException, XRefEntryException, XRefParseException, wt, bt, Stream, StringStream, NullStream, ChunkedStream, ChunkedStreamManager, ColorSpace, AlternateCS, PatternCS, IndexedCS, DeviceGrayCS, DeviceRgbCS, DeviceRgbaCS, DeviceCmykCS, CalGrayCS, CalRGBCS, LabCS, Dt, BinaryCMapStream, BinaryCMapReader, Ft, DecodeStream, StreamsSequenceStream, Ascii85Stream, AsciiHexStream, St, kt, Rt, Nt, Gt, Mt, Ut, CCITTFaxDecoder, CCITTFaxStream, xt, Lt, Ht, Jt, vt, FlateStream, Yt, ArithmeticDecoder, Jbig2Error, ContextCache, DecodingContext, Kt, Tt, qt, Ot, Pt, Wt, SimpleSegmentVisitor, HuffmanLine, HuffmanTreeNode, HuffmanTable, jt, Reader, Jbig2Image, Jbig2Stream, JpegError, DNLMarkerError, EOIMarkerError, Xt, Vt, Zt, _t, zt, $t, Ai, ei, ti, JpegImage, JpegStream, ii, ai, ri, JpxError, JpxImage, JpxStream, LZWStream, PredictorStream, RunLengthStream, Parser, si, Lexer, Linearization, ni, oi, CMap, IdentityCMap, CMapFactory, gi, Ii, ci, li, hi, Ci, Bi, Qi, Ei, ui2, di, fi, pi, mi, CFFParser, CFF, CFFHeader, CFFStrings, CFFIndex, CFFDict, yi, CFFTopDict, wi, CFFPrivateDict, bi, CFFCharset, CFFEncoding, CFFFDSelect, CFFOffsetTracker, CFFCompiler, Di, Fi, Si, ki, Ri, Ni, Gi, Mi, xi, Hi, Ji, vi, Yi, Ki, Ti, qi, Oi, Pi, Wi, ji, Xi, ToUnicodeMap, IdentityToUnicodeMap, CFFFont, Commands, CompiledFont, TrueTypeCompiled, Type2Compiled, FontRendererFactory, Vi, Zi, GlyfTable, Glyph, GlyphHeader, Contour, SimpleGlyph, CompositeGlyph, OpenTypeFileBuilder, _i, zi, $i, Aa, ea, ta, ia, aa, ra, sa, na, Type1CharString, Type1Parser, Type1Font, oa, ga, Ia, ca, fonts_Glyph, Font, ErrorFont, la3, ha, Ca, Ba, Qa, Ea, Pattern, BaseShading, RadialAxialShading, MeshStreamReader, ua, MeshShading, DummyShading, da, fa, pa, ma, ya, wa, ba, Da, Fa, Sa, ka, Ra, Na, Ga, Ma, Ua, xa, La, Ha, Ja, va, Ya, Ka, Ta, qa, Oa, Pa, Wa, ja, Xa, Va, Za, _a, za, $a, Ar, er, tr, ir, ar, rr, PostScriptParser, sr, PostScriptToken, PostScriptLexer, BaseLocalCache, LocalImageCache, LocalColorSpaceCache, LocalFunctionCache, LocalGStateCache, LocalTilingPatternCache, RegionalImageCache, GlobalImageCache, PDFFunctionFactory, PDFFunction, PostScriptStack, PostScriptEvaluator, AstNode, AstArgument, AstLiteral, AstBinaryOperation, AstMin, AstVariable, AstVariableDefinition, ExpressionBuilderVisitor, PostScriptCompiler, nr, or, gr, Ir, cr, lr2, hr, Cr, Qr, Er, ImageResizer, ur, dr, fr, MurmurHash3_64, pr, NullOptimizer, QueueOptimizer, OperatorList, PDFImage, mr, yr, wr, br, TimeSlotManager, PartialEvaluator, TranslatedFont, StateManager, TextState, EvalState, EvaluatorPreprocessor, DefaultAppearanceEvaluator, AppearanceStreamEvaluator, FakeUnicodeFont, NameOrNumberTree, NameTree, NumberTree, FileSpec, Dr, Fr, Sr, kr, Rr, Nr, Gr, XMLParserBase, SimpleDOMNode, SimpleXMLParser, MetadataParser, Mr, Ur, xr, Lr, Hr, StructTreeRoot, StructElementNode, StructElement, StructTreePage, Catalog, ObjectLoader, Jr, vr, Yr, Kr, Tr, qr, Or, Pr, Wr, jr, Xr, Vr, Zr, _r, zr, $r, As, es, ts, is, as, rs, ss, ns, os, gs, Is, cs, ls2, hs, Cs, Bs, Qs, Es, us, ds, fs, ps, ms, ys, ws, bs, Ds, Fs, Ss, ks, Rs, Ns, Gs, Ms, Us, xs, Ls, Hs, Js, vs, Ys, Ks, Ts, qs, Os, Ws, js, Xs, Vs, Zs, _s, zs, $s, An, en, tn, HTMLResult, FontFinder, FontInfo, FontSelector, TextMeasure, an, rn, sn, nn, on, gn, In, cn, ln2, hn, Cn, Bn, Qn, En, un, dn, fn, pn, mn, yn, wn, bn, Dn, Fn, Sn, kn, Rn, Nn, XFAObject, XFAObjectArray, XFAAttribute, XmlObject, ContentObject, OptionObject, StringObject, IntegerObject, Option01, Option10, Gn, Mn, Un, xn, Ln, Hn, AppearanceFilter, Arc, Area, Assist, Barcode, Bind, BindItems, Bookend, BooleanElement, Border, Break, BreakAfter, BreakBefore, Button, Calculate, Caption, Certificate, Certificates, CheckButton, ChoiceList, Color, Comb, Connect, ContentArea, Corner, DateElement, DateTime, DateTimeEdit, Decimal, DefaultUi, Desc, DigestMethod, DigestMethods, Draw, Edge, Encoding, Encodings, Encrypt, EncryptData, Encryption, EncryptionMethod, EncryptionMethods, Event2, ExData, ExObject, ExclGroup, Execute, Extras, Field, Fill, Filter, Float, template_Font, Format, Handler, Hyphenation, Image2, ImageEdit, Integer, Issuers, Items, Keep, KeyUsage, Line, Linear, LockDocument, Manifest, Margin, Mdp, Medium, Message, NumericEdit, Occur, Oid, Oids, Overflow, PageArea, PageSet, Para, PasswordEdit, template_Pattern, Picture, Proto, Radial, Reason, Reasons, Rectangle, RefElement, Script, SetProperty, SignData, Signature, Signing, Solid, Speak, Stipple, Subform, SubformSet, SubjectDN, SubjectDNs, Submit, Template, Text, TextEdit, Time, TimeStamp, ToolTip, Traversal, Traverse, Ui, Validate, Value, Variables, TemplateNamespace, Jn, Binder, DataHandler, vn, Acrobat, Acrobat7, ADBE_JSConsole, ADBE_JSDebugger, AddSilentPrint, AddViewerPreferences, AdjustData, AdobeExtensionLevel, Agent, AlwaysEmbed, Amd, config_Area, Attributes, AutoSave, Base, BatchOutput, BehaviorOverride, Cache, Change, Common, Compress, CompressLogicalStructure, CompressObjectStream, Compression, Config, Conformance, ContentCopy, Copies, Creator, CurrentPage, Data, Debug, DefaultTypeface, Destination, DocumentAssembly, Driver, DuplexOption, DynamicRender, Embed, config_Encrypt, config_Encryption, EncryptionLevel, Enforce, Equate, EquateRange, Exclude, ExcludeNS, FlipLabel, config_FontInfo, FormFieldFilling, GroupParent, IfEmpty, IncludeXDPContent, IncrementalLoad, IncrementalMerge, Interactive, Jog, LabelPrinter, Layout, Level, Linearized, Locale, LocaleSet, Log, MapElement, MediumInfo, config_Message, Messaging, Mode, ModifyAnnots, MsgId, NameAttr, NeverEmbed, NumberOfCopies, OpenAction, Output, OutputBin, OutputXSL, Overprint, Packets, PageOffset, PageRange, Pagination, PaginationOverride, Part, Pcl, Pdf, Pdfa, Permissions, PickTrayByPDFSize, config_Picture, PlaintextMetadata, Presence, Present, Print, PrintHighQuality, PrintScaling, PrinterName, Producer, Ps, Range2, Record, Relevant, Rename, RenderPolicy, RunScripts, config_Script, ScriptModel, Severity, SilentPrint, Staple, StartNode, StartPage, SubmitFormat, SubmitUrl, SubsetBelow, SuppressBanner, Tagged, config_Template, Threshold, To, TemplateCache, Trace, Transform, Type, Uri, config_Validate, ValidateApprovalSignatures, ValidationMessaging, Version, VersionControl, ViewerPreferences, WebClient, Whitespace, Window, Xdc, Xdp, Xsl, Zpl, ConfigNamespace, Yn, ConnectionSet, EffectiveInputPolicy, EffectiveOutputPolicy, Operation, RootElement, SoapAction, SoapAddress, connection_set_Uri, WsdlAddress, WsdlConnection, XmlConnection, XsdConnection, ConnectionSetNamespace, Kn, datasets_Data, Datasets, DatasetsNamespace, Tn, CalendarSymbols, CurrencySymbol, CurrencySymbols, DatePattern, DatePatterns, DateTimeSymbols, Day, DayNames, Era, EraNames, locale_set_Locale, locale_set_LocaleSet, Meridiem, MeridiemNames, Month, MonthNames, NumberPattern, NumberPatterns, NumberSymbol, NumberSymbols, TimePattern, TimePatterns, TypeFace, TypeFaces, LocaleSetNamespace, qn, signature_Signature, SignatureNamespace, On, Stylesheet, StylesheetNamespace, Pn, xdp_Xdp, XdpNamespace, Wn, jn, Xn, Vn, Zn, _n, zn, $n, XhtmlObject, A, B, Body, Br, Html, I, Li, Ol, P, Span, Sub, Sup, Ul, XhtmlNamespace, Ao, UnknownNamespace, Root, Empty, Builder, XFAParser, XFAFactory, AnnotationFactory, Annotation, AnnotationBorderStyle, MarkupAnnotation, WidgetAnnotation, TextWidgetAnnotation, ButtonWidgetAnnotation, ChoiceWidgetAnnotation, SignatureWidgetAnnotation, TextAnnotation, LinkAnnotation, PopupAnnotation, FreeTextAnnotation, LineAnnotation, SquareAnnotation, CircleAnnotation, PolylineAnnotation, PolygonAnnotation, CaretAnnotation, InkAnnotation, HighlightAnnotation, UnderlineAnnotation, SquigglyAnnotation, StrikeOutAnnotation, StampAnnotation, FileAttachmentAnnotation, DecryptStream, ARCFourCipher, eo, Word64, to, io, NullCipher, AESBaseCipher, AES128Cipher, AES256Cipher, PDF17, PDF20, CipherTransform, CipherTransformFactory, DatasetXMLParser, DatasetReader, XRef, ao, Page, ro, so2, no, PDFDocument, BasePdfManager, LocalPdfManager, NetworkPdfManager, oo, go, Io, co, lo, ho, Co, Bo, Qo, Eo, MessageHandler, PDFWorkerStream, PDFWorkerStreamReader, PDFWorkerStreamRangeReader, WorkerTask, WorkerMessageHandler, uo;
   var init_pdf_worker_min = __esm({
     "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"() {
       e = { 9306: (e3, t3, i3) => {
@@ -6064,10 +6175,10 @@ dialog.leve::backdrop {
       }, 2211: (e3, t3, i3) => {
         var a3 = i3(9039);
         e3.exports = !a3((function() {
-          function F() {
+          function F2() {
           }
-          F.prototype.constructor = null;
-          return Object.getPrototypeOf(new F()) !== F.prototype;
+          F2.prototype.constructor = null;
+          return Object.getPrototypeOf(new F2()) !== F2.prototype;
         }));
       }, 2529: (e3) => {
         e3.exports = function(e4, t3) {
@@ -7520,7 +7631,7 @@ dialog.leve::backdrop {
       ge = 38;
       Ie = 39;
       ce = 40;
-      le = 41;
+      le2 = 41;
       he = 42;
       Ce = 43;
       Be = 44;
@@ -7529,7 +7640,7 @@ dialog.leve::backdrop {
       ue = 47;
       de = 48;
       fe = 49;
-      pe2 = 50;
+      pe3 = 50;
       me = 51;
       ye = 52;
       we = 53;
@@ -24703,7 +24814,7 @@ dialog.leve::backdrop {
           return { error: this.error };
         }
       };
-      la = 2;
+      la3 = 2;
       ha = 3;
       Ca = 4;
       Ba = 5;
@@ -24717,7 +24828,7 @@ dialog.leve::backdrop {
           const s3 = e3 instanceof BaseStream ? e3.dict : e3, n5 = s3.get("ShadingType");
           try {
             switch (n5) {
-              case la:
+              case la3:
               case ha:
                 return new RadialAxialShading(s3, t3, i3, a3, r3);
               case Ca:
@@ -24746,7 +24857,7 @@ dialog.leve::backdrop {
           super();
           this.shadingType = e3.get("ShadingType");
           let s3 = 0;
-          this.shadingType === la ? s3 = 4 : this.shadingType === ha && (s3 = 6);
+          this.shadingType === la3 ? s3 = 4 : this.shadingType === ha && (s3 = 6);
           this.coordsArr = e3.getArray("Coords");
           if (!isNumberArray(this.coordsArr, s3)) throw new FormatError("RadialAxialShading: Invalid /Coords array.");
           const n5 = ColorSpace.parse({ cs: e3.getRaw("CS") || e3.getRaw("ColorSpace"), xref: t3, resources: i3, pdfFunctionFactory: a3, localColorSpaceCache: r3 });
@@ -24827,7 +24938,7 @@ dialog.leve::backdrop {
         getIR() {
           const { coordsArr: e3, shadingType: t3 } = this;
           let i3, a3, r3, s3, n5;
-          if (t3 === la) {
+          if (t3 === la3) {
             a3 = [e3[0], e3[1]];
             r3 = [e3[2], e3[3]];
             s3 = null;
@@ -26337,10 +26448,10 @@ dialog.leve::backdrop {
       gr = [];
       Ir = [];
       cr = { style: "normal", weight: "normal" };
-      lr = { style: "normal", weight: "bold" };
+      lr2 = { style: "normal", weight: "bold" };
       hr = { style: "italic", weight: "normal" };
       Cr = { style: "italic", weight: "bold" };
-      Qr = /* @__PURE__ */ new Map([["Times-Roman", { local: ["Times New Roman", "Times-Roman", "Times", "Liberation Serif", "Nimbus Roman", "Nimbus Roman L", "Tinos", "Thorndale", "TeX Gyre Termes", "FreeSerif", "Linux Libertine O", "Libertinus Serif", "DejaVu Serif", "Bitstream Vera Serif", "Ubuntu"], style: cr, ultimate: "serif" }], ["Times-Bold", { alias: "Times-Roman", style: lr, ultimate: "serif" }], ["Times-Italic", { alias: "Times-Roman", style: hr, ultimate: "serif" }], ["Times-BoldItalic", { alias: "Times-Roman", style: Cr, ultimate: "serif" }], ["Helvetica", { local: ["Helvetica", "Helvetica Neue", "Arial", "Arial Nova", "Liberation Sans", "Arimo", "Nimbus Sans", "Nimbus Sans L", "A030", "TeX Gyre Heros", "FreeSans", "DejaVu Sans", "Albany", "Bitstream Vera Sans", "Arial Unicode MS", "Microsoft Sans Serif", "Apple Symbols", "Cantarell"], path: "LiberationSans-Regular.ttf", style: cr, ultimate: "sans-serif" }], ["Helvetica-Bold", { alias: "Helvetica", path: "LiberationSans-Bold.ttf", style: lr, ultimate: "sans-serif" }], ["Helvetica-Oblique", { alias: "Helvetica", path: "LiberationSans-Italic.ttf", style: hr, ultimate: "sans-serif" }], ["Helvetica-BoldOblique", { alias: "Helvetica", path: "LiberationSans-BoldItalic.ttf", style: Cr, ultimate: "sans-serif" }], ["Courier", { local: ["Courier", "Courier New", "Liberation Mono", "Nimbus Mono", "Nimbus Mono L", "Cousine", "Cumberland", "TeX Gyre Cursor", "FreeMono", "Linux Libertine Mono O", "Libertinus Mono"], style: cr, ultimate: "monospace" }], ["Courier-Bold", { alias: "Courier", style: lr, ultimate: "monospace" }], ["Courier-Oblique", { alias: "Courier", style: hr, ultimate: "monospace" }], ["Courier-BoldOblique", { alias: "Courier", style: Cr, ultimate: "monospace" }], ["ArialBlack", { local: ["Arial Black"], style: { style: "normal", weight: "900" }, fallback: "Helvetica-Bold" }], ["ArialBlack-Bold", { alias: "ArialBlack" }], ["ArialBlack-Italic", { alias: "ArialBlack", style: { style: "italic", weight: "900" }, fallback: "Helvetica-BoldOblique" }], ["ArialBlack-BoldItalic", { alias: "ArialBlack-Italic" }], ["ArialNarrow", { local: ["Arial Narrow", "Liberation Sans Narrow", "Helvetica Condensed", "Nimbus Sans Narrow", "TeX Gyre Heros Cn"], style: cr, fallback: "Helvetica" }], ["ArialNarrow-Bold", { alias: "ArialNarrow", style: lr, fallback: "Helvetica-Bold" }], ["ArialNarrow-Italic", { alias: "ArialNarrow", style: hr, fallback: "Helvetica-Oblique" }], ["ArialNarrow-BoldItalic", { alias: "ArialNarrow", style: Cr, fallback: "Helvetica-BoldOblique" }], ["Calibri", { local: ["Calibri", "Carlito"], style: cr, fallback: "Helvetica" }], ["Calibri-Bold", { alias: "Calibri", style: lr, fallback: "Helvetica-Bold" }], ["Calibri-Italic", { alias: "Calibri", style: hr, fallback: "Helvetica-Oblique" }], ["Calibri-BoldItalic", { alias: "Calibri", style: Cr, fallback: "Helvetica-BoldOblique" }], ["Wingdings", { local: ["Wingdings", "URW Dingbats"], style: cr }], ["Wingdings-Regular", { alias: "Wingdings" }], ["Wingdings-Bold", { alias: "Wingdings" }]]);
+      Qr = /* @__PURE__ */ new Map([["Times-Roman", { local: ["Times New Roman", "Times-Roman", "Times", "Liberation Serif", "Nimbus Roman", "Nimbus Roman L", "Tinos", "Thorndale", "TeX Gyre Termes", "FreeSerif", "Linux Libertine O", "Libertinus Serif", "DejaVu Serif", "Bitstream Vera Serif", "Ubuntu"], style: cr, ultimate: "serif" }], ["Times-Bold", { alias: "Times-Roman", style: lr2, ultimate: "serif" }], ["Times-Italic", { alias: "Times-Roman", style: hr, ultimate: "serif" }], ["Times-BoldItalic", { alias: "Times-Roman", style: Cr, ultimate: "serif" }], ["Helvetica", { local: ["Helvetica", "Helvetica Neue", "Arial", "Arial Nova", "Liberation Sans", "Arimo", "Nimbus Sans", "Nimbus Sans L", "A030", "TeX Gyre Heros", "FreeSans", "DejaVu Sans", "Albany", "Bitstream Vera Sans", "Arial Unicode MS", "Microsoft Sans Serif", "Apple Symbols", "Cantarell"], path: "LiberationSans-Regular.ttf", style: cr, ultimate: "sans-serif" }], ["Helvetica-Bold", { alias: "Helvetica", path: "LiberationSans-Bold.ttf", style: lr2, ultimate: "sans-serif" }], ["Helvetica-Oblique", { alias: "Helvetica", path: "LiberationSans-Italic.ttf", style: hr, ultimate: "sans-serif" }], ["Helvetica-BoldOblique", { alias: "Helvetica", path: "LiberationSans-BoldItalic.ttf", style: Cr, ultimate: "sans-serif" }], ["Courier", { local: ["Courier", "Courier New", "Liberation Mono", "Nimbus Mono", "Nimbus Mono L", "Cousine", "Cumberland", "TeX Gyre Cursor", "FreeMono", "Linux Libertine Mono O", "Libertinus Mono"], style: cr, ultimate: "monospace" }], ["Courier-Bold", { alias: "Courier", style: lr2, ultimate: "monospace" }], ["Courier-Oblique", { alias: "Courier", style: hr, ultimate: "monospace" }], ["Courier-BoldOblique", { alias: "Courier", style: Cr, ultimate: "monospace" }], ["ArialBlack", { local: ["Arial Black"], style: { style: "normal", weight: "900" }, fallback: "Helvetica-Bold" }], ["ArialBlack-Bold", { alias: "ArialBlack" }], ["ArialBlack-Italic", { alias: "ArialBlack", style: { style: "italic", weight: "900" }, fallback: "Helvetica-BoldOblique" }], ["ArialBlack-BoldItalic", { alias: "ArialBlack-Italic" }], ["ArialNarrow", { local: ["Arial Narrow", "Liberation Sans Narrow", "Helvetica Condensed", "Nimbus Sans Narrow", "TeX Gyre Heros Cn"], style: cr, fallback: "Helvetica" }], ["ArialNarrow-Bold", { alias: "ArialNarrow", style: lr2, fallback: "Helvetica-Bold" }], ["ArialNarrow-Italic", { alias: "ArialNarrow", style: hr, fallback: "Helvetica-Oblique" }], ["ArialNarrow-BoldItalic", { alias: "ArialNarrow", style: Cr, fallback: "Helvetica-BoldOblique" }], ["Calibri", { local: ["Calibri", "Carlito"], style: cr, fallback: "Helvetica" }], ["Calibri-Bold", { alias: "Calibri", style: lr2, fallback: "Helvetica-Bold" }], ["Calibri-Italic", { alias: "Calibri", style: hr, fallback: "Helvetica-Oblique" }], ["Calibri-BoldItalic", { alias: "Calibri", style: Cr, fallback: "Helvetica-BoldOblique" }], ["Wingdings", { local: ["Wingdings", "URW Dingbats"], style: cr }], ["Wingdings-Regular", { alias: "Wingdings" }], ["Wingdings-Bold", { alias: "Wingdings" }]]);
       Er = /* @__PURE__ */ new Map([["Arial-Black", "ArialBlack"]]);
       ImageResizer = class _ImageResizer {
         static #R = 2048;
@@ -28205,7 +28316,7 @@ dialog.leve::backdrop {
                   })));
                   return;
                 }
-                case pe2: {
+                case pe3: {
                   const t4 = ColorSpace.getCached(e5[0], o3, l3);
                   if (t4) {
                     d3.state.strokeColorSpace = t4;
@@ -28724,7 +28835,7 @@ dialog.leve::backdrop {
                   k3.translateTextLineMatrix(G4[0], G4[1]);
                   k3.textMatrix = k3.textLineMatrix.slice();
                   break;
-                case le:
+                case le2:
                   k3.leading = -G4[1];
                   k3.translateTextLineMatrix(G4[0], G4[1]);
                   k3.textMatrix = k3.textLineMatrix.slice();
@@ -29493,7 +29604,7 @@ dialog.leve::backdrop {
             switch (e3.fnArray[n5]) {
               case fe:
                 break;
-              case pe2:
+              case pe3:
               case me:
               case ye:
               case we:
@@ -29637,7 +29748,7 @@ dialog.leve::backdrop {
       };
       EvaluatorPreprocessor = class _EvaluatorPreprocessor {
         static get opMap() {
-          return shadow(this, "opMap", Object.assign(/* @__PURE__ */ Object.create(null), { w: { id: FA, numArgs: 1, variableArgs: false }, J: { id: SA, numArgs: 1, variableArgs: false }, j: { id: kA, numArgs: 1, variableArgs: false }, M: { id: RA, numArgs: 1, variableArgs: false }, d: { id: NA, numArgs: 2, variableArgs: false }, ri: { id: GA, numArgs: 1, variableArgs: false }, i: { id: MA, numArgs: 1, variableArgs: false }, gs: { id: UA, numArgs: 1, variableArgs: false }, q: { id: xA, numArgs: 0, variableArgs: false }, Q: { id: LA, numArgs: 0, variableArgs: false }, cm: { id: HA, numArgs: 6, variableArgs: false }, m: { id: JA, numArgs: 2, variableArgs: false }, l: { id: vA, numArgs: 2, variableArgs: false }, c: { id: YA, numArgs: 6, variableArgs: false }, v: { id: KA, numArgs: 4, variableArgs: false }, y: { id: TA, numArgs: 4, variableArgs: false }, h: { id: qA, numArgs: 0, variableArgs: false }, re: { id: OA, numArgs: 4, variableArgs: false }, S: { id: PA, numArgs: 0, variableArgs: false }, s: { id: WA, numArgs: 0, variableArgs: false }, f: { id: jA, numArgs: 0, variableArgs: false }, F: { id: jA, numArgs: 0, variableArgs: false }, "f*": { id: XA, numArgs: 0, variableArgs: false }, B: { id: VA, numArgs: 0, variableArgs: false }, "B*": { id: ZA, numArgs: 0, variableArgs: false }, b: { id: _A, numArgs: 0, variableArgs: false }, "b*": { id: zA, numArgs: 0, variableArgs: false }, n: { id: $A, numArgs: 0, variableArgs: false }, W: { id: Ae, numArgs: 0, variableArgs: false }, "W*": { id: ee, numArgs: 0, variableArgs: false }, BT: { id: te, numArgs: 0, variableArgs: false }, ET: { id: ie, numArgs: 0, variableArgs: false }, Tc: { id: ae, numArgs: 1, variableArgs: false }, Tw: { id: re, numArgs: 1, variableArgs: false }, Tz: { id: se, numArgs: 1, variableArgs: false }, TL: { id: ne, numArgs: 1, variableArgs: false }, Tf: { id: oe, numArgs: 2, variableArgs: false }, Tr: { id: ge, numArgs: 1, variableArgs: false }, Ts: { id: Ie, numArgs: 1, variableArgs: false }, Td: { id: ce, numArgs: 2, variableArgs: false }, TD: { id: le, numArgs: 2, variableArgs: false }, Tm: { id: he, numArgs: 6, variableArgs: false }, "T*": { id: Ce, numArgs: 0, variableArgs: false }, Tj: { id: Be, numArgs: 1, variableArgs: false }, TJ: { id: Qe, numArgs: 1, variableArgs: false }, "'": { id: Ee, numArgs: 1, variableArgs: false }, '"': { id: ue, numArgs: 3, variableArgs: false }, d0: { id: de, numArgs: 2, variableArgs: false }, d1: { id: fe, numArgs: 6, variableArgs: false }, CS: { id: pe2, numArgs: 1, variableArgs: false }, cs: { id: me, numArgs: 1, variableArgs: false }, SC: { id: ye, numArgs: 4, variableArgs: true }, SCN: { id: we, numArgs: 33, variableArgs: true }, sc: { id: be, numArgs: 4, variableArgs: true }, scn: { id: De, numArgs: 33, variableArgs: true }, G: { id: Fe, numArgs: 1, variableArgs: false }, g: { id: Se, numArgs: 1, variableArgs: false }, RG: { id: ke, numArgs: 3, variableArgs: false }, rg: { id: Re, numArgs: 3, variableArgs: false }, K: { id: Ne, numArgs: 4, variableArgs: false }, k: { id: Ge, numArgs: 4, variableArgs: false }, sh: { id: Me, numArgs: 1, variableArgs: false }, BI: { id: Ue, numArgs: 0, variableArgs: false }, ID: { id: xe, numArgs: 0, variableArgs: false }, EI: { id: Le, numArgs: 1, variableArgs: false }, Do: { id: He, numArgs: 1, variableArgs: false }, MP: { id: Je, numArgs: 1, variableArgs: false }, DP: { id: ve, numArgs: 2, variableArgs: false }, BMC: { id: Ye, numArgs: 1, variableArgs: false }, BDC: { id: Ke, numArgs: 2, variableArgs: false }, EMC: { id: Te, numArgs: 0, variableArgs: false }, BX: { id: qe, numArgs: 0, variableArgs: false }, EX: { id: Oe, numArgs: 0, variableArgs: false }, BM: null, BD: null, true: null, fa: null, fal: null, fals: null, false: null, nu: null, nul: null, null: null }));
+          return shadow(this, "opMap", Object.assign(/* @__PURE__ */ Object.create(null), { w: { id: FA, numArgs: 1, variableArgs: false }, J: { id: SA, numArgs: 1, variableArgs: false }, j: { id: kA, numArgs: 1, variableArgs: false }, M: { id: RA, numArgs: 1, variableArgs: false }, d: { id: NA, numArgs: 2, variableArgs: false }, ri: { id: GA, numArgs: 1, variableArgs: false }, i: { id: MA, numArgs: 1, variableArgs: false }, gs: { id: UA, numArgs: 1, variableArgs: false }, q: { id: xA, numArgs: 0, variableArgs: false }, Q: { id: LA, numArgs: 0, variableArgs: false }, cm: { id: HA, numArgs: 6, variableArgs: false }, m: { id: JA, numArgs: 2, variableArgs: false }, l: { id: vA, numArgs: 2, variableArgs: false }, c: { id: YA, numArgs: 6, variableArgs: false }, v: { id: KA, numArgs: 4, variableArgs: false }, y: { id: TA, numArgs: 4, variableArgs: false }, h: { id: qA, numArgs: 0, variableArgs: false }, re: { id: OA, numArgs: 4, variableArgs: false }, S: { id: PA, numArgs: 0, variableArgs: false }, s: { id: WA, numArgs: 0, variableArgs: false }, f: { id: jA, numArgs: 0, variableArgs: false }, F: { id: jA, numArgs: 0, variableArgs: false }, "f*": { id: XA, numArgs: 0, variableArgs: false }, B: { id: VA, numArgs: 0, variableArgs: false }, "B*": { id: ZA, numArgs: 0, variableArgs: false }, b: { id: _A, numArgs: 0, variableArgs: false }, "b*": { id: zA, numArgs: 0, variableArgs: false }, n: { id: $A, numArgs: 0, variableArgs: false }, W: { id: Ae, numArgs: 0, variableArgs: false }, "W*": { id: ee, numArgs: 0, variableArgs: false }, BT: { id: te, numArgs: 0, variableArgs: false }, ET: { id: ie, numArgs: 0, variableArgs: false }, Tc: { id: ae, numArgs: 1, variableArgs: false }, Tw: { id: re, numArgs: 1, variableArgs: false }, Tz: { id: se, numArgs: 1, variableArgs: false }, TL: { id: ne, numArgs: 1, variableArgs: false }, Tf: { id: oe, numArgs: 2, variableArgs: false }, Tr: { id: ge, numArgs: 1, variableArgs: false }, Ts: { id: Ie, numArgs: 1, variableArgs: false }, Td: { id: ce, numArgs: 2, variableArgs: false }, TD: { id: le2, numArgs: 2, variableArgs: false }, Tm: { id: he, numArgs: 6, variableArgs: false }, "T*": { id: Ce, numArgs: 0, variableArgs: false }, Tj: { id: Be, numArgs: 1, variableArgs: false }, TJ: { id: Qe, numArgs: 1, variableArgs: false }, "'": { id: Ee, numArgs: 1, variableArgs: false }, '"': { id: ue, numArgs: 3, variableArgs: false }, d0: { id: de, numArgs: 2, variableArgs: false }, d1: { id: fe, numArgs: 6, variableArgs: false }, CS: { id: pe3, numArgs: 1, variableArgs: false }, cs: { id: me, numArgs: 1, variableArgs: false }, SC: { id: ye, numArgs: 4, variableArgs: true }, SCN: { id: we, numArgs: 33, variableArgs: true }, sc: { id: be, numArgs: 4, variableArgs: true }, scn: { id: De, numArgs: 33, variableArgs: true }, G: { id: Fe, numArgs: 1, variableArgs: false }, g: { id: Se, numArgs: 1, variableArgs: false }, RG: { id: ke, numArgs: 3, variableArgs: false }, rg: { id: Re, numArgs: 3, variableArgs: false }, K: { id: Ne, numArgs: 4, variableArgs: false }, k: { id: Ge, numArgs: 4, variableArgs: false }, sh: { id: Me, numArgs: 1, variableArgs: false }, BI: { id: Ue, numArgs: 0, variableArgs: false }, ID: { id: xe, numArgs: 0, variableArgs: false }, EI: { id: Le, numArgs: 1, variableArgs: false }, Do: { id: He, numArgs: 1, variableArgs: false }, MP: { id: Je, numArgs: 1, variableArgs: false }, DP: { id: ve, numArgs: 2, variableArgs: false }, BMC: { id: Ye, numArgs: 1, variableArgs: false }, BDC: { id: Ke, numArgs: 2, variableArgs: false }, EMC: { id: Te, numArgs: 0, variableArgs: false }, BX: { id: qe, numArgs: 0, variableArgs: false }, EX: { id: Oe, numArgs: 0, variableArgs: false }, BM: null, BD: null, true: null, fa: null, fal: null, fals: null, false: null, nu: null, nul: null, null: null }));
         }
         static MAX_INVALID_PATH_OPS = 10;
         constructor(e3, t3, i3 = new StateManager()) {
@@ -31882,7 +31993,7 @@ dialog.leve::backdrop {
       gs = /* @__PURE__ */ Symbol();
       Is = /* @__PURE__ */ Symbol();
       cs = /* @__PURE__ */ Symbol();
-      ls = /* @__PURE__ */ Symbol();
+      ls2 = /* @__PURE__ */ Symbol();
       hs = /* @__PURE__ */ Symbol();
       Cs = /* @__PURE__ */ Symbol();
       Bs = /* @__PURE__ */ Symbol();
@@ -32158,7 +32269,7 @@ dialog.leve::backdrop {
       gn = 3;
       In = 4;
       cn = /* @__PURE__ */ new Map([["$data", (e3, t3) => e3.datasets ? e3.datasets.data : e3], ["$record", (e3, t3) => (e3.datasets ? e3.datasets.data : e3)[os]()[0]], ["$template", (e3, t3) => e3.template], ["$connectionSet", (e3, t3) => e3.connectionSet], ["$form", (e3, t3) => e3.form], ["$layout", (e3, t3) => e3.layout], ["$host", (e3, t3) => e3.host], ["$dataWindow", (e3, t3) => e3.dataWindow], ["$event", (e3, t3) => e3.event], ["!", (e3, t3) => e3.datasets], ["$xfa", (e3, t3) => e3], ["xfa", (e3, t3) => e3], ["$", (e3, t3) => t3]]);
-      ln = /* @__PURE__ */ new WeakMap();
+      ln2 = /* @__PURE__ */ new WeakMap();
       hn = /* @__PURE__ */ Symbol();
       Cn = /* @__PURE__ */ Symbol();
       Bn = /* @__PURE__ */ Symbol();
@@ -32314,15 +32425,15 @@ dialog.leve::backdrop {
           let t3 = this;
           for (; t3; ) {
             if (t3 === e3) return true;
-            t3 = t3[ls]();
+            t3 = t3[ls2]();
           }
           return false;
         }
-        [ls]() {
+        [ls2]() {
           return this[Dn];
         }
         [cs]() {
-          return this[ls]();
+          return this[ls2]();
         }
         [os](e3 = null) {
           return e3 ? this[e3] : this[Qn];
@@ -32554,7 +32665,7 @@ dialog.leve::backdrop {
           this[Wr] = false;
           this[zs] = "attribute" + Rn++;
         }
-        [ls]() {
+        [ls2]() {
           return this[Dn];
         }
         [ps]() {
@@ -32874,7 +32985,7 @@ dialog.leve::backdrop {
             Object.assign(r3, { viewBox: "0 0 100 100", preserveAspectRatio: "none" });
           }
           const s3 = { name: "svg", children: [a3], attributes: r3 };
-          if (hasMargin(this[ls]()[ls]())) return HTMLResult.success({ name: "div", attributes: { style: { display: "inline", width: "100%", height: "100%" } }, children: [s3] });
+          if (hasMargin(this[ls2]()[ls2]())) return HTMLResult.success({ name: "div", attributes: { style: { display: "inline", width: "100%", height: "100%" } }, children: [s3] });
           s3.attributes.style.position = "absolute";
           return HTMLResult.success(s3);
         }
@@ -33145,7 +33256,7 @@ dialog.leve::backdrop {
           this.extras = null;
         }
         [Vs](e3) {
-          const t3 = this[ls]()[ls](), i3 = { name: "button", attributes: { id: this[zs], class: ["xfaButton"], style: {} }, children: [] };
+          const t3 = this[ls2]()[ls2](), i3 = { name: "button", attributes: { id: this[zs], class: ["xfaButton"], style: {} }, children: [] };
           for (const e4 of t3.event.children) {
             if ("click" !== e4.activity || !e4.script) continue;
             const t4 = recoverJsURL(e4.script[jr]);
@@ -33286,7 +33397,7 @@ dialog.leve::backdrop {
           const t3 = toStyle("margin"), i3 = measureToString(this.size);
           t3.width = t3.height = i3;
           let a3, r3, s3;
-          const n5 = this[ls]()[ls](), o3 = n5.items.children.length && n5.items.children[0][Vs]().html || [], g3 = { on: (void 0 !== o3[0] ? o3[0] : "on").toString(), off: (void 0 !== o3[1] ? o3[1] : "off").toString() }, c3 = (n5.value?.[js]() || "off") === g3.on || void 0, l3 = n5[cs](), h3 = n5[zs];
+          const n5 = this[ls2]()[ls2](), o3 = n5.items.children.length && n5.items.children[0][Vs]().html || [], g3 = { on: (void 0 !== o3[0] ? o3[0] : "on").toString(), off: (void 0 !== o3[1] ? o3[1] : "off").toString() }, c3 = (n5.value?.[js]() || "off") === g3.on || void 0, l3 = n5[cs](), h3 = n5[zs];
           let C3;
           if (l3 instanceof ExclGroup) {
             s3 = l3[zs];
@@ -33321,7 +33432,7 @@ dialog.leve::backdrop {
           this.margin = null;
         }
         [Vs](e3) {
-          const t3 = toStyle(this, "border", "margin"), i3 = this[ls]()[ls](), a3 = { fontSize: `calc(${i3.font?.size || 10}px * var(--scale-factor))` }, r3 = [];
+          const t3 = toStyle(this, "border", "margin"), i3 = this[ls2]()[ls2](), a3 = { fontSize: `calc(${i3.font?.size || 10}px * var(--scale-factor))` }, r3 = [];
           if (i3.items.children.length > 0) {
             const e4 = i3.items;
             let t4 = 0, s4 = 0;
@@ -33481,7 +33592,7 @@ dialog.leve::backdrop {
           this.margin = null;
         }
         [Vs](e3) {
-          const t3 = toStyle(this, "border", "font", "margin"), i3 = this[ls]()[ls](), a3 = { name: "input", attributes: { type: "text", fieldId: i3[zs], dataId: i3[Xr]?.[zs] || i3[zs], class: ["xfaTextfield"], style: t3, "aria-label": ariaLabel(i3), "aria-required": false } };
+          const t3 = toStyle(this, "border", "font", "margin"), i3 = this[ls2]()[ls2](), a3 = { name: "input", attributes: { type: "text", fieldId: i3[zs], dataId: i3[Xr]?.[zs] || i3[zs], class: ["xfaTextfield"], style: t3, "aria-label": ariaLabel(i3), "aria-required": false } };
           if (isRequired(i3)) {
             a3.attributes["aria-required"] = true;
             a3.attributes.required = true;
@@ -33882,7 +33993,7 @@ dialog.leve::backdrop {
           }
         }
         [bs]() {
-          return this.layout.endsWith("-tb") && 0 === this[Zr].attempt && this[Zr].numberInLine > 0 || this[ls]()[bs]();
+          return this.layout.endsWith("-tb") && 0 === this[Zr].attempt && this[Zr].numberInLine > 0 || this[ls2]()[bs]();
         }
         [ws]() {
           const e3 = this[cs]();
@@ -34251,7 +34362,7 @@ dialog.leve::backdrop {
           this.stipple = null;
         }
         [_s]() {
-          const e3 = this[ls](), t3 = e3[ls]()[ls](), i3 = /* @__PURE__ */ Object.create(null);
+          const e3 = this[ls2](), t3 = e3[ls2]()[ls2](), i3 = /* @__PURE__ */ Object.create(null);
           let a3 = "color", r3 = a3;
           if (e3 instanceof Border) {
             a3 = "background-color";
@@ -34449,8 +34560,8 @@ dialog.leve::backdrop {
             case "width":
               i3 = { width: "100%", objectFit: "fill" };
           }
-          const a3 = this[ls]();
-          return HTMLResult.success({ name: "img", attributes: { class: ["xfaImage"], style: i3, src: URL.createObjectURL(t3), alt: a3 ? ariaLabel(a3[ls]()) : null } });
+          const a3 = this[ls2]();
+          return HTMLResult.success({ name: "img", attributes: { class: ["xfaImage"], style: i3, src: URL.createObjectURL(t3), alt: a3 ? ariaLabel(a3[ls2]()) : null } });
         }
       };
       ImageEdit = class extends XFAObject {
@@ -34564,7 +34675,7 @@ dialog.leve::backdrop {
           this.edge = null;
         }
         [Vs]() {
-          const e3 = this[ls]()[ls](), t3 = this.edge || new Edge({}), i3 = t3[_s](), a3 = /* @__PURE__ */ Object.create(null), r3 = "visible" === t3.presence ? t3.thickness : 0;
+          const e3 = this[ls2]()[ls2](), t3 = this.edge || new Edge({}), i3 = t3[_s](), a3 = /* @__PURE__ */ Object.create(null), r3 = "visible" === t3.presence ? t3.thickness : 0;
           a3.strokeWidth = measureToString(r3);
           a3.stroke = i3.color;
           let s3, n5, o3, g3, c3 = "100%", l3 = "100%";
@@ -34690,7 +34801,7 @@ dialog.leve::backdrop {
           this.margin = null;
         }
         [Vs](e3) {
-          const t3 = toStyle(this, "border", "font", "margin"), i3 = this[ls]()[ls](), a3 = { name: "input", attributes: { type: "text", fieldId: i3[zs], dataId: i3[Xr]?.[zs] || i3[zs], class: ["xfaTextfield"], style: t3, "aria-label": ariaLabel(i3), "aria-required": false } };
+          const t3 = toStyle(this, "border", "font", "margin"), i3 = this[ls2]()[ls2](), a3 = { name: "input", attributes: { type: "text", fieldId: i3[zs], dataId: i3[Xr]?.[zs] || i3[zs], class: ["xfaTextfield"], style: t3, "aria-label": ariaLabel(i3), "aria-required": false } };
           if (isRequired(i3)) {
             a3.attributes["aria-required"] = true;
             a3.attributes.required = true;
@@ -34710,7 +34821,7 @@ dialog.leve::backdrop {
           this.extras = null;
         }
         [Tr]() {
-          const e3 = this[ls](), t3 = this.min;
+          const e3 = this[ls2](), t3 = this.min;
           "" === this.min && (this.min = e3 instanceof PageArea || e3 instanceof PageSet ? 0 : 1);
           "" === this.max && (this.max = "" === t3 ? e3 instanceof PageArea || e3 instanceof PageSet ? -1 : 1 : this.min);
           -1 !== this.max && this.max < this.min && (this.max = this.min);
@@ -34748,7 +34859,7 @@ dialog.leve::backdrop {
         }
         [ss]() {
           if (!this[Zr]) {
-            const e3 = this[ls](), t3 = this[hs](), i3 = t3[Ks](this.target, e3), a3 = t3[Ks](this.leader, e3), r3 = t3[Ks](this.trailer, e3);
+            const e3 = this[ls2](), t3 = this[hs](), i3 = t3[Ks](this.target, e3), a3 = t3[Ks](this.leader, e3), r3 = t3[Ks](this.trailer, e3);
             this[Zr] = { target: i3?.[0] || null, leader: a3?.[0] || null, trailer: r3?.[0] || null, addLeader: false, addTrailer: false };
           }
           return this[Zr];
@@ -34790,7 +34901,7 @@ dialog.leve::backdrop {
         }
         [Is]() {
           this[Zr] || (this[Zr] = { numberOfUse: 0 });
-          const e3 = this[ls]();
+          const e3 = this[ls2]();
           if ("orderedOccurrence" === e3.relation && this[Fs]()) {
             this[Zr].numberOfUse += 1;
             return this;
@@ -34860,7 +34971,7 @@ dialog.leve::backdrop {
               this[Zr].pageSetIndex = -1;
               return this[Is]();
             }
-            const e4 = this[ls]();
+            const e4 = this[ls2]();
             if (e4 instanceof _PageSet) return e4[Is]();
             this[qr]();
             return this[Is]();
@@ -35131,7 +35242,7 @@ dialog.leve::backdrop {
           i3.strokeWidth = measureToString("visible" === e3.presence ? e3.thickness : 0);
           i3.stroke = t3.color;
           const a3 = (this.corner.children.length ? this.corner.children[0] : new Corner({}))[_s](), r3 = { name: "svg", children: [{ name: "rect", attributes: { xmlns: Un, width: "100%", height: "100%", x: 0, y: 0, rx: a3.radius, ry: a3.radius, style: i3 } }], attributes: { xmlns: Un, style: { overflow: "visible" }, width: "100%", height: "100%" } };
-          if (hasMargin(this[ls]()[ls]())) return HTMLResult.success({ name: "div", attributes: { style: { display: "inline", width: "100%", height: "100%" } }, children: [r3] });
+          if (hasMargin(this[ls2]()[ls2]())) return HTMLResult.success({ name: "div", attributes: { style: { display: "inline", width: "100%", height: "100%" } }, children: [r3] });
           r3.attributes.style.position = "absolute";
           return HTMLResult.success(r3);
         }
@@ -35299,14 +35410,14 @@ dialog.leve::backdrop {
           this.subformSet = new XFAObjectArray();
         }
         [cs]() {
-          const e3 = this[ls]();
+          const e3 = this[ls2]();
           return e3 instanceof SubformSet ? e3[cs]() : e3;
         }
         [fs]() {
           return true;
         }
         [bs]() {
-          return this.layout.endsWith("-tb") && 0 === this[Zr].attempt && this[Zr].numberInLine > 0 || this[ls]()[bs]();
+          return this.layout.endsWith("-tb") && 0 === this[Zr].attempt && this[Zr].numberInLine > 0 || this[ls2]()[bs]();
         }
         *[gs]() {
           yield* getContainedChildren(this);
@@ -35472,8 +35583,8 @@ dialog.leve::backdrop {
           yield* getContainedChildren(this);
         }
         [cs]() {
-          let e3 = this[ls]();
-          for (; !(e3 instanceof Subform); ) e3 = e3[ls]();
+          let e3 = this[ls2]();
+          for (; !(e3 instanceof Subform); ) e3 = e3[ls2]();
           return e3;
         }
         [fs]() {
@@ -35561,7 +35672,7 @@ dialog.leve::backdrop {
             s3 = r3.beforeTarget;
           }
           if (r3) {
-            const e4 = this[Ks](s3, r3[ls]());
+            const e4 = this[Ks](s3, r3[ls2]());
             if (e4 instanceof PageArea) {
               a3 = e4;
               r3[Zr] = {};
@@ -35569,7 +35680,7 @@ dialog.leve::backdrop {
           }
           a3 || (a3 = t3[0]);
           a3[Zr] = { numberOfUse: 1 };
-          const n5 = a3[ls]();
+          const n5 = a3[ls2]();
           n5[Zr] = { numberOfUse: 1, pageIndex: n5.pageArea.children.indexOf(a3), pageSetIndex: 0 };
           let o3, g3 = null, c3 = null, l3 = true, h3 = 0, C3 = 0;
           for (; ; ) {
@@ -35630,11 +35741,11 @@ dialog.leve::backdrop {
                 flush(t5);
                 if ("auto" === e4.targetType) continue;
                 if (e4.leader) {
-                  g3 = this[Ks](e4.leader, e4[ls]());
+                  g3 = this[Ks](e4.leader, e4[ls2]());
                   g3 = g3 ? g3[0] : null;
                 }
                 if (e4.trailer) {
-                  c3 = this[Ks](e4.trailer, e4[ls]());
+                  c3 = this[Ks](e4.trailer, e4[ls2]());
                   c3 = c3 ? c3[0] : null;
                 }
                 if ("pageArea" === e4.targetType) {
@@ -35659,7 +35770,7 @@ dialog.leve::backdrop {
                   const e5 = r4.indexOf(a6);
                   if (-1 !== e5) e5 > s5 ? t5 = e5 - 1 : C3 = e5;
                   else {
-                    o3 = a6[ls]();
+                    o3 = a6[ls2]();
                     C3 = o3.contentArea.children.indexOf(a6);
                   }
                 }
@@ -35747,7 +35858,7 @@ dialog.leve::backdrop {
         [Vs](e3) {
           const t3 = toStyle(this, "border", "font", "margin");
           let i3;
-          const a3 = this[ls]()[ls]();
+          const a3 = this[ls2]()[ls2]();
           "" === this.multiLine && (this.multiLine = a3 instanceof Draw ? 1 : 0);
           i3 = 1 === this.multiLine ? { name: "textarea", attributes: { dataId: a3[Xr]?.[zs] || a3[zs], fieldId: a3[zs], class: ["xfaTextfield"], style: t3, "aria-label": ariaLabel(a3), "aria-required": false } } : { name: "input", attributes: { type: "text", dataId: a3[Xr]?.[zs] || a3[zs], fieldId: a3[zs], class: ["xfaTextfield"], style: t3, "aria-label": ariaLabel(a3), "aria-required": false } };
           if (isRequired(a3)) {
@@ -35897,7 +36008,7 @@ dialog.leve::backdrop {
           this.time = null;
         }
         [Os](e3) {
-          const t3 = this[ls]();
+          const t3 = this[ls2]();
           if (t3 instanceof Field && t3.ui?.imageEdit) {
             if (!this.image) {
               this.image = new Image2({});
@@ -36351,7 +36462,7 @@ dialog.leve::backdrop {
               if (t3 === s3[ps]()) return s3;
             }
             if (i3[ks] === An.datasets.id && "data" === i3[Rs]) break;
-            i3 = i3[ls]();
+            i3 = i3[ls2]();
           }
           if (!a3) return null;
           r3 = this.data[ns](e3, true, false);
@@ -36385,7 +36496,7 @@ dialog.leve::backdrop {
               warn("XFA - Invalid target: must be a property or subproperty.");
               continue;
             }
-            const c3 = g3[ls]();
+            const c3 = g3[ls2]();
             if (g3 instanceof SetProperty || c3 instanceof SetProperty) {
               warn("XFA - Invalid target: cannot be a setProperty or one of its properties.");
               continue;
@@ -36465,7 +36576,7 @@ dialog.leve::backdrop {
           this._setProperties(e3, t3[0]);
           this._bindItems(e3, t3[0]);
           if (1 === t3.length) return;
-          const r3 = e3[ls](), s3 = e3[Rs], n5 = r3[Es](e3);
+          const r3 = e3[ls2](), s3 = e3[Rs], n5 = r3[Es](e3);
           for (let e4 = 1, o3 = t3.length; e4 < o3; e4++) {
             const o4 = t3[e4], g3 = a3[Pr]();
             r3[s3].push(g3);
@@ -36479,7 +36590,7 @@ dialog.leve::backdrop {
           if (!this.emptyMerge) return;
           const { occur: t3 } = e3;
           if (!t3 || t3.initial <= 1) return;
-          const i3 = e3[ls](), a3 = e3[Rs];
+          const i3 = e3[ls2](), a3 = e3[Rs];
           if (!(i3[a3] instanceof XFAObjectArray)) return;
           let r3;
           r3 = e3.name ? i3[a3].children.filter(((t4) => t4.name === e3.name)).length : i3[a3].children.length;
@@ -36593,7 +36704,7 @@ dialog.leve::backdrop {
             }
             n5 ? this._bindOccurrences(a3, n5, r3) : o3 > 0 ? this._setAndBind(a3, t3) : i3.push(a3);
           }
-          i3.forEach(((e4) => e4[ls]()[Js](e4)));
+          i3.forEach(((e4) => e4[ls2]()[Js](e4)));
         }
       };
       DataHandler = class {
@@ -38672,7 +38783,7 @@ dialog.leve::backdrop {
           e3.popFont();
         }
         [js]() {
-          return this[ls]()[os]().at(-1) === this ? super[js]() : super[js]() + "\n";
+          return this[ls2]()[os]().at(-1) === this ? super[js]() : super[js]() + "\n";
         }
       };
       Span = class extends XhtmlObject {
@@ -44771,7 +44882,7 @@ dialog.leve::backdrop {
   function getRectDims(t3) {
     return { width: t3[2] - t3[0], height: t3[3] - t3[1] };
   }
-  var t2, e2, __webpack_exports__2, i2, s2, n4, r2, a2, o2, l2, h2, c2, d2, u2, p2, g2, f2, m2, b2, v2, y2, w2, A2, x2, _2, E2, S2, C2, T2, M2, P2, D2, k2, R2, I2, L2, O2, N3, B2, H2, U2, z2, j3, G3, V2, $3, W2, q2, X2, Y2, K2, Q2, J2, Z2, PasswordException2, UnknownErrorException2, InvalidPDFException2, MissingPDFException2, UnexpectedResponseException2, FormatError2, AbortException2, util_FeatureTest, tt2, Util2, et2, it2, st2, nt2, PixelsPerInch, PageViewport, RenderingCancelledException, StatTimer, PDFDateString, OutputScale, EditorToolbar, HighlightToolbar, IdManager, ImageManager, CommandManager, KeyboardManager, ColorManager, AnnotationEditorUIManager, AltText, TouchManager, AnnotationEditor, FakeEditor, rt2, at2, ot2, MurmurHash3_642, lt2, AnnotationStorage, PrintAnnotationStorage, FontLoader, FontFaceObject, ht2, ct2, dt2, ut2, pt2, gt2, ft2, mt2, bt2, vt2, MessageHandler2, BaseCanvasFactory, BaseCMapReaderFactory, DOMCMapReaderFactory, BaseFilterFactory, BaseStandardFontDataFactory, DOMStandardFontDataFactory, yt2, wt2, At2, BaseShadingPattern, RadialAxialShadingPattern, MeshShadingPattern, DummyShadingPattern, xt2, _t2, TilingPattern, Et2, CachedCanvases, CanvasExtraState, St2, Ct2, Tt2, Mt2, CanvasGraphics, GlobalWorkerOptions, Metadata, Pt2, OptionalContentGroup, OptionalContentConfig, PDFDataTransportStream, PDFDataTransportStreamReader, PDFDataTransportStreamRangeReader, PDFFetchStream, PDFFetchStreamReader, PDFFetchStreamRangeReader, NetworkManager, PDFNetworkStream, PDFNetworkStreamFullRequestReader, PDFNetworkStreamRangeRequestReader, Dt2, PDFNodeStream, PDFNodeStreamFsFullReader, PDFNodeStreamFsRangeReader, kt2, TextLayer, XfaText, Rt2, It2, Ft2, Lt2, Ot2, PDFDocumentLoadingTask, PDFDataRangeTransport, PDFDocumentProxy, PDFPageProxy, LoopbackPort, PDFWorker, WorkerTransport, Nt2, PDFObjects, RenderTask, InternalRenderTask, Bt2, Ht2, ColorConverters, BaseSVGFactory, DOMSVGFactory, XfaLayer, Ut2, zt2, AnnotationElementFactory, AnnotationElement, LinkAnnotationElement, TextAnnotationElement, WidgetAnnotationElement, TextWidgetAnnotationElement, SignatureWidgetAnnotationElement, CheckboxWidgetAnnotationElement, RadioButtonWidgetAnnotationElement, PushButtonWidgetAnnotationElement, ChoiceWidgetAnnotationElement, PopupAnnotationElement, PopupElement, FreeTextAnnotationElement, LineAnnotationElement, SquareAnnotationElement, CircleAnnotationElement, PolylineAnnotationElement, PolygonAnnotationElement, CaretAnnotationElement, InkAnnotationElement, HighlightAnnotationElement, UnderlineAnnotationElement, SquigglyAnnotationElement, StrikeOutAnnotationElement, StampAnnotationElement, FileAttachmentAnnotationElement, AnnotationLayer, jt2, FreeTextEditor, Outline, FreeDrawOutliner, FreeDrawOutline, HighlightOutliner, HighlightOutline, FreeHighlightOutliner, FreeHighlightOutline, ColorPicker, HighlightEditor, DrawingOptions, DrawingEditor, InkDrawOutliner, InkDrawOutline, InkDrawingOptions, InkEditor, StampEditor, AnnotationEditorLayer, DrawLayer, Gt2, Vt2, $t2, Wt2, qt2, Xt2, Yt2, Kt2, Qt2, Jt2, Zt2, te2, ee2, ie2, se2, ne2, re2, ae2, oe2, le2, he2, ce2, de2, ue2, pe3, ge2, fe2, me2, be2, ve2, ye2, we2, Ae2, xe2, _e2, Ee2, Se2, Ce2, Te2, Me2, Pe2, De2, ke2, Re2, Ie2;
+  var t2, e2, __webpack_exports__2, i2, s2, n4, r2, a2, o2, l2, h2, c2, d2, u2, p2, g2, f2, m2, b2, v2, y2, w2, A2, x2, _2, E2, S2, C2, T2, M2, P2, D2, k2, R2, I2, L2, O2, N3, B2, H2, U2, z2, j3, G3, V2, $3, W2, q2, X2, Y2, K2, Q2, J2, Z2, PasswordException2, UnknownErrorException2, InvalidPDFException2, MissingPDFException2, UnexpectedResponseException2, FormatError2, AbortException2, util_FeatureTest, tt2, Util2, et2, it2, st2, nt2, PixelsPerInch, PageViewport, RenderingCancelledException, StatTimer, PDFDateString, OutputScale, EditorToolbar, HighlightToolbar, IdManager, ImageManager, CommandManager, KeyboardManager, ColorManager, AnnotationEditorUIManager, AltText, TouchManager, AnnotationEditor, FakeEditor, rt2, at2, ot2, MurmurHash3_642, lt2, AnnotationStorage, PrintAnnotationStorage, FontLoader, FontFaceObject, ht2, ct2, dt2, ut2, pt2, gt2, ft2, mt2, bt2, vt2, MessageHandler2, BaseCanvasFactory, BaseCMapReaderFactory, DOMCMapReaderFactory, BaseFilterFactory, BaseStandardFontDataFactory, DOMStandardFontDataFactory, yt2, wt2, At2, BaseShadingPattern, RadialAxialShadingPattern, MeshShadingPattern, DummyShadingPattern, xt2, _t2, TilingPattern, Et2, CachedCanvases, CanvasExtraState, St2, Ct2, Tt2, Mt2, CanvasGraphics, GlobalWorkerOptions, Metadata, Pt2, OptionalContentGroup, OptionalContentConfig, PDFDataTransportStream, PDFDataTransportStreamReader, PDFDataTransportStreamRangeReader, PDFFetchStream, PDFFetchStreamReader, PDFFetchStreamRangeReader, NetworkManager, PDFNetworkStream, PDFNetworkStreamFullRequestReader, PDFNetworkStreamRangeRequestReader, Dt2, PDFNodeStream, PDFNodeStreamFsFullReader, PDFNodeStreamFsRangeReader, kt2, TextLayer, XfaText, Rt2, It2, Ft2, Lt2, Ot2, PDFDocumentLoadingTask, PDFDataRangeTransport, PDFDocumentProxy, PDFPageProxy, LoopbackPort, PDFWorker, WorkerTransport, Nt2, PDFObjects, RenderTask, InternalRenderTask, Bt2, Ht2, ColorConverters, BaseSVGFactory, DOMSVGFactory, XfaLayer, Ut2, zt2, AnnotationElementFactory, AnnotationElement, LinkAnnotationElement, TextAnnotationElement, WidgetAnnotationElement, TextWidgetAnnotationElement, SignatureWidgetAnnotationElement, CheckboxWidgetAnnotationElement, RadioButtonWidgetAnnotationElement, PushButtonWidgetAnnotationElement, ChoiceWidgetAnnotationElement, PopupAnnotationElement, PopupElement, FreeTextAnnotationElement, LineAnnotationElement, SquareAnnotationElement, CircleAnnotationElement, PolylineAnnotationElement, PolygonAnnotationElement, CaretAnnotationElement, InkAnnotationElement, HighlightAnnotationElement, UnderlineAnnotationElement, SquigglyAnnotationElement, StrikeOutAnnotationElement, StampAnnotationElement, FileAttachmentAnnotationElement, AnnotationLayer, jt2, FreeTextEditor, Outline, FreeDrawOutliner, FreeDrawOutline, HighlightOutliner, HighlightOutline, FreeHighlightOutliner, FreeHighlightOutline, ColorPicker, HighlightEditor, DrawingOptions, DrawingEditor, InkDrawOutliner, InkDrawOutline, InkDrawingOptions, InkEditor, StampEditor, AnnotationEditorLayer, DrawLayer, Gt2, Vt2, $t2, Wt2, qt2, Xt2, Yt2, Kt2, Qt2, Jt2, Zt2, te2, ee2, ie2, se2, ne2, re2, ae2, oe2, le3, he2, ce2, de2, ue2, pe4, ge2, fe2, me2, be2, ve2, ye2, we2, Ae2, xe2, _e2, Ee2, Se2, Ce2, Te2, Me2, Pe2, De2, ke2, Re2, Ie2;
   var init_pdf_min = __esm({
     "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs"() {
       t2 = { 9306: (t3, e3, i3) => {
@@ -45013,10 +45124,10 @@ dialog.leve::backdrop {
       }, 2211: (t3, e3, i3) => {
         var s3 = i3(9039);
         t3.exports = !s3((function() {
-          function F() {
+          function F2() {
           }
-          F.prototype.constructor = null;
-          return Object.getPrototypeOf(new F()) !== F.prototype;
+          F2.prototype.constructor = null;
+          return Object.getPrototypeOf(new F2()) !== F2.prototype;
         }));
       }, 2529: (t3) => {
         t3.exports = function(t4, e3) {
@@ -59741,12 +59852,12 @@ dialog.leve::backdrop {
       re2 = __webpack_exports__2.OutputScale;
       ae2 = __webpack_exports__2.PDFDataRangeTransport;
       oe2 = __webpack_exports__2.PDFDateString;
-      le2 = __webpack_exports__2.PDFWorker;
+      le3 = __webpack_exports__2.PDFWorker;
       he2 = __webpack_exports__2.PasswordResponses;
       ce2 = __webpack_exports__2.PermissionFlag;
       de2 = __webpack_exports__2.PixelsPerInch;
       ue2 = __webpack_exports__2.RenderingCancelledException;
-      pe3 = __webpack_exports__2.TextLayer;
+      pe4 = __webpack_exports__2.TextLayer;
       ge2 = __webpack_exports__2.TouchManager;
       fe2 = __webpack_exports__2.UnexpectedResponseException;
       me2 = __webpack_exports__2.Util;
@@ -59865,7 +59976,7 @@ dialog.leve::backdrop {
   };
 
   // src/dados/esquema.js
-  var VERSAO = 5;
+  var VERSAO = 6;
   var agora = () => (/* @__PURE__ */ new Date()).toISOString();
   function novoId() {
     if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
@@ -59898,6 +60009,7 @@ dialog.leve::backdrop {
     simulacao: { notas: {}, meta: null },
     tema: "sistema",
     daltonismo: false,
+    festa: { vista: false, dourado: true },
     ultimoBackup: null,
     alteracoes: []
   });
@@ -59931,6 +60043,8 @@ dialog.leve::backdrop {
     const s3 = d3.simulacao;
     if (!obj(s3) || !obj(s3.notas) || !Object.values(s3.notas).every((v3) => num(v3, 0, 10)) || !(s3.meta === null || num(s3.meta, 0, 10)))
       e3.push("A simulação salva é inválida.");
+    if (!obj(d3.festa) || typeof d3.festa.vista !== "boolean" || typeof d3.festa.dourado !== "boolean")
+      e3.push("A opção de comemoração é inválida.");
     if (typeof d3.daltonismo !== "boolean") e3.push("A opção de cores para daltonismo é inválida.");
     if (d3.indices !== null && !(obj(d3.indices) && (d3.indices.cr === null || num(d3.indices.cr, 0, 10))))
       e3.push("O CR informado é inválido.");
@@ -59963,8 +60077,10 @@ dialog.leve::backdrop {
     // notas simuladas e meta de CR
     3: (d3) => ({ ...d3, daltonismo: false }),
     // cores para daltonismo
-    4: (d3) => ({ ...d3, areasProprias: [], conjunto: null, curriculo: { curso: null, ...d3.curriculo } })
+    4: (d3) => ({ ...d3, areasProprias: [], conjunto: null, curriculo: { curso: null, ...d3.curriculo } }),
     // áreas por curso e áreas próprias
+    5: (d3) => ({ ...d3, festa: { vista: false, dourado: true } })
+    // comemoração do curso concluído
   };
   function migrar(d3, passos = MIGRACOES, alvo = VERSAO) {
     if (!Number.isInteger(d3?.versao)) throw new Error("Falta a versão do modelo de dados.");
@@ -60069,6 +60185,94 @@ dialog.leve::backdrop {
     };
   }
 
+  // src/interface/letras.js
+  var reta = (a3, b3, q3 = 0) => (t3) => [a3[0] + (b3[0] - a3[0]) * t3 + q3 * Math.sin(t3 * Math.PI), a3[1] + (b3[1] - a3[1]) * t3];
+  var pe = (b3, t3) => (s3) => t3 + (b3 - t3) * (1 - s3) ** 1.8 + b3 * 0.3 * Math.exp(-s3 * 15);
+  var igual = (v3) => () => v3;
+  var curva = (pontos) => (t3) => {
+    const n5 = (pontos.length - 1) / 3, k3 = Math.min(n5 - 1, Math.floor(t3 * n5)), u3 = t3 * n5 - k3, v3 = 1 - u3, [a3, b3, c3, d3] = pontos.slice(k3 * 3, k3 * 3 + 4);
+    return [0, 1].map((i3) => v3 ** 3 * a3[i3] + 3 * v3 * v3 * u3 * b3[i3] + 3 * v3 * u3 * u3 * c3[i3] + u3 ** 3 * d3[i3]);
+  };
+  var haste = (x3, i3) => ({ c: reta([x3, 384], [x3 + 1, 134], 3), w: pe(42, 37), i: i3, d: 1.1, corte: 1, n: 24 });
+  var barriga = (x3, alto, baixo, largura, i3) => {
+    const m3 = (alto + baixo) / 2, r3 = (baixo - alto) * 0.27;
+    return {
+      c: curva([
+        [x3, alto],
+        [x3 + largura * 0.5, alto - 2],
+        [x3 + largura, m3 - r3 * 1.5],
+        [x3 + largura, m3],
+        [x3 + largura, m3 + r3 * 1.5],
+        [x3 + largura * 0.5, baixo + 2],
+        [x3, baixo]
+      ]),
+      w: igual(33),
+      i: i3,
+      d: 1.1,
+      n: 22
+    };
+  };
+  var braco = (x3, y3, l3, i3, w3 = 31) => ({ c: reta([x3, y3 + 2], [x3 + l3, y3]), w: igual(w3), i: i3, d: 0.6, fim: 1, n: 9 });
+  var letras = {
+    P: (x3, i3) => [barriga(x3 + 24, 152, 272, 118, i3 + 0.45), haste(x3 + 24, i3)],
+    A: (x3, i3) => [
+      { c: reta([x3 + 54, 305], [x3 + 142, 303]), w: igual(26), i: i3 + 0.5, d: 0.5, n: 9 },
+      { c: reta([x3 + 20, 384], [x3 + 106, 132], -5), w: pe(41, 33), i: i3, d: 1.1, fim: 1, n: 24 },
+      { c: reta([x3 + 188, 384], [x3 + 100, 128], 5), w: pe(41, 34), i: i3 + 0.12, d: 1.1, fim: 1, n: 24 }
+    ],
+    R: (x3, i3) => [
+      { c: reta([x3 + 142, 384], [x3 + 58, 262], 4), w: pe(40, 33), i: i3 + 0.25, d: 0.8, n: 14 },
+      barriga(x3 + 24, 152, 266, 112, i3 + 0.45),
+      haste(x3 + 24, i3)
+    ],
+    B: (x3, i3) => [barriga(x3 + 24, 256, 366, 122, i3 + 0.35), barriga(x3 + 24, 152, 252, 100, i3 + 0.55), haste(x3 + 24, i3)],
+    É: (x3, i3) => [
+      braco(x3 + 30, 366, 104, i3 + 0.3, 33),
+      braco(x3 + 30, 258, 84, i3 + 0.5, 28),
+      braco(x3 + 30, 152, 100, i3 + 0.7),
+      haste(x3 + 24, i3),
+      { c: reta([x3 + 62, 106], [x3 + 96, 66]), w: (s3) => 20 + 8 * s3, i: i3 + 1.1, d: 0.5, ini: 1, fim: 1, n: 7 }
+    ],
+    N: (x3, i3) => [
+      haste(x3 + 24, i3),
+      { c: reta([x3 + 150, 372], [x3 + 26, 142], 0), w: igual(34), i: i3 + 0.2, d: 1, n: 24 },
+      haste(x3 + 152, i3 + 0.3)
+    ],
+    S: (x3, i3) => [
+      {
+        c: curva([
+          [x3 + 14, 326],
+          [x3 + 26, 384],
+          [x3 + 142, 380],
+          [x3 + 142, 314],
+          [x3 + 142, 252],
+          [x3 + 24, 264],
+          [x3 + 24, 202],
+          [x3 + 24, 138],
+          [x3 + 128, 134],
+          [x3 + 142, 186]
+        ]),
+        w: (s3) => 40 - 4 * s3,
+        i: i3,
+        d: 1.6,
+        corte: 1,
+        liso: 1,
+        n: 36
+      }
+    ]
+  };
+  var LARGURA = { P: 160, A: 222, R: 182, B: 176, É: 156, N: 202, S: 178 };
+  function palavra(texto, atraso = 0.1, passo = 0.16) {
+    let x3 = 14;
+    const troncos2 = [], inicios = [];
+    [...texto].forEach((l3, k3) => {
+      inicios.push(x3);
+      troncos2.push(...letras[l3](x3, atraso + k3 * passo));
+      x3 += LARGURA[l3];
+    });
+    return { troncos: troncos2, inicios, largura: x3 };
+  }
+
   // src/interface/plantas.js
   var calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
   var lim = (v3, a3, b3) => Math.max(a3, Math.min(b3, v3));
@@ -60104,7 +60308,7 @@ dialog.leve::backdrop {
       { no: [x3, y3, a3, w3 / 8] }
     );
   };
-  var reta = (a3, b3, q3 = 0) => (t3) => [
+  var reta2 = (a3, b3, q3 = 0) => (t3) => [
     a3[0] + (b3[0] - a3[0]) * t3 + q3 * Math.sin(t3 * Math.PI),
     a3[1] + (b3[1] - a3[1]) * t3 + q3 * 0.3 * Math.sin(t3 * Math.PI * 2)
   ];
@@ -60121,17 +60325,17 @@ dialog.leve::backdrop {
     }
     return [246 - (L3 - 159), 262];
   };
-  var pe = (b3, t3) => (s3) => t3 + (b3 - t3) * (1 - s3) ** 1.8 + b3 * 0.34 * Math.exp(-s3 * 15);
+  var pe2 = (b3, t3) => (s3) => t3 + (b3 - t3) * (1 - s3) ** 1.8 + b3 * 0.34 * Math.exp(-s3 * 15);
   var troncos = [
     { c: cotovelo, w: (s3) => 41 - 7 * s3, i: 0.1, d: 1.5, corte: 1, liso: 1, n: 26 },
     { c: volta(88, 318), w: (s3) => 41 + 4 * Math.sin(s3 * 3.1) - 2 * s3, i: 0.1, d: 1.7, corte: 1, liso: 1, n: 36 },
-    { c: reta([346, 305], [456, 301]), w: () => 27, i: 0.62, d: 0.6, n: 9 },
-    { c: reta([309, 384], [403, 132], -5), w: pe(42, 33), i: 0.3, d: 1.2, fim: 1, n: 24 },
-    { c: reta([492, 384], [398, 128], 5), w: pe(42, 34), i: 0.45, d: 1.2, fim: 1, n: 24 },
-    { c: reta([560, 384], [561, 134], 3), w: pe(43, 38), i: 0.6, d: 1.1, corte: 1, n: 26 },
-    { c: reta([666, 303], [776, 306]), w: () => 27, i: 1.15, d: 0.6, n: 9 },
-    { c: reta([812, 384], [717, 132], 5), w: pe(42, 33), i: 0.75, d: 1.2, fim: 1, n: 24 },
-    { c: reta([628, 384], [722, 128], -5), w: pe(42, 34), i: 0.9, d: 1.2, fim: 1, n: 24 }
+    { c: reta2([346, 305], [456, 301]), w: () => 27, i: 0.62, d: 0.6, n: 9 },
+    { c: reta2([309, 384], [403, 132], -5), w: pe2(42, 33), i: 0.3, d: 1.2, fim: 1, n: 24 },
+    { c: reta2([492, 384], [398, 128], 5), w: pe2(42, 34), i: 0.45, d: 1.2, fim: 1, n: 24 },
+    { c: reta2([560, 384], [561, 134], 3), w: pe2(43, 38), i: 0.6, d: 1.1, corte: 1, n: 26 },
+    { c: reta2([666, 303], [776, 306]), w: () => 27, i: 1.15, d: 0.6, n: 9 },
+    { c: reta2([812, 384], [717, 132], 5), w: pe2(42, 33), i: 0.75, d: 1.2, fim: 1, n: 24 },
+    { c: reta2([628, 384], [722, 128], -5), w: pe2(42, 34), i: 0.9, d: 1.2, fim: 1, n: 24 }
   ];
   var brotos = [
     broto(160, 136, -8, 56, 26, 1.7, [
@@ -60203,7 +60407,7 @@ dialog.leve::backdrop {
     ),
     broto(704, 294, -10, 18, 14, 2.3, [[1, 0, 0.52]], 5)
   ];
-  var haste = (x3, h3, dx, i3, fs2) => ramo(
+  var haste2 = (x3, h3, dx, i3, fs2) => ramo(
     [
       [x3, 200],
       [x3, 200 - h3 * 0.4],
@@ -60215,35 +60419,82 @@ dialog.leve::backdrop {
     1.1,
     fs2
   );
+  var parabens = palavra("PARABÉNS");
+  var [lp, la, lr, la2, lb, le, ln, ls] = parabens.inicios;
+  var ramosParabens = [
+    broto(lp + 20, 134, -10, 50, 22, 1.5, [
+      [0.5, -60, 0.7],
+      [0.74, 52, 0.76],
+      [1, -4, 1]
+    ]),
+    broto(la + 104, 130, 8, 46, 14, 1.6, [
+      [0.55, -58, 0.62],
+      [1, 2, 0.98]
+    ]),
+    broto(lr + 26, 134, 12, 44, -20, 1.8, [
+      [0.55, 58, 0.6],
+      [1, -4, 0.9]
+    ]),
+    broto(lr + 126, 190, 58, 26, -24, 2, [[1, 4, 0.7]], 6),
+    broto(la2 + 104, 130, -12, 48, 14, 1.9, [
+      [0.5, -58, 0.6],
+      [0.7, 54, 0.66],
+      [1, 2, 0.96]
+    ]),
+    broto(lb + 22, 134, -16, 42, 18, 2, [
+      [0.55, -56, 0.6],
+      [1, 0, 0.9]
+    ]),
+    broto(lb + 142, 300, 66, 24, -28, 2.3, [[1, 2, 0.66]], 6),
+    broto(le + 18, 134, -28, 34, 16, 2.1, [[1, -6, 0.8]], 7),
+    broto(ln + 150, 134, 6, 54, 12, 2.2, [
+      [0.5, -58, 0.66],
+      [0.7, 54, 0.7],
+      [1, 2, 1.02]
+    ]),
+    broto(ln + 20, 134, -22, 28, 10, 2.2, [[1, -8, 0.7]], 6),
+    broto(ls + 84, 148, 10, 46, 16, 2.4, [
+      [0.55, -56, 0.62],
+      [1, 4, 0.96]
+    ]),
+    broto(ls + 30, 224, -64, 22, 30, 2.5, [[1, 0, 0.62]], 6)
+  ];
   var especies = {
+    parabens: {
+      vb: `0 26 ${parabens.largura} 358`,
+      troncos: parabens.troncos,
+      det: 0.7,
+      ramos: ramosParabens,
+      largo: parabens.largura
+    },
     completa: { vb: "22 6 836 384", troncos, det: 1, ramos: brotos },
     compacta: { vb: "30 20 820 364", troncos, det: 0.4, ramos: brotos },
     mato: {
       vb: "0 0 256 200",
       ramos: [
-        haste(28, 120, -10, 0.2, [
+        haste2(28, 120, -10, 0.2, [
           [0.35, -60, 0.6],
           [0.55, 55, 0.6],
           [0.75, -45, 0.55],
           [1, -8, 0.7]
         ]),
-        haste(70, 74, 14, 0.5, [
+        haste2(70, 74, 14, 0.5, [
           [0.5, -50, 0.5],
           [1, 20, 0.65]
         ]),
-        haste(118, 150, 8, 0.3, [
+        haste2(118, 150, 8, 0.3, [
           [0.3, 58, 0.65],
           [0.48, -58, 0.65],
           [0.66, 52, 0.6],
           [0.84, -46, 0.55],
           [1, 8, 0.7, "o"]
         ]),
-        haste(166, 88, -12, 0.6, [
+        haste2(166, 88, -12, 0.6, [
           [0.45, 56, 0.55],
           [0.7, -54, 0.5],
           [1, -14, 0.65]
         ]),
-        haste(216, 130, 12, 0.4, [
+        haste2(216, 130, 12, 0.4, [
           [0.32, -58, 0.6],
           [0.52, 56, 0.6],
           [0.74, -48, 0.55],
@@ -60386,7 +60637,7 @@ dialog.leve::backdrop {
     svg.setAttribute("viewBox", e3.vb);
     svg.setAttribute("preserveAspectRatio", e3.pa || "xMidYMax meet");
     const am = (e3.troncos || []).map(talhar);
-    svg.innerHTML = (e3.trilha ? `<path class="trilha" d="M${e3.ramos[0].p[0].join(" ")}C${e3.ramos[0].p.slice(1).map((q3) => q3.join(" ")).join(" ")}"/>` : "") + (e3.troncos ? `<clipPath id="${id}"><path d="M0 0H900V376Q858 374 815 376T735 376T650 376T560 376T480 376T400 376T310 376T170 380T0 380z"/></clipPath><g clip-path="url(#${id})">${e3.troncos.map((t3, i3) => `<g class="tronco">${camadas.map((c3) => `<path class="${c3[0]}"/>`).join("")}${veios(t3, am[i3], e3.det, i3 + 1)}${t3.corte ? aneis(am[i3]) : ""}</g>`).join("")}</g>` : "") + '<g class="vivo">' + e3.ramos.map(
+    svg.innerHTML = (e3.trilha ? `<path class="trilha" d="M${e3.ramos[0].p[0].join(" ")}C${e3.ramos[0].p.slice(1).map((q3) => q3.join(" ")).join(" ")}"/>` : "") + (e3.troncos ? `<clipPath id="${id}"><path d="${e3.largo ? `M0 0H${e3.largo}V377H0z` : "M0 0H900V376Q858 374 815 376T735 376T650 376T560 376T480 376T400 376T310 376T170 380T0 380z"}"/></clipPath><g clip-path="url(#${id})">${e3.troncos.map((t3, i3) => `<g class="tronco">${camadas.map((c3) => `<path class="${c3[0]}"/>`).join("")}${veios(t3, am[i3], e3.det, i3 + 1)}${t3.corte ? aneis(am[i3]) : ""}</g>`).join("")}</g>` : "") + '<g class="vivo">' + e3.ramos.map(
       (r3) => `<g>${r3.no ? '<g class="no"><ellipse class="no-borda" rx="10" ry="6.500"/><ellipse class="no-fundo" rx="6.500" ry="3.800"/></g>' : ""}${[1, 0.86, 0.72, 0.58, 0.44, 0.3, 0.15].map((g3, j4) => `<path class="cau${r3.no && j4 > 2 ? " lenho" + j4 : ""}" pathLength="1" stroke-width="${(r3.w * (0.4 + 0.1 * j4)).toFixed(2)}" data-g="${g3}"/>`).join("")}${r3.no ? '<path class="no-frente" d="M-8.500 1Q0 8 8.500 1"/>' : ""}</g>`
     ).join("") + '</g><g class="folhas-vivas">' + e3.ramos.map((r3) => r3.f.map((f3) => `<g class="${f3[3] || ""}">${folha}</g>`).join("")).join("") + "</g>";
     const gs2 = [...svg.querySelector(".vivo").children], fs2 = [...svg.querySelector(".folhas-vivas").children];
@@ -60453,18 +60704,18 @@ dialog.leve::backdrop {
       }
       camadas.forEach((c3, i3) => T3.cam[i3].setAttribute("d", faixa(T3.t, T3.am, g3, c3[1], c3[2])));
       for (const v3 of T3.v) v3.el.style.display = v3.s < g3 - 0.03 || g3 === 1 ? "" : "none";
-      const o3 = em(T3.am, g3), F = T3.am.at(-1);
+      const o3 = em(T3.am, g3), F2 = T3.am.at(-1);
       if (T3.corte)
         T3.corte.setAttribute(
           "transform",
-          `translate(${o3.x} ${o3.y}) rotate(${Math.atan2(o3.n[1], o3.n[0]) * 180 / Math.PI}) scale(${(o3.a + o3.b) / (F.a + F.b)})`
+          `translate(${o3.x} ${o3.y}) rotate(${Math.atan2(o3.n[1], o3.n[0]) * 180 / Math.PI}) scale(${(o3.a + o3.b) / (F2.a + F2.b)})`
         );
       for (const n5 of T3.nos) {
         const [x3, y3, a3, w3] = n5.no, topo = n5.s > 0.86;
         let px = x3, py = y3;
         if (topo && T3.corte) {
-          px += o3.x - F.x;
-          py += o3.y - F.y;
+          px += o3.x - F2.x;
+          py += o3.y - F2.y;
         } else if (topo) {
           const c3 = em(T3.am, g3 - 0.05), k3 = lim((g3 - 0.97) / 0.03, 0, 1) ** 2;
           px = c3.x + (x3 - c3.x) * k3;
@@ -60633,6 +60884,23 @@ dialog.leve::backdrop {
     return resumir(e3, g3, soAprovadas).filter((x3) => x3.media !== null).sort(porMedia);
   }
   var porCarga = (e3, soAprovadas = false) => agrupar(e3, (c3) => c3.ch, soAprovadas).sort((a3, b3) => a3.nome - b3.nome);
+
+  // src/dominio/conclusao.js
+  var FEITA = ["aprovada", "dispensada", "cumprida", "incorporada"];
+  function obrigatoriasQueFaltam(e3) {
+    const feitas = new Set(
+      ativas(e3).filter((c3) => FEITA.includes(c3.situacao)).map((c3) => c3.codigo)
+    );
+    for (const q3 of e3.curriculo.equivalencias ?? []) if (feitas.has(q3.por)) feitas.add(q3.cumpriu);
+    return e3.curriculo.pendentes.filter((p3) => p3.ch > 0 && !feitas.has(p3.codigo));
+  }
+  function conclusao(e3) {
+    const p3 = progresso(e3), pendente = e3.curriculo.pendente?.total ?? null;
+    if (p3.fracao !== 1 || obrigatoriasQueFaltam(e3).length) return null;
+    if (pendente !== null && pendente - p3.extra > 0) return null;
+    const feitas = ativas(e3).filter((c3) => FEITA.includes(c3.situacao)), semestres = [...new Set(feitas.map((c3) => c3.semestre))].sort();
+    return { horas: p3.horas, semestre: semestres.at(-1) ?? null, semestres: semestres.length, aprovadas: feitas.length };
+  }
 
   // src/dominio/projecao.js
   var PESOS = { geral: 4, area: 1, carga: 0.5, semelhante: 2, recente: 3, teto: 6 };
@@ -61227,7 +61495,7 @@ dialog.leve::backdrop {
       ([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`
     ).join(
       ""
-    )}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
+    )}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label>${conclusao(e3) ? `<label class="regra"><input type="checkbox" data-dourado="1" ${e3.festa.dourado ? "checked" : ""}><span><b>Dourado de formatura</b><br><span class="mudo">Desmarque para voltar ao verde.</span></span></label>` : ""}<p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
     resumoAreas(e3) {
       const l3 = disciplinas(e3), sem = l3.filter((d3) => areaDe(e3, d3) === OUTRAS).length, c3 = e3.curriculo.curso;
       return `<p>${esc(CONJUNTOS[conjuntoDe(e3)].nome)}${e3.areasProprias.length ? `, mais ${plural(e3.areasProprias.length, "área sua", "áreas suas")}` : ""}</p><p class="mudo">${e3.conjunto ? "Escolhidas por você." : c3 ? conjuntoDoCurso(c3) ? `Escolhidas pelo curso do histórico: ${esc(c3)}.` : `Ainda não há áreas prontas para ${esc(c3)}. Estas são gerais; ajuste ao seu curso.` : "Padrão da GAIA. Para trocar, abra a organização."} ${l3.length ? sem ? `${plural(sem, "disciplina está", "disciplinas estão")} em Outras.` : "Todas as disciplinas têm área." : ""}</p><p style="margin-top:12px"><button class="botao leve mini" type="button" data-acao="organizar">Organizar áreas</button></p>`;
@@ -61452,8 +61720,14 @@ dialog.leve::backdrop {
         return `<p class="mudo cresce">Comece pelo seu histórico. A leitura acontece no seu aparelho.</p>${comecar()}${planta}`;
       if (p3.fracao === null)
         return `<div class="num">${inteiro(p3.horas)} <small>horas aprovadas</small></div><button class="botao mini" type="button" data-acao="curso">Informar total do curso</button>${planta}`;
+      const fim = conclusao(e3);
+      if (fim) {
+        const cr2 = calcularCR(e3).valor;
+        return `<div class="marcos"><div><h3>Curso concluído</h3><div class="num">100%</div><p class="mudo">${inteiro(p3.horas)} de ${inteiro(p3.exigido)} h</p></div><div><h3>Último semestre</h3><div class="num">${esc(fim.semestre ?? "–")}</div><p class="mudo">${plural(fim.semestres, "semestre cursado", "semestres cursados")}</p></div></div>${planta}<div class="fatos"><p><span>CR calculado ao concluir</span><b>${num2(cr2, 2)}</b></p><p><span>Disciplinas cumpridas</span><b>${inteiro(fim.aprovadas)}</b></p></div><p style="flex:1 1 100%;margin-top:12px"><button class="botao mini" type="button" data-acao="festa">Ver a comemoração de novo</button></p>`;
+      }
+      const falta = p3.fracao === 1 ? obrigatoriasQueFaltam(e3) : [];
       const f3 = preverFormatura(e3), prazos = e3.curriculo.prazoPadrao ? `Prazo padrão ${esc(e3.curriculo.prazoPadrao)}, máximo ${esc(e3.curriculo.prazoMaximo)}` : "";
-      const feito = `<div class="num">${Math.round(p3.fracao * 100)}%</div><p class="mudo">${inteiro(p3.horas)} de ${inteiro(p3.exigido)} h${p3.extra ? `, com ${p3.extra} h lançadas à mão` : ""}`;
+      const feito = `<div class="num">${Math.floor(p3.fracao * 100)}%</div><p class="mudo">${inteiro(p3.horas)} de ${inteiro(p3.exigido)} h${p3.extra ? `, com ${p3.extra} h lançadas à mão` : ""}${falta.length ? `. As horas fecharam, mas ainda falta ${esc(falta[0].nome)}${falta.length > 1 ? ` e mais ${falta.length - 1}` : ""}` : ""}`;
       if (!f3) return `${feito}${prazos ? "<br>" + prazos : ""}</p>${planta}`;
       const materias = (q3) => {
         const v3 = Math.round(q3 * 10) / 10;
@@ -61507,12 +61781,15 @@ dialog.leve::backdrop {
     estimado(e3) {
       const p3 = proj(e3);
       if (!p3) return '<p class="mudo">Aparece quando houver notas registradas.</p>';
+      if (!p3.horas && conclusao(e3))
+        return `<div class="num">${num2(p3.atual, 2)}</div><p style="margin-top:6px"><b>Curso concluído.</b> Este é o seu CR calculado final.</p>`;
       if (!p3.horas)
         return '<p class="mudo">Não encontrei disciplinas pendentes. Leia o PDF do histórico ou informe o total do curso em Ajustes.</p>';
       return `<div class="num">${num2(p3.estimado, 1)}</div><p style="margin-top:6px"><b>Faixa esperada: de ${num2(p3.baixo, 1)} a ${num2(p3.alto, 1)}.</b> Hoje seu CR calculado é ${num2(p3.atual, 2)}.</p><p class="mudo" style="margin-top:8px">Faltam ${inteiro(p3.horas)} h com nota. A estimativa para elas é uma média de ${num2(p3.media)}, contando que você passe em todas na primeira vez.</p>`;
     },
     meta(e3) {
       const p3 = proj(e3);
+      if (conclusao(e3)) return '<p class="mudo">Curso concluído: não falta nenhuma nota.</p>';
       if (!p3?.horas) return '<p class="mudo">Depende das notas e das disciplinas que faltam.</p>';
       const m3 = e3.simulacao.meta;
       const campo2 = `<label class="linha" for="meta-cr"><span>Quero me formar com CR</span><input id="meta-cr" class="curto" data-meta="1" inputmode="decimal" autocomplete="off" value="${m3 === null ? "" : num2(m3, Number.isInteger(m3 * 10) ? 1 : 2)}" placeholder="7,5"></label>`;
@@ -61529,6 +61806,7 @@ dialog.leve::backdrop {
     },
     simulador(e3) {
       const p3 = proj(e3);
+      if (conclusao(e3)) return '<p class="mudo">Curso concluído: não há mais notas para simular.</p>';
       if (!p3?.itens.length) return '<p class="mudo">Aparece quando houver notas e disciplinas que faltam.</p>';
       const t3 = Object.keys(GRUPOS).filter((g3) => p3.itens.some((i3) => i3.tipo === g3));
       return `<p style="max-width:70ch"><b>Clique na nota estimada, em verde, para ver o que pesou nela.</b> Na coluna ao lado, digite uma nota para testar. Onde você não digitar, vale a estimativa. Suas notas reais não mudam.</p><div class="resumo" aria-live="polite">${p3.semestre === null ? "" : `<p><span>CR depois deste semestre</span><b>${num2(p3.semestre, 2)}</b></p>`}<p><span>CR ao se formar</span><b>${num2(p3.simulado, 2)}</b></p>${p3.temSimulacao ? '<button class="botao leve mini" type="button" data-acao="limparSim">Limpar simulação</button>' : ""}</div>${t3.map(
@@ -61751,6 +62029,21 @@ dialog.leve::backdrop {
       curta: ["#d6eab0", "#a0c26f", "#cbe39c"]
     }
   };
+  var DOURADO = {
+    claro: {
+      chao: "#7a560f",
+      alta: ["#8a6212", "#a87a18", "#c4932a"],
+      letra: "#fff0b8",
+      curta: ["#fff6d6", "#f3d987", "#ffefb0"]
+    },
+    escuro: {
+      chao: "#3a2a08",
+      alta: ["#4a360b", "#624810", "#7d5d17"],
+      letra: "#f6dc8c",
+      curta: ["#ffeeb4", "#d9b451", "#f3d67e"]
+    }
+  };
+  var tons = () => (document.documentElement.classList.contains("dourado") ? DOURADO : TONS)[noEscuro() ? "escuro" : "claro"];
   var largo = () => matchMedia("(min-width:956px)").matches;
   var LINHA = 7;
   var PASSO = 6;
@@ -61776,7 +62069,7 @@ dialog.leve::backdrop {
     m3.height = h3;
     const x3 = m3.getContext("2d", { willReadFrequently: true });
     x3.font = FONTE;
-    x3.fillStyle = TONS[noEscuro() ? "escuro" : "claro"].letra;
+    x3.fillStyle = tons().letra;
     x3.textBaseline = "alphabetic";
     const lado2 = largo(), margem = Math.max(18, w3 * 0.035), area = lado2 ? w3 - margem * 2 - 330 : w3 - margem * 2, A3 = "Idealizado e criado por", B3 = "Ney Márcio";
     const fb = Math.min(lado2 ? 132 : 84, area / x3.measureText(B3).width * 100), fa2 = Math.min(fb * 0.46, area / x3.measureText(A3).width * 100), alto = fa2 * 0.95 + fb * 0.98, y0 = lado2 ? (h3 + 18 - alto) / 2 : 44;
@@ -61788,10 +62081,10 @@ dialog.leve::backdrop {
     escreve(B3, fb, y0 + fa2 * 0.95 + fb * 0.84);
     G.letras = m3;
     const px = x3.getImageData(0, 0, w3, h3).data, dentro = (a3, b3) => a3 >= 0 && b3 >= 0 && a3 < w3 && b3 < h3 && px[((b3 | 0) * w3 + (a3 | 0)) * 4 + 3] > 110;
-    const r3 = sorte(Math.round(w3 * 7 + h3) + 3), pe4 = h3 - 30;
+    const r3 = sorte(Math.round(w3 * 7 + h3) + 3), pe5 = h3 - 30;
     G.l = [];
     for (let y3 = 24; y3 < h3 + 16; y3 += LINHA) {
-      const linha = { frente: y3 > pe4, tufos: [] };
+      const linha = { frente: y3 > pe5, tufos: [] };
       G.l.push(linha);
       for (let a3 = -4; a3 < w3 + 4; a3 += PASSO) {
         const bx = a3 + r3() * PASSO, by = y3 + (r3() - 0.5) * LINHA, c3 = (y3 < 34 ? 13 : 15) + r3() * 9, v3 = (r3() - 0.5) * 7, corta = dentro(bx, by);
@@ -61821,7 +62114,7 @@ dialog.leve::backdrop {
   function desenhar(s3, dt3) {
     semear2();
     if (!G.l.length) return;
-    const cor2 = TONS[noEscuro() ? "escuro" : "claro"], { w: w3, h: h3, t: t3 } = G, b3 = el.getBoundingClientRect(), mx = rato.x - b3.left, my = rato.y - b3.top;
+    const cor2 = tons(), { w: w3, h: h3, t: t3 } = G, b3 = el.getBoundingClientRect(), mx = rato.x - b3.left, my = rato.y - b3.top;
     fundo.clearRect(0, 0, w3, h3);
     frente.clearRect(0, 0, w3, h3);
     fundo.fillStyle = cor2.chao;
@@ -61934,6 +62227,23 @@ dialog.leve::backdrop {
     r3.classList.toggle("escuro", e3);
     redesenharRodape();
   };
+  var dourado = null;
+  var previa = false;
+  var aplicarDourado = (quer) => {
+    const r3 = document.documentElement;
+    if (quer === dourado) return;
+    if (dourado !== null) {
+      r3.classList.add("virando");
+      setTimeout(() => r3.classList.remove("virando"), 1900);
+    }
+    dourado = quer;
+    r3.classList.toggle("dourado", quer);
+    redesenharRodape();
+  };
+  var mostrarDourado = (v3) => {
+    previa = v3;
+    aplicarDourado(v3);
+  };
   function aoMudarTema(redesenhar) {
     matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => {
       mostrarTema();
@@ -61951,6 +62261,7 @@ dialog.leve::backdrop {
     if (estado2.daltonismo) r3.dataset.cores = "daltonismo";
     else delete r3.dataset.cores;
     mostrarTema();
+    aplicarDourado(previa || estado2.festa.vista && estado2.festa.dourado && conclusao(estado2) !== null);
   };
 
   // src/aplicacao/nucleo.js
@@ -61964,9 +62275,15 @@ dialog.leve::backdrop {
     canal = new BroadcastChannel("gaia");
   } catch {
   }
+  var depois = () => {
+  };
+  var depoisDePintar = (f3) => {
+    depois = f3;
+  };
   var pintar = () => {
     aplicarTema(estado);
     preencher(estado, ui);
+    depois();
   };
   function avisar(t3, { desfazer = null, erro = false } = {}) {
     const a3 = $("aviso");
@@ -62062,58 +62379,12 @@ dialog.leve::backdrop {
     if (p3) crescer(p3);
   })();
 
-  // src/dados/backup.js
-  function verificacao(s3) {
-    let a3 = 3735928559, b3 = 1103547991;
-    for (let i3 = 0; i3 < s3.length; i3++) {
-      const c3 = s3.charCodeAt(i3);
-      a3 = Math.imul(a3 ^ c3, 2654435761);
-      b3 = Math.imul(b3 ^ c3, 1597334677);
-    }
-    a3 = Math.imul(a3 ^ a3 >>> 16, 2246822507) ^ Math.imul(b3 ^ b3 >>> 13, 3266489909);
-    b3 = Math.imul(b3 ^ b3 >>> 16, 2246822507) ^ Math.imul(a3 ^ a3 >>> 13, 3266489909);
-    return (4294967296 * (2097151 & b3) + (a3 >>> 0)).toString(16);
-  }
-  var criarBackup = (estado2, quando) => JSON.stringify(
-    {
-      formato: "gaia-backup",
-      versao: VERSAO,
-      criadoEm: quando,
-      verificacao: verificacao(JSON.stringify(estado2)),
-      dados: estado2
-    },
-    null,
-    1
-  );
-  function lerBackup(texto) {
-    let b3;
-    try {
-      b3 = JSON.parse(texto);
-    } catch {
-      throw new Error("O arquivo não é um backup legível.");
-    }
-    if (b3?.formato !== "gaia-backup" || !b3.dados) throw new Error("Este arquivo não é um backup da GAIA.");
-    if (b3.verificacao !== verificacao(JSON.stringify(b3.dados)))
-      throw new Error("O backup está corrompido ou foi alterado. Nada foi restaurado.");
-    const dados = migrar(b3.dados), e3 = validar(dados);
-    if (e3.length) throw new Error("O backup tem dados inválidos: " + e3.slice(0, 3).join(" "));
-    return { dados, criadoEm: b3.criadoEm };
-  }
-  function comparar(atual, novo) {
-    const m3 = (l3) => new Map(l3.filter((c3) => !c3.arquivadoEm).map((c3) => [c3.id, c3])), a3 = m3(atual.cursadas), n5 = m3(novo.cursadas), campos = ["semestre", "codigo", "nome", "ch", "nota", "situacao", "natureza", "professor"];
-    return {
-      acrescenta: [...n5.values()].filter((c3) => !a3.has(c3.id)),
-      remove: [...a3.values()].filter((c3) => !n5.has(c3.id)),
-      altera: [...n5.values()].filter((c3) => a3.has(c3.id) && campos.some((k3) => a3.get(c3.id)[k3] !== c3[k3]))
-    };
-  }
-
   // src/dados/comandos.js
   var CAMPOS = ["semestre", "codigo", "nome", "ch", "nota", "situacao", "natureza", "professor"];
   var so = (c3) => Object.fromEntries(CAMPOS.map((k3) => [k3, c3[k3] ?? (k3 === "professor" ? "" : null)]));
   var chave = (c3) => c3.semestre + "|" + c3.codigo;
-  var anotar = (e3, acao, alvo, antes = null, depois = null) => {
-    e3.alteracoes = [{ id: novoId(), em: agora(), acao, alvo, antes, depois }, ...e3.alteracoes].slice(0, 1e3);
+  var anotar = (e3, acao, alvo, antes = null, depois2 = null) => {
+    e3.alteracoes = [{ id: novoId(), em: agora(), acao, alvo, antes, depois: depois2 }, ...e3.alteracoes].slice(0, 1e3);
     return e3;
   };
   var comSemestre = (e3, r3) => {
@@ -62150,9 +62421,9 @@ dialog.leve::backdrop {
     if (!x3) throw new Error("Disciplina não encontrada.");
     const mud = CAMPOS.filter((k3) => x3[k3] !== c3[k3]);
     if (!mud.length) return e0;
-    const antes = Object.fromEntries(mud.map((k3) => [k3, x3[k3]])), depois = Object.fromEntries(mud.map((k3) => [k3, c3[k3]]));
+    const antes = Object.fromEntries(mud.map((k3) => [k3, x3[k3]])), depois2 = Object.fromEntries(mud.map((k3) => [k3, c3[k3]]));
     Object.assign(x3, c3, { atualizadoEm: agora(), editada: true });
-    return anotar(e3, "Editou", nomeCurto(c3), antes, depois);
+    return anotar(e3, "Editou", nomeCurto(c3), antes, depois2);
   }
   function definirArea(e0, codigo, area) {
     const antes = e0.areas[codigo] ?? "";
@@ -62162,11 +62433,11 @@ dialog.leve::backdrop {
     else delete e3.areas[codigo];
     return anotar(e3, "Mudou a área", codigo, antes || "automática", area || "automática");
   }
-  var igual = (a3, b3) => a3.localeCompare(b3, "pt-BR", { sensitivity: "base" }) === 0;
+  var igual2 = (a3, b3) => a3.localeCompare(b3, "pt-BR", { sensitivity: "base" }) === 0;
   var conferirNome = (e3, nome) => {
     const n5 = nome.trim().replace(/\s+/g, " ");
     if (!nomeDeArea(n5)) throw new Error("O nome da área precisa ter de 2 a 30 letras.");
-    if (areasDe(e3).some((a3) => igual(a3, n5))) throw new Error(`A área ${n5} já existe.`);
+    if (areasDe(e3).some((a3) => igual2(a3, n5))) throw new Error(`A área ${n5} já existe.`);
     return n5;
   };
   function criarArea(e0, nome) {
@@ -62298,6 +62569,8 @@ dialog.leve::backdrop {
     e3.regras[k3] = v3;
     return anotar(e3, "Mudou uma regra", k3, a3, v3);
   };
+  var marcarFesta = (e0) => ({ ...structuredClone(e0), festa: { ...e0.festa, vista: true } });
+  var definirDourado = (e0, v3) => ({ ...structuredClone(e0), festa: { ...e0.festa, dourado: v3 } });
   function salvarCurso(e0, d3) {
     const e3 = structuredClone(e0), t3 = (v3) => ({ obrigatorias: null, optativas: null, complementares: null, ...v3 ?? {} });
     const antes = {
@@ -62313,6 +62586,203 @@ dialog.leve::backdrop {
   }
   var restaurar = (atual, novo, origem) => anotar({ ...structuredClone(novo), rev: atual.rev }, "Restaurou dados", origem);
   var apagarTudo = (e3) => anotar({ ...estadoVazio(), rev: e3.rev, tema: e3.tema, daltonismo: e3.daltonismo }, "Apagou os dados", "Todos");
+
+  // src/interface/festa.js
+  var CORES = [
+    [127, 178, 111, 240, 192, 74],
+    [147, 197, 131, 217, 162, 27],
+    [110, 160, 98, 232, 173, 46],
+    [127, 178, 111, 201, 138, 28],
+    [147, 197, 131, 217, 122, 52]
+  ];
+  var VIRA = 3.4;
+  var ESQUERDA = new Path2D("M0 0C-20 -10 -21 -37 5 -60C-3 -38 -4 -18 0 0z");
+  var DIREITA = new Path2D("M0 0C19 -9 23 -34 5 -60C-3 -38 -4 -18 0 0z");
+  var F = null;
+  var ligada = false;
+  function medir() {
+    const c3 = $("festa").querySelector("canvas"), dpr = Math.min(devicePixelRatio || 1, 2), w3 = c3.clientWidth, h3 = c3.clientHeight;
+    if (!w3 || F.w === w3 && F.h === h3) return;
+    Object.assign(F, { w: w3, h: h3, dpr, ctx: c3.getContext("2d"), monte: new Float32Array(Math.ceil(w3 / 20) + 1), voando: [] });
+    for (const t3 of [c3, F.chao]) {
+      t3.width = w3 * dpr;
+      t3.height = h3 * dpr;
+    }
+  }
+  var nova = (y3 = -40) => ({
+    x: Math.random() * F.w,
+    y: y3,
+    t: 0.28 + Math.random() * 0.3,
+    g: Math.random() * 6.28,
+    vg: (Math.random() - 0.5) * 1.6,
+    f: Math.random() * 6.28,
+    queda: 62 + Math.random() * 56,
+    c: CORES[Math.floor(Math.random() * CORES.length)]
+  });
+  var corDe = (c3) => {
+    const k3 = calmo ? 1 : Math.min(1, Math.max(0, (F.s - VIRA) / 1.8));
+    return `rgb(${[0, 1, 2].map((i3) => Math.round(c3[i3] + (c3[i3 + 3] - c3[i3]) * k3)).join()})`;
+  };
+  function folha2(ctx, o3, abre = 1) {
+    ctx.save();
+    ctx.translate(o3.x, o3.y);
+    ctx.rotate(o3.g);
+    ctx.scale(o3.t * abre, o3.t);
+    ctx.translate(0, 30);
+    ctx.fillStyle = corDe(o3.c);
+    ctx.fill(ESQUERDA);
+    ctx.fill(DIREITA);
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = "#5c3a08";
+    ctx.fill(DIREITA);
+    ctx.restore();
+  }
+  function pousar(o3) {
+    const k3 = Math.floor(Math.min(F.w - 1, Math.max(0, o3.x)) / 20), c3 = F.chao.getContext("2d");
+    c3.setTransform(F.dpr, 0, 0, F.dpr, 0, 0);
+    folha2(c3, { ...o3, y: F.h - 6 - F.monte[k3], g: 1.57 + (Math.random() - 0.5) * 1.1 });
+    F.monte[k3] = Math.min(54, F.monte[k3] + 5);
+  }
+  function desenhar2(dt3) {
+    medir();
+    if (!F.w) return;
+    F.s += dt3;
+    const cheio = F.w < 640 ? 34 : 80;
+    F.falta += dt3 * (F.s < 9 ? 16 : 5);
+    for (; F.falta > 1; F.falta--) if (F.s > 0.9 && F.voando.length < cheio) F.voando.push(nova());
+    F.ctx.setTransform(F.dpr, 0, 0, F.dpr, 0, 0);
+    F.ctx.clearRect(0, 0, F.w, F.h);
+    F.ctx.drawImage(F.chao, 0, 0, F.w, F.h);
+    F.voando = F.voando.filter((o3) => {
+      o3.f += dt3 * 1.9;
+      o3.x += Math.sin(o3.f) * 38 * dt3 + 9 * dt3;
+      o3.y += (o3.queda + Math.cos(o3.f * 2) * 18) * dt3;
+      o3.g += (o3.vg + Math.cos(o3.f) * 0.9) * dt3;
+      if (o3.y < F.h - 8 - F.monte[Math.max(0, Math.min(F.monte.length - 1, Math.floor(o3.x / 20)))]) {
+        folha2(F.ctx, o3, 0.35 + 0.65 * Math.abs(Math.cos(o3.f * 0.8)));
+        return true;
+      }
+      pousar(o3);
+      return false;
+    });
+    if (F.s > VIRA && F.virar) {
+      F.virar();
+      F.virar = null;
+    }
+  }
+  var festaAberta = () => $("festa").open;
+  function festejar({ titulo: titulo2, texto, virar }) {
+    const d3 = $("festa"), svg = d3.querySelector("svg");
+    if (d3.open) return;
+    $("festa-titulo").textContent = titulo2;
+    $("festa-texto").textContent = texto;
+    F = { s: 0, falta: 0, voando: [], chao: document.createElement("canvas"), virar };
+    d3.showModal();
+    svg.dataset.planta = "parabens";
+    plantar(svg);
+    if (calmo) {
+      medir();
+      for (let i3 = 0; i3 < F.w / 7; i3++) pousar(nova(0));
+      F.ctx.drawImage(F.chao, 0, 0);
+      virar();
+      F.virar = null;
+    }
+    if (ligada) return;
+    ligada = true;
+    aCadaQuadro.push((s3, dt3) => {
+      if (d3.open && F) desenhar2(dt3);
+    });
+    d3.addEventListener("close", () => {
+      F.virar?.();
+      F = null;
+      svg.replaceChildren();
+    });
+    d3.querySelector("button").addEventListener("click", () => d3.close());
+  }
+
+  // src/aplicacao/comemoracao.js
+  var espera = null;
+  function comemorar() {
+    const c3 = conclusao(estado);
+    if (!c3 || festaAberta()) return;
+    const cr2 = calcularCR(estado).valor, curso = estado.curriculo.curso;
+    festejar({
+      titulo: curso ? `Você concluiu ${curso}` : "Você concluiu o curso",
+      texto: `${inteiro(c3.horas)} horas em ${plural(c3.semestres, "semestre", "semestres")}${cr2 === null ? "" : `, com CR calculado de ${num2(cr2, 2)}`}.`,
+      virar: () => {
+        if (!estado.festa.vista) aplicar(marcarFesta);
+      }
+    });
+  }
+  var previaDaFesta = () => {
+    if (location.hash !== "#parabens" || festaAberta()) return;
+    festejar({
+      titulo: "Você concluiu o curso",
+      texto: "Prévia. É isto que acontece quando você fecha 100% do curso.",
+      virar: () => mostrarDourado(true)
+    });
+    $("festa").addEventListener("close", () => avisar("Isto foi uma prévia. Recarregue a página para voltar ao verde."), {
+      once: true
+    });
+  };
+  function vigiarConclusao() {
+    depoisDePintar(() => {
+      if (estado.festa.vista || espera || !conclusao(estado)) return;
+      espera = setInterval(() => {
+        if ($("janela").open || !$("abertura").hidden) return;
+        clearInterval(espera);
+        espera = null;
+        if (!estado.festa.vista) comemorar();
+      }, 500);
+    });
+    addEventListener("hashchange", previaDaFesta);
+  }
+
+  // src/dados/backup.js
+  function verificacao(s3) {
+    let a3 = 3735928559, b3 = 1103547991;
+    for (let i3 = 0; i3 < s3.length; i3++) {
+      const c3 = s3.charCodeAt(i3);
+      a3 = Math.imul(a3 ^ c3, 2654435761);
+      b3 = Math.imul(b3 ^ c3, 1597334677);
+    }
+    a3 = Math.imul(a3 ^ a3 >>> 16, 2246822507) ^ Math.imul(b3 ^ b3 >>> 13, 3266489909);
+    b3 = Math.imul(b3 ^ b3 >>> 16, 2246822507) ^ Math.imul(a3 ^ a3 >>> 13, 3266489909);
+    return (4294967296 * (2097151 & b3) + (a3 >>> 0)).toString(16);
+  }
+  var criarBackup = (estado2, quando) => JSON.stringify(
+    {
+      formato: "gaia-backup",
+      versao: VERSAO,
+      criadoEm: quando,
+      verificacao: verificacao(JSON.stringify(estado2)),
+      dados: estado2
+    },
+    null,
+    1
+  );
+  function lerBackup(texto) {
+    let b3;
+    try {
+      b3 = JSON.parse(texto);
+    } catch {
+      throw new Error("O arquivo não é um backup legível.");
+    }
+    if (b3?.formato !== "gaia-backup" || !b3.dados) throw new Error("Este arquivo não é um backup da GAIA.");
+    if (b3.verificacao !== verificacao(JSON.stringify(b3.dados)))
+      throw new Error("O backup está corrompido ou foi alterado. Nada foi restaurado.");
+    const dados = migrar(b3.dados), e3 = validar(dados);
+    if (e3.length) throw new Error("O backup tem dados inválidos: " + e3.slice(0, 3).join(" "));
+    return { dados, criadoEm: b3.criadoEm };
+  }
+  function comparar(atual, novo) {
+    const m3 = (l3) => new Map(l3.filter((c3) => !c3.arquivadoEm).map((c3) => [c3.id, c3])), a3 = m3(atual.cursadas), n5 = m3(novo.cursadas), campos = ["semestre", "codigo", "nome", "ch", "nota", "situacao", "natureza", "professor"];
+    return {
+      acrescenta: [...n5.values()].filter((c3) => !a3.has(c3.id)),
+      remove: [...a3.values()].filter((c3) => !n5.has(c3.id)),
+      altera: [...n5.values()].filter((c3) => a3.has(c3.id) && campos.some((k3) => a3.get(c3.id)[k3] !== c3[k3]))
+    };
+  }
 
   // src/dados/leitor-historico.js
   var COD = "[A-Z]{2,6}\\d{2,5}";
@@ -62547,7 +63017,7 @@ dialog.leve::backdrop {
     professor: "professor"
   };
   var val = (k3, v3) => k3 === "nota" ? num2(v3) : k3 === "situacao" ? SITUACOES[v3] : k3 === "natureza" ? NATUREZAS[v3] ?? "não informado" : v3 || "vazio";
-  function previa(h3, p3, confirmar2) {
+  function previa2(h3, p3, confirmar2) {
     const n5 = p3.novas.length, m3 = p3.mudam.length, nada = !n5 && !m3;
     abrirJanela(
       `<h2 id="janela-titulo">${nada ? "Nada novo nas disciplinas" : "Confira antes de salvar"}</h2><p class="mudo">Histórico emitido em ${dia(h3.indices.emitidoEm, true) || "data não informada"}${h3.curriculo.nome ? `, currículo ${esc(h3.curriculo.nome)}` : ""}. Nome, CPF, RG, matrícula e nascimento não são guardados.</p>
@@ -62599,7 +63069,7 @@ dialog.leve::backdrop {
         throw new Error("O PDF não tem texto. Use o arquivo emitido pelo SIGAA, não uma foto ou digitalização.");
       const h3 = lerHistorico(linhas);
       $("aviso").hidden = true;
-      previa(h3, planejarImportacao(estado, h3), async (manter) => {
+      previa2(h3, planejarImportacao(estado, h3), async (manter) => {
         if (await aplicar((e3) => importar(e3, h3, manter), {
           motivo: "Antes de importar o histórico",
           texto: "Histórico registrado."
@@ -62724,6 +63194,7 @@ dialog.leve::backdrop {
       pintar();
     },
     tema: (b3) => aplicar((e3) => ({ ...e3, tema: b3.dataset.tema })),
+    festa: () => comemorar(),
     limparSim: () => aplicar(limparSimulacao, { texto: "Simulação limpa." }),
     organizar: () => {
       ui.filtroArea = "";
@@ -62861,6 +63332,7 @@ dialog.leve::backdrop {
     for (const i3 of ["tela", "janela"])
       $(i3).addEventListener("change", (e3) => {
         if (e3.target.dataset.cores !== void 0) aplicar((s3) => ({ ...s3, daltonismo: e3.target.checked }));
+        if (e3.target.dataset.dourado !== void 0) aplicar((s3) => definirDourado(s3, e3.target.checked));
       });
   }
 
@@ -62897,11 +63369,12 @@ dialog.leve::backdrop {
   pintar();
   mostrar();
   ligarEventos();
+  vigiarConclusao();
   aoMudarTema(pintar);
   abertura();
   rodape();
   animar();
-  iniciar();
+  iniciar().then(previaDaFesta);
 })();
 </script>
 </body>

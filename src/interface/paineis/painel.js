@@ -1,5 +1,6 @@
 // Tela Painel: progresso, destaques e resumo do CR.
 import { areaDe } from '../../dominio/areas.js';
+import { conclusao, obrigatoriasQueFaltam } from '../../dominio/conclusao.js';
 import { calcularCR, evolucao, progresso } from '../../dominio/cr.js';
 import { destaques } from '../../dominio/destaques.js';
 import { preverFormatura } from '../../dominio/formatura.js';
@@ -14,11 +15,17 @@ export const painel = {
       return `<p class="mudo cresce">Comece pelo seu histórico. A leitura acontece no seu aparelho.</p>${comecar()}${planta}`;
     if (p.fracao === null)
       return `<div class="num">${inteiro(p.horas)} <small>horas aprovadas</small></div><button class="botao mini" type="button" data-acao="curso">Informar total do curso</button>${planta}`;
+    const fim = conclusao(e);
+    if (fim) {
+      const cr = calcularCR(e).valor;
+      return `<div class="marcos"><div><h3>Curso concluído</h3><div class="num">100%</div><p class="mudo">${inteiro(p.horas)} de ${inteiro(p.exigido)} h</p></div><div><h3>Último semestre</h3><div class="num">${esc(fim.semestre ?? '–')}</div><p class="mudo">${plural(fim.semestres, 'semestre cursado', 'semestres cursados')}</p></div></div>${planta}<div class="fatos"><p><span>CR calculado ao concluir</span><b>${num(cr, 2)}</b></p><p><span>Disciplinas cumpridas</span><b>${inteiro(fim.aprovadas)}</b></p></div><p style="flex:1 1 100%;margin-top:12px"><button class="botao mini" type="button" data-acao="festa">Ver a comemoração de novo</button></p>`;
+    }
+    const falta = p.fracao === 1 ? obrigatoriasQueFaltam(e) : [];
     const f = preverFormatura(e),
       prazos = e.curriculo.prazoPadrao
         ? `Prazo padrão ${esc(e.curriculo.prazoPadrao)}, máximo ${esc(e.curriculo.prazoMaximo)}`
         : '';
-    const feito = `<div class="num">${Math.round(p.fracao * 100)}%</div><p class="mudo">${inteiro(p.horas)} de ${inteiro(p.exigido)} h${p.extra ? `, com ${p.extra} h lançadas à mão` : ''}`;
+    const feito = `<div class="num">${Math.floor(p.fracao * 100)}%</div><p class="mudo">${inteiro(p.horas)} de ${inteiro(p.exigido)} h${p.extra ? `, com ${p.extra} h lançadas à mão` : ''}${falta.length ? `. As horas fecharam, mas ainda falta ${esc(falta[0].nome)}${falta.length > 1 ? ` e mais ${falta.length - 1}` : ''}` : ''}`;
     if (!f) return `${feito}${prazos ? '<br>' + prazos : ''}</p>${planta}`;
     const materias = q => {
       const v = Math.round(q * 10) / 10;

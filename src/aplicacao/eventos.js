@@ -98,5 +98,6 @@ export function ligarEventos() {
   for (const i of ['tela', 'janela'])
     $(i).addEventListener('change', e => {
       if (e.target.dataset.cores !== undefined) aplicar(s => ({ ...s, daltonismo: e.target.checked }));
+      if (e.target.dataset.dourado !== undefined) aplicar(s => C.definirDourado(s, e.target.checked));
     });
 }

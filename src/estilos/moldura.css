@@ -47,7 +47,7 @@ nav a:hover,
   background: color-mix(in srgb, var(--sobre-mata) 13%, transparent);
 }
 nav a[aria-current] {
-  background: #dcebc6;
+  background: var(--broto-claro);
   color: #10261b;
 }
 nav a > svg,

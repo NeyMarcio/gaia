@@ -19,9 +19,13 @@ Referência de projeto. Não aparece no site.
 
 **Movimento:** tudo cresce a partir da base. O vento é leve e só o mouse causa movimentos maiores.
 
-**Limite:** madeira só no logo e na placa do rodapé. Plantas no logo, no menu e nas bordas, nunca atrás de números ou textos longos.
+**Limite:** madeira só no logo, na placa do rodapé e no PARABÉNS da comemoração. Plantas no logo, no menu e nas bordas, nunca atrás de números ou textos longos.
 
 **Rodapé:** gramado com a assinatura cortada na grama (letras claras e curtas, em volta grama alta) e uma placa de madeira com o link.
+
+## Dourado de formatura
+
+Quando o curso fecha 100%, PARABÉNS cresce em madeira, folhas caem e se juntam no chão, e o verde vira ouro. Só mudam as cores de identidade: "normal" continua verde, para não se confundir com o amarelo de "atenção". As cores estão em `src/estilos/festa.css`. Para ver sem concluir o curso, abra a GAIA com `#parabens` no fim do endereço.
 
 ## Cores para daltonismo
 

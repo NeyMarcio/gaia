@@ -52,7 +52,7 @@
   white-space: nowrap;
 }
 .n1 .botao {
-  background: #dcebc6;
+  background: var(--broto-claro);
   color: #10261b;
 }
 .botao.leve {

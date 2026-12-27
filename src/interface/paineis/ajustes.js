@@ -1,4 +1,5 @@
 // Tela Ajustes: backup, regras, aparência, áreas e registro de alterações.
+import { conclusao } from '../../dominio/conclusao.js';
 import { FIXAS, REGPG, REGRAS } from '../../conteudo/regras-ufba.js';
 import {
   CONJUNTOS,
@@ -33,7 +34,7 @@ export const ajustes = {
       )
       .join(
         '',
-      )}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e.daltonismo ? 'checked' : ''}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${['aprovada', 'em_andamento', 'reprovada'].map(selo).join('')}</p>`,
+      )}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e.daltonismo ? 'checked' : ''}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label>${conclusao(e) ? `<label class="regra"><input type="checkbox" data-dourado="1" ${e.festa.dourado ? 'checked' : ''}><span><b>Dourado de formatura</b><br><span class="mudo">Desmarque para voltar ao verde.</span></span></label>` : ''}<p class="linha" style="gap:6px 18px">${['aprovada', 'em_andamento', 'reprovada'].map(selo).join('')}</p>`,
   resumoAreas(e) {
     const l = disciplinas(e),
       sem = l.filter(d => areaDe(e, d) === OUTRAS).length,

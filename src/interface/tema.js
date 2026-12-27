@@ -1,4 +1,5 @@
 // Tema claro ou escuro e cores para daltonismo.
+import { conclusao } from '../dominio/conclusao.js';
 import { redesenharRodape } from './rodape.js';
 import { $, noEscuro } from './util.js';
 
@@ -17,6 +18,24 @@ const mostrarTema = () => {
   escuro = e;
   r.classList.toggle('escuro', e);
   redesenharRodape();
+};
+// Depois do curso concluído, o verde vira ouro, a menos que a pessoa desligue em Aparência.
+let dourado = null,
+  previa = false;
+const aplicarDourado = quer => {
+  const r = document.documentElement;
+  if (quer === dourado) return;
+  if (dourado !== null) {
+    r.classList.add('virando');
+    setTimeout(() => r.classList.remove('virando'), 1900);
+  }
+  dourado = quer;
+  r.classList.toggle('dourado', quer);
+  redesenharRodape();
+};
+export const mostrarDourado = v => {
+  previa = v;
+  aplicarDourado(v);
 };
 /* Redesenha quando o aparelho ou a página hospedeira troca de tema. */
 export function aoMudarTema(redesenhar) {
@@ -37,4 +56,5 @@ export const aplicarTema = estado => {
   if (estado.daltonismo) r.dataset.cores = 'daltonismo';
   else delete r.dataset.cores;
   mostrarTema();
+  aplicarDourado(previa || (estado.festa.vista && estado.festa.dourado && conclusao(estado) !== null));
 };

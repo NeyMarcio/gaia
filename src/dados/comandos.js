@@ -229,6 +229,8 @@ export const alternarAtipico = (e0, r) => {
   s.atipico = !s.atipico;
   return anotar(e, s.atipico ? 'Marcou como atípico' : 'Desmarcou como atípico', r);
 };
+export const marcarFesta = e0 => ({ ...structuredClone(e0), festa: { ...e0.festa, vista: true } });
+export const definirDourado = (e0, v) => ({ ...structuredClone(e0), festa: { ...e0.festa, dourado: v } });
 export function salvarCurso(e0, d) {
   const e = structuredClone(e0),
     t = v => ({ obrigatorias: null, optativas: null, complementares: null, ...(v ?? {}) });
