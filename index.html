@@ -1792,6 +1792,9 @@ dialog.leve::backdrop {
 #festa .botao {
   margin-top: 12px;
 }
+html:has(#festa[open]) {
+  overflow: hidden;
+}
 </style>
 </head>
 <body>
@@ -62646,7 +62649,7 @@ dialog.leve::backdrop {
   function desenhar2(dt3) {
     medir();
     if (!F.w) return;
-    F.s += dt3;
+    F.s = (performance.now() - F.inicio) / 1e3;
     const cheio = F.w < 640 ? 34 : 80;
     F.falta += dt3 * (F.s < 9 ? 16 : 5);
     for (; F.falta > 1; F.falta--) if (F.s > 0.9 && F.voando.length < cheio) F.voando.push(nova());
@@ -62676,7 +62679,7 @@ dialog.leve::backdrop {
     if (d3.open) return;
     $("festa-titulo").textContent = titulo2;
     $("festa-texto").textContent = texto;
-    F = { s: 0, falta: 0, voando: [], chao: document.createElement("canvas"), virar };
+    F = { s: 0, inicio: performance.now(), falta: 0, voando: [], chao: document.createElement("canvas"), virar };
     d3.showModal();
     svg.dataset.planta = "parabens";
     plantar(svg);

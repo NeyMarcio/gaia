@@ -68,7 +68,7 @@ function pousar(o) {
 function desenhar(dt) {
   medir();
   if (!F.w) return;
-  F.s += dt;
+  F.s = (performance.now() - F.inicio) / 1000; // pelo relógio, como as letras, mesmo se a página engasgar
   const cheio = F.w < 640 ? 34 : 80;
   F.falta += dt * (F.s < 9 ? 16 : 5);
   for (; F.falta > 1; F.falta--) if (F.s > 0.9 && F.voando.length < cheio) F.voando.push(nova());
@@ -100,7 +100,7 @@ export function festejar({ titulo, texto, virar }) {
   if (d.open) return;
   $('festa-titulo').textContent = titulo;
   $('festa-texto').textContent = texto;
-  F = { s: 0, falta: 0, voando: [], chao: document.createElement('canvas'), virar };
+  F = { s: 0, inicio: performance.now(), falta: 0, voando: [], chao: document.createElement('canvas'), virar };
   d.showModal();
   svg.dataset.planta = 'parabens';
   plantar(svg);

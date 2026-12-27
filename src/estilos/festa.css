@@ -106,3 +106,6 @@
 #festa .botao {
   margin-top: 12px;
 }
+html:has(#festa[open]) {
+  overflow: hidden;
+}
