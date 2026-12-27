@@ -2,6 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { linhas } from './amostra.js'; import { lerHistorico, titulo } from '../src/dados/leitor-historico.js'; import * as C from '../src/dados/comandos.js';
 import { calcularCR, progresso, crRecente, evolucao, professores, agrupar, porCarga, semTitulo } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
 import { areaSugerida, areaDe, AREAS } from '../src/conteudo/areas-tema.js'; import { destaques } from '../src/dominio/destaques.js';
+import { inteirosQueSomam100 } from '../src/interface/areas.js';
 import { projetar, estimar, semelhanca, mediaNecessaria, paraCima, testarNoPassado, baseDeNotas } from '../src/dominio/projecao.js';
 import { migrar } from '../src/dados/migracoes.js'; import { criarBackup, lerBackup, comparar } from '../src/dados/backup.js'; import { abrir, Conflito } from '../src/dados/armazenamento.js';
 const cheio = () => C.importar(estadoVazio(), lerHistorico(linhas)), nova = (x = {}) => ({ semestre: '2029.2', codigo: 'TST100', nome: 'Teste', ch: 60, nota: null, situacao: 'em_andamento', natureza: 'OB', professor: '', ...x });
@@ -100,3 +101,4 @@ test('estimativa: usa as pistas, reconhece nomes parecidos e o teste no passado 
   const m = estimar({ nome: 'Marketing II', ch: 60, area: 'M' }, b), q = estimar({ nome: 'Estatística II', ch: 60, area: 'Q' }, b); assert.ok(m.nota > 7.5 && q.nota < 6.5); assert.ok(Math.abs(m.pistas.reduce((a, p) => a + p.peso, 0) - 1) < 1e-9);
   const l = [...Array(6)].map((_, i) => ({ id: i, codigo: 'Y' + i, nome: 'A' + i, ch: 60, nota: 7, semestre: '2028.1', area: 'M' })); const t1 = testarNoPassado([...l, { ...l[0], semestre: '2028.2', nota: 3 }]), t2 = testarNoPassado([...l, { ...l[0], semestre: '2028.2', nota: 3 }, { ...l[0], semestre: '2029.1', nota: 0 }]); assert.equal(t1.erros[0].prev, t2.erros[0].prev); assert.equal(t1.erro, 4);
 });
+test('pesos mostrados somam 100%', () => { assert.deepEqual(inteirosQueSomam100([.417, .317, .158, .108]).reduce((a, x) => a + x, 0), 100); assert.deepEqual(inteirosQueSomam100([1]), [100]); assert.deepEqual(inteirosQueSomam100([.5, .5]), [50, 50]); });
