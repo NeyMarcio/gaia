@@ -60724,7 +60724,7 @@ dialog.leve::backdrop {
         erros.push({ semestre: s3, ch: c3.ch, nome: c3.nome, nota: c3.nota, prev: estimar(c3, antes, W3).nota, simples: cr2 });
     }
     if (!erros.length) return null;
-    const abs = (k3) => erros.reduce((a3, x3) => a3 + Math.abs(x3.nota - x3[k3]), 0) / erros.length;
+    const horas2 = erros.reduce((a3, x3) => a3 + x3.ch, 0), abs = (k3) => erros.reduce((a3, x3) => a3 + Math.abs(x3.nota - x3[k3]) * x3.ch, 0) / horas2;
     return { n: erros.length, erro: abs("prev"), erroSimples: abs("simples"), erros };
   }
   var SEM_NOTA = 15;
@@ -60777,16 +60777,7 @@ dialog.leve::backdrop {
       return p3 / h3;
     };
     const and = itens.filter((i3) => i3.tipo === "andamento"), sim = (i3) => i3.simulada ?? i3.estimada, est = (i3) => i3.estimada, teste = testarNoPassado(base);
-    let desvio = 1;
-    if (teste) {
-      const g3 = /* @__PURE__ */ new Map();
-      for (const x3 of teste.erros) g3.set(x3.semestre, [...g3.get(x3.semestre) ?? [], x3]);
-      const d3 = [...g3.values()].map((l3) => {
-        const h3 = l3.reduce((a3, x3) => a3 + x3.ch, 0);
-        return Math.abs(l3.reduce((a3, x3) => a3 + (x3.nota - x3.prev) * x3.ch, 0) / h3);
-      });
-      desvio = d3.reduce((a3, x3) => a3 + x3, 0) / d3.length;
-    }
+    const desvio = teste?.erro ?? 1;
     const lim2 = (v3) => Math.min(10, Math.max(0, v3));
     return {
       atual: r3.valor,
@@ -61547,7 +61538,7 @@ dialog.leve::backdrop {
       const p3 = proj(e3);
       if (!p3) return '<p class="mudo">Aparece quando houver notas.</p>';
       const t3 = p3.teste;
-      return `<div class="texto"><p>Para cada disciplina que falta, a GAIA combina cinco pistas: sua média geral, a média na mesma área, a média na mesma carga horária, as notas em matérias de nome parecido e os dois últimos semestres. Quanto mais notas uma pista tem, mais ela pesa. No simulador, clique na nota estimada para ver os pesos.</p>${t3 ? `<p><b>Quanto ela erra:</b> refiz seus semestres anteriores usando só o que existia antes de cada um. Em ${t3.n} notas, o erro médio foi de ${num2(t3.erro)} por disciplina. Repetir o CR da época erraria ${num2(t3.erroSimples)}. ${t3.erroSimples - t3.erro > 0.3 ? "O método ajuda." : t3.erroSimples > t3.erro ? "O ganho é pequeno, então use como referência, não como promessa." : "Com seus dados, o método ainda não supera essa conta simples; use com cautela."}</p>` : "<p><b>Ainda não há notas suficientes para medir o erro.</b> A faixa usa 1 ponto para mais e para menos.</p>"}<p><b>A faixa</b> mostra o CR final se a média do que falta vier ${num2(p3.desvio)} abaixo ou acima do previsto${t3 ? ", que é o quanto seus semestres costumaram se afastar da estimativa" : ""}.</p><p class="mudo">Ficam de fora atividades complementares, ENADE e homologação de extensão, por não terem nota. Estágio e TCC entram como disciplinas com nota; isso ainda não foi confirmado com o Colegiado.</p></div>`;
+      return `<div class="texto"><p>Para cada disciplina que falta, a GAIA combina cinco pistas: sua média geral, a média na mesma área, a média na mesma carga horária, as notas em matérias de nome parecido e os dois últimos semestres. Quanto mais notas uma pista tem, mais ela pesa. No simulador, clique na nota estimada para ver os pesos.</p>${t3 ? `<p><b>Quanto ela erra:</b> refiz seus semestres anteriores usando só o que existia antes de cada um. Em ${t3.n} notas, o erro médio foi de ${num2(t3.erro)} por disciplina, com peso pela carga horária. Repetir o CR da época erraria ${num2(t3.erroSimples)}. ${t3.erroSimples - t3.erro > 0.3 ? "O método ajuda." : t3.erroSimples > t3.erro ? "O ganho é pequeno, então use como referência, não como promessa." : "Com seus dados, o método ainda não supera essa conta simples; use com cautela."}</p>` : "<p><b>Ainda não há notas suficientes para medir o erro.</b> A faixa usa 1 ponto para mais e para menos.</p>"}<p><b>A faixa</b> mostra o CR final se a média do que falta vier ${num2(p3.desvio)} abaixo ou acima do previsto${t3 ? ", que é esse mesmo erro médio" : ""}. É uma margem de segurança, não uma garantia: o resultado pode ficar fora dela.</p><p class="mudo">Ficam de fora atividades complementares, ENADE e homologação de extensão, por não terem nota. Estágio e TCC entram como disciplinas com nota; isso ainda não foi confirmado com o Colegiado.</p></div>`;
     }
   };
 

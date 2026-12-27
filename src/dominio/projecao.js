@@ -109,7 +109,9 @@ export function testarNoPassado(base, W = PESOS) {
       erros.push({ semestre: s, ch: c.ch, nome: c.nome, nota: c.nota, prev: estimar(c, antes, W).nota, simples: cr });
   }
   if (!erros.length) return null;
-  const abs = k => erros.reduce((a, x) => a + Math.abs(x.nota - x[k]), 0) / erros.length;
+  // Erro absoluto médio, com peso pela carga horária.
+  const horas = erros.reduce((a, x) => a + x.ch, 0),
+    abs = k => erros.reduce((a, x) => a + Math.abs(x.nota - x[k]) * x.ch, 0) / horas;
   return { n: erros.length, erro: abs('prev'), erroSimples: abs('simples'), erros };
 }
 
@@ -180,16 +182,9 @@ export function projetar(e, areaDe) {
     sim = i => i.simulada ?? i.estimada,
     est = i => i.estimada,
     teste = testarNoPassado(base);
-  let desvio = 1;
-  if (teste) {
-    const g = new Map();
-    for (const x of teste.erros) g.set(x.semestre, [...(g.get(x.semestre) ?? []), x]);
-    const d = [...g.values()].map(l => {
-      const h = l.reduce((a, x) => a + x.ch, 0);
-      return Math.abs(l.reduce((a, x) => a + (x.nota - x.prev) * x.ch, 0) / h);
-    });
-    desvio = d.reduce((a, x) => a + x, 0) / d.length;
-  }
+  // Margem da faixa: erro absoluto médio por disciplina, com peso pelas horas. Um erro para cima não anula um para baixo.
+  // Não é um intervalo de confiança. Sem semestres para testar, usa 1 ponto.
+  const desvio = teste?.erro ?? 1;
   const lim = v => Math.min(10, Math.max(0, v));
   return {
     atual: r.valor,

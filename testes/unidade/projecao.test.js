@@ -97,3 +97,20 @@ test('formatura: semestre pelo ritmo, sem contar o que está em andamento como f
   assert.ok(f.ritmo > 0 && f.melhor >= f.ritmo);
   assert.equal(preverFormatura(estadoVazio()), null);
 });
+
+test('faixa: erros para cima e para baixo não se anulam e pesam pela carga horária', () => {
+  // Cinco notas 7 levam a estimativa a 7 em tudo; no semestre seguinte uma nota fica 2 abaixo e a outra 2 acima.
+  const base = [...Array(5)].map((_, i) => ({
+    id: i,
+    codigo: 'Y' + i,
+    nome: 'A' + i,
+    ch: 60,
+    nota: 7,
+    semestre: '2028.1',
+  }));
+  const seguinte = (nota, ch, i) => ({ ...base[0], id: 9 + i, nota, ch, semestre: '2028.2' });
+  assert.equal(testarNoPassado([...base, seguinte(5, 60, 0), seguinte(9, 60, 1)]).erro, 2);
+  assert.equal(testarNoPassado([...base, seguinte(5, 90, 0), seguinte(7, 30, 1)]).erro, 1.5);
+  const p = projetarEstado(cheio());
+  assert.equal(p.desvio, p.teste?.erro ?? 1);
+});
