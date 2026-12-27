@@ -8,9 +8,10 @@ _As imagens usam um histórico inventado._
 
 ## Como usar
 
-1. Abra o arquivo [`index.html`](index.html) e clique no botão de baixar (**Download raw file**).
-2. Abra o arquivo baixado no navegador.
-3. Clique em **Ler PDF do histórico** e escolha o histórico emitido no SIGAA da UFBA. Se preferir, preencha à mão.
+1. Abra **[neymarcio.github.io/gaia](https://neymarcio.github.io/gaia/)**.
+2. Clique em **Ler PDF do histórico** e escolha o histórico emitido no SIGAA da UFBA. Se preferir, preencha à mão.
+
+Para usar sem internet, abra o arquivo [`index.html`](index.html), clique em **Download raw file** e abra o arquivo baixado no navegador.
 
 Seus dados ficam só no navegador em que você usou. Para levar a outro aparelho, use **Ajustes > Salvar backup** e restaure o arquivo lá.
 
