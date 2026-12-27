@@ -11,6 +11,7 @@ Sistema pessoal de gestão acadêmica. Roda no navegador, sem servidor e sem log
 - Projeção do CR final, média necessária para uma meta e simulador de notas, com o erro do método medido nos semestres passados.
 - Semestre de formatura estimado pelo ritmo de horas aprovadas.
 - Tema claro e escuro, e cores para daltonismo que valem para todos os tipos e graus.
+- Rodapé com a assinatura cortada na grama.
 - Salvamento no navegador, backup em arquivo, restauração, cópias internas e histórico de alterações.
 
 ## Usar

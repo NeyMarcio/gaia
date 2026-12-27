@@ -15,11 +15,21 @@
 <header class="lado">
   <a class="marca" href="#painel" aria-label="GAIA, ir para o painel"><svg class="planta" data-planta="compacta" aria-hidden="true"></svg></a>
   <nav aria-label="Telas" id="menu"></nav>
-  <button class="tema" id="tema" type="button" aria-label="Aparência" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg><span>Aparência</span></button>
+  <button class="tema" id="tema" type="button" aria-haspopup="dialog"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200" fill="currentColor"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12h2.500M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" fill="currentColor"/></svg><span>Aparência<small id="tema-atual"></small></span></button>
   <div class="mato" aria-hidden="true"><svg class="planta" data-planta="mato"></svg></div>
 </header>
 
 <main id="tela"></main>
+<footer class="rodape">
+  <p class="so-leitor">Idealizado e criado por Ney Márcio</p>
+  <div id="relva" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+  <a class="placa" href="https://www.linkedin.com/in/ney-marcio/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 300 176" aria-hidden="true">
+    <path class="p-poste" d="M55 66l19-2 3 112H54zM226 64l19 2 1 110h-22z"/><path class="p-veio" d="M62 108l1 66M70 112l-1 62M233 110l1 64M240 112l0 62"/>
+    <path class="p-borda" d="M8 27L291 21l4 9-3 25 5 27-6 13L12 101l-7-12 5-22-6-24z"/><path class="p-face" d="M8 22L291 16l4 9-3 25 5 27-6 13L12 96l-7-12 5-22-6-24z"/>
+    <path class="p-veio" d="M14 33c60-6 96 3 150-2s82-6 122-3M12 85c50-5 92 2 140-2s96-5 136-1M18 45c18-3 30-2 44 0M240 74c18-3 32-2 48-1M14 72c14-3 24-2 34 0M236 40c18-4 34-3 50-1"/><path class="p-no" d="M30 58c0-6 14-7 15-1s-14 8-15 1zM35 58c1-3 6-3 6 0s-6 3-6 0z"/>
+    <circle class="p-prego" cx="65" cy="27" r="3"/><circle class="p-prego" cx="235" cy="24" r="3"/><circle class="p-prego" cx="65" cy="88" r="3"/><circle class="p-prego" cx="235" cy="84" r="3"/>
+    <g class="p-broto"><path class="cau" stroke-width="3" d="M268 19c0-8 3-12 8-17"/><path class="lam" d="M276 3c1-11 10-15 20-13-1 10-9 16-20 13z"/><path class="lam esc" d="M269 11c-9 1-14-4-15-12 9-1 15 4 15 12z"/></g></svg><span>Falar comigo<br>no LinkedIn</span></a>
+</footer>
 </div>
 
 <div id="aviso" role="status" aria-live="polite" hidden></div>

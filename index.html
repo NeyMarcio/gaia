@@ -43,8 +43,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--titulo);line-height:1.1;text-wrap
 .botao{font:600 16px/1 var(--texto);min-height:44px;padding:0 20px;border:0;border-radius:0 16px 0 16px;background:var(--mata);color:var(--sobre-mata);cursor:pointer;transition:border-radius .3s}
 .botao:hover{border-radius:16px 0 16px 0}
 
-.app{display:grid;grid-template-columns:clamp(184px,19vw,256px) minmax(0,1fr);min-height:100vh}
-.lado{background:var(--mata);color:var(--sobre-mata);--ipe:#ebb93a;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:26px 14px 0;overflow:hidden}
+.app{display:grid;grid-template-columns:clamp(184px,19vw,256px) minmax(0,1fr);min-height:100vh;grid-template-rows:1fr auto}
+.lado{grid-row:1/3;background:var(--mata);color:var(--sobre-mata);--ipe:#ebb93a;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:26px 14px 0;overflow:hidden}
 .marca{display:block;padding:0 6px 26px}.marca svg{width:100%;height:auto}
 nav{display:grid;gap:4px}
 nav a,.tema{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;color:inherit;text-decoration:none;font-weight:600;border-radius:0 18px 0 18px;transition:background .25s}
@@ -55,6 +55,9 @@ nav a .marcador{margin-left:auto;width:16px;height:22px;fill:#d9a21b;stroke:#102
 nav a[aria-current] .marcador{transform:rotate(18deg)}
 .tema{border:0;background:none;font:inherit;font-weight:600;cursor:pointer;text-align:left;margin-top:4px}
 .mato{margin:auto -14px 0;flex:0 1 190px;min-height:0;opacity:.75}.mato svg{width:100%;height:100%}
+.tema small{display:block;font-size:14px;font-weight:400;line-height:1.2;opacity:.85}.tema span{line-height:1.25}.tema{padding-block:6px}
+.tema .lua,.escuro .tema .sol{display:none}.escuro .tema .lua{display:block}.tema svg{animation:virar .4s cubic-bezier(.3,1.5,.5,1)}@keyframes virar{from{transform:rotate(-90deg) scale(.4)}}
+.trocando,.trocando *{transition:background-color .35s,color .35s,border-color .35s!important}
 
 main{padding:30px clamp(16px,2.6vw,44px) 48px;max-width:1480px;width:100%}
 h1{font-size:clamp(36px,3.800vw,52px);font-weight:600;letter-spacing:-.01em;margin-bottom:22px}h1:focus{outline:none}
@@ -134,6 +137,18 @@ html{overflow-x:clip}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [data-cores=daltonismo] .selo.atencao::before{width:13px;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}[data-cores=daltonismo] .selo.risco::before{width:12px;border-radius:0;clip-path:polygon(0 18%,18% 0,50% 32%,82% 0,100% 18%,68% 50%,100% 82%,82% 100%,50% 68%,18% 100%,0 82%,32% 50%)}
 .a-aparencia{flex:none}
+dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:none}
+
+/* Rodapé: gramado e placa de madeira */
+.rodape{grid-column:2;position:relative;margin-top:12px;overflow:hidden}
+#relva{position:relative;height:300px}#relva canvas{position:absolute;inset:0;width:100%;height:100%}#relva canvas+canvas{z-index:2;pointer-events:none}
+.placa{position:absolute;z-index:1;right:clamp(14px,3vw,48px);bottom:14px;width:290px;color:#fbf1de;text-decoration:none;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}.placa svg{width:100%;height:auto;overflow:visible}
+.placa span{position:absolute;left:14%;right:6%;top:10%;height:44%;display:grid;place-content:center;text-align:center;font:600 23px/1.15 var(--titulo);transform:rotate(-1.200deg)}
+.placa:hover{transform:rotate(-1.800deg) translateY(-2px)}.placa:active{transform:none}.placa:focus-visible{outline:3px solid #ebb93a;outline-offset:4px;border-radius:0 14px 0 14px}
+.p-poste{fill:#4b2f1b}.p-borda{fill:#3b2413}.p-face{fill:#6d472b}.p-veio{fill:none;stroke:#573719;stroke-width:1.800;stroke-linecap:round}.p-no{fill:#573719;fill-rule:evenodd}.p-prego{fill:#2a190d}
+.placa .cau{stroke:#73aa6b}.placa .lam{fill:#9ccb88;stroke:#143d29}.placa .lam.esc{fill:#73aa6b}.p-broto{transform-origin:268px 19px;transition:transform .4s cubic-bezier(.3,1.7,.5,1)}.placa:hover .p-broto{transform:rotate(9deg) scale(1.180)}
+@media(max-width:955px){#relva{height:430px}.placa{right:50%;margin-right:-145px;bottom:14px}}
+@media(max-width:639px){#relva{height:390px}}
 </style>
 </head>
 <body>
@@ -144,11 +159,21 @@ html{overflow-x:clip}
 <header class="lado">
   <a class="marca" href="#painel" aria-label="GAIA, ir para o painel"><svg class="planta" data-planta="compacta" aria-hidden="true"></svg></a>
   <nav aria-label="Telas" id="menu"></nav>
-  <button class="tema" id="tema" type="button" aria-label="Aparência" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg><span>Aparência</span></button>
+  <button class="tema" id="tema" type="button" aria-haspopup="dialog"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200" fill="currentColor"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12h2.500M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" fill="currentColor"/></svg><span>Aparência<small id="tema-atual"></small></span></button>
   <div class="mato" aria-hidden="true"><svg class="planta" data-planta="mato"></svg></div>
 </header>
 
 <main id="tela"></main>
+<footer class="rodape">
+  <p class="so-leitor">Idealizado e criado por Ney Márcio</p>
+  <div id="relva" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+  <a class="placa" href="https://www.linkedin.com/in/ney-marcio/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 300 176" aria-hidden="true">
+    <path class="p-poste" d="M55 66l19-2 3 112H54zM226 64l19 2 1 110h-22z"/><path class="p-veio" d="M62 108l1 66M70 112l-1 62M233 110l1 64M240 112l0 62"/>
+    <path class="p-borda" d="M8 27L291 21l4 9-3 25 5 27-6 13L12 101l-7-12 5-22-6-24z"/><path class="p-face" d="M8 22L291 16l4 9-3 25 5 27-6 13L12 96l-7-12 5-22-6-24z"/>
+    <path class="p-veio" d="M14 33c60-6 96 3 150-2s82-6 122-3M12 85c50-5 92 2 140-2s96-5 136-1M18 45c18-3 30-2 44 0M240 74c18-3 32-2 48-1M14 72c14-3 24-2 34 0M236 40c18-4 34-3 50-1"/><path class="p-no" d="M30 58c0-6 14-7 15-1s-14 8-15 1zM35 58c1-3 6-3 6 0s-6 3-6 0z"/>
+    <circle class="p-prego" cx="65" cy="27" r="3"/><circle class="p-prego" cx="235" cy="24" r="3"/><circle class="p-prego" cx="65" cy="88" r="3"/><circle class="p-prego" cx="235" cy="84" r="3"/>
+    <g class="p-broto"><path class="cau" stroke-width="3" d="M268 19c0-8 3-12 8-17"/><path class="lam" d="M276 3c1-11 10-15 20-13-1 10-9 16-20 13z"/><path class="lam esc" d="M269 11c-9 1-14-4-15-12 9-1 15 4 15 12z"/></g></svg><span>Falar comigo<br>no LinkedIn</span></a>
+</footer>
 </div>
 
 <div id="aviso" role="status" aria-live="polite" hidden></div>
@@ -649,22 +674,22 @@ html{overflow-x:clip}
       D3[E3] = 1 << l3 - 1 - u3;
     }
     const S3 = -f3, k3 = -m3, R3 = t3 - p3, N4 = Ot[a3];
-    let G3 = new Uint8Array(t3);
+    let G4 = new Uint8Array(t3);
     const M3 = [], U3 = o3.decoder, x3 = o3.contextCache.getContexts("GB");
     let L3, H3, J3, v3, Y3, K3 = 0, T3 = 0;
     for (let e4 = 0; e4 < i3; e4++) {
       if (r3) {
         K3 ^= U3.readBit(x3, N4);
         if (K3) {
-          M3.push(G3);
+          M3.push(G4);
           continue;
         }
       }
-      G3 = new Uint8Array(G3);
-      M3.push(G3);
+      G4 = new Uint8Array(G4);
+      M3.push(G4);
       for (L3 = 0; L3 < t3; L3++) {
         if (g3 && s3[e4][L3]) {
-          G3[L3] = 0;
+          G4[L3] = 0;
           continue;
         }
         if (L3 >= S3 && L3 < R3 && e4 >= k3) {
@@ -693,7 +718,7 @@ html{overflow-x:clip}
           }
         }
         const i4 = U3.readBit(x3, T3);
-        G3[L3] = i4;
+        G4[L3] = i4;
       }
     }
     return M3;
@@ -761,22 +786,22 @@ html{overflow-x:clip}
         let r4 = 0;
         n5 > 1 && (r4 = e3 ? p3.readBits(f3) : decodeInteger(D3, "IAIT", b3));
         const s4 = n5 * S3 + r4, k4 = e3 ? Q3.symbolIDTable.decode(p3) : decodeIAID(D3, b3, g3), R3 = t3 && (e3 ? p3.readBit() : decodeInteger(D3, "IARI", b3));
-        let N4 = o3[k4], G3 = N4[0].length, M3 = N4.length;
+        let N4 = o3[k4], G4 = N4[0].length, M3 = N4.length;
         if (R3) {
           const e4 = decodeInteger(D3, "IARDW", b3), t4 = decodeInteger(D3, "IARDH", b3);
-          G3 += e4;
+          G4 += e4;
           M3 += t4;
-          N4 = decodeRefinement(G3, M3, E3, N4, (e4 >> 1) + decodeInteger(D3, "IARDX", b3), (t4 >> 1) + decodeInteger(D3, "IARDY", b3), false, u3, d3);
+          N4 = decodeRefinement(G4, M3, E3, N4, (e4 >> 1) + decodeInteger(D3, "IARDX", b3), (t4 >> 1) + decodeInteger(D3, "IARDY", b3), false, u3, d3);
         }
         let U3 = 0;
-        c3 ? 1 & h3 ? U3 = M3 - 1 : a4 += M3 - 1 : h3 > 1 ? a4 += G3 - 1 : U3 = G3 - 1;
-        const x3 = s4 - (1 & h3 ? 0 : M3 - 1), L3 = a4 - (2 & h3 ? G3 - 1 : 0);
+        c3 ? 1 & h3 ? U3 = M3 - 1 : a4 += M3 - 1 : h3 > 1 ? a4 += G4 - 1 : U3 = G4 - 1;
+        const x3 = s4 - (1 & h3 ? 0 : M3 - 1), L3 = a4 - (2 & h3 ? G4 - 1 : 0);
         let H3, J3, v3;
         if (c3) for (H3 = 0; H3 < M3; H3++) {
           w3 = m3[L3 + H3];
           if (!w3) continue;
           v3 = N4[H3];
-          const e4 = Math.min(i3 - x3, G3);
+          const e4 = Math.min(i3 - x3, G4);
           switch (C3) {
             case 0:
               for (J3 = 0; J3 < e4; J3++) w3[x3 + J3] |= v3[J3];
@@ -794,10 +819,10 @@ html{overflow-x:clip}
             v3 = N4[J3];
             switch (C3) {
               case 0:
-                for (H3 = 0; H3 < G3; H3++) w3[L3 + H3] |= v3[H3];
+                for (H3 = 0; H3 < G4; H3++) w3[L3 + H3] |= v3[H3];
                 break;
               case 2:
-                for (H3 = 0; H3 < G3; H3++) w3[L3 + H3] ^= v3[H3];
+                for (H3 = 0; H3 < G4; H3++) w3[L3 + H3] ^= v3[H3];
                 break;
               default:
                 throw new Jbig2Error(`operator ${C3} is not supported`);
@@ -1418,10 +1443,10 @@ html{overflow-x:clip}
       }
     };
     let R3, N4 = 0;
-    const G3 = 1 === m3 ? a3[0].blocksPerLine * a3[0].blocksPerColumn : l3 * i3.mcusPerColumn;
+    const G4 = 1 === m3 ? a3[0].blocksPerLine * a3[0].blocksPerColumn : l3 * i3.mcusPerColumn;
     let M3, U3;
-    for (; N4 <= G3; ) {
-      const i4 = r3 ? Math.min(G3 - N4, r3) : G3;
+    for (; N4 <= G4; ) {
+      const i4 = r3 ? Math.min(G4 - N4, r3) : G4;
       if (i4 > 0) {
         for (w3 = 0; w3 < m3; w3++) a3[w3].pred = 0;
         u3 = 0;
@@ -4259,7 +4284,7 @@ html{overflow-x:clip}
     }
     return p3;
   }
-  var e, t, __webpack_exports__, i, a, r, s, n3, o, g, c, l, h, C, Q, E, u, d, f, p, m, y, w, b, D, S, k, R, N2, G, M, U, x, L, H, J, v, Y, K, T, q, O, W, j2, X, V, Z, _, z, $2, AA, eA, tA, iA, aA, rA, sA, nA, oA, gA, IA, cA, lA, hA, CA, BA, QA, EA, uA, dA, fA, pA, mA, yA, wA, bA, DA, FA, SA, kA, RA, NA, GA, MA, UA, xA, LA, HA, JA, vA, YA, KA, TA, qA, OA, PA, WA, jA, XA, VA, ZA, _A, zA, $A, Ae, ee, te, ie, ae, re, se, ne, oe, ge, Ie, ce, le, he, Ce, Be, Qe, Ee, ue, de, fe, pe2, me, ye, we, be, De, Fe, Se, ke, Re, Ne, Ge, Me, Ue, xe, Le, He, Je, ve, Ye, Ke, Te, qe, Oe, Pe, We, je, Xe, Ve, Ze, _e, ze, $e, At, et, tt, it, at, rt, st, nt, ot, gt, It, ct, PasswordException, UnknownErrorException, InvalidPDFException, MissingPDFException, UnexpectedResponseException, FormatError, AbortException, FeatureTest, lt, Util, ht, Ct, Bt, Qt, Et, ut, dt, ft, Name, Cmd, pt, Dict, Ref, RefSet, RefSetCache, BaseStream, mt, yt, MissingDataException, ParserEOFException, XRefEntryException, XRefParseException, wt, bt, Stream, StringStream, NullStream, ChunkedStream, ChunkedStreamManager, ColorSpace, AlternateCS, PatternCS, IndexedCS, DeviceGrayCS, DeviceRgbCS, DeviceRgbaCS, DeviceCmykCS, CalGrayCS, CalRGBCS, LabCS, Dt, BinaryCMapStream, BinaryCMapReader, Ft, DecodeStream, StreamsSequenceStream, Ascii85Stream, AsciiHexStream, St, kt, Rt, Nt, Gt, Mt, Ut, CCITTFaxDecoder, CCITTFaxStream, xt, Lt, Ht, Jt, vt, FlateStream, Yt, ArithmeticDecoder, Jbig2Error, ContextCache, DecodingContext, Kt, Tt, qt, Ot, Pt, Wt, SimpleSegmentVisitor, HuffmanLine, HuffmanTreeNode, HuffmanTable, jt, Reader, Jbig2Image, Jbig2Stream, JpegError, DNLMarkerError, EOIMarkerError, Xt, Vt, Zt, _t, zt, $t, Ai, ei, ti, JpegImage, JpegStream, ii, ai, ri, JpxError, JpxImage, JpxStream, LZWStream, PredictorStream, RunLengthStream, Parser, si, Lexer, Linearization, ni, oi, CMap, IdentityCMap, CMapFactory, gi, Ii, ci, li, hi, Ci, Bi, Qi, Ei, ui, di, fi, pi, mi, CFFParser, CFF, CFFHeader, CFFStrings, CFFIndex, CFFDict, yi, CFFTopDict, wi, CFFPrivateDict, bi, CFFCharset, CFFEncoding, CFFFDSelect, CFFOffsetTracker, CFFCompiler, Di, Fi, Si, ki, Ri, Ni, Gi, Mi, xi, Hi, Ji, vi, Yi, Ki, Ti, qi, Oi, Pi, Wi, ji, Xi, ToUnicodeMap, IdentityToUnicodeMap, CFFFont, Commands, CompiledFont, TrueTypeCompiled, Type2Compiled, FontRendererFactory, Vi, Zi, GlyfTable, Glyph, GlyphHeader, Contour, SimpleGlyph, CompositeGlyph, OpenTypeFileBuilder, _i, zi, $i, Aa, ea, ta, ia, aa, ra, sa, na, Type1CharString, Type1Parser, Type1Font, oa, ga, Ia, ca, fonts_Glyph, Font, ErrorFont, la, ha, Ca, Ba, Qa, Ea, Pattern, BaseShading, RadialAxialShading, MeshStreamReader, ua, MeshShading, DummyShading, da, fa, pa, ma, ya, wa, ba, Da, Fa, Sa, ka, Ra, Na, Ga, Ma, Ua, xa, La, Ha, Ja, va, Ya, Ka, Ta, qa, Oa, Pa, Wa, ja, Xa, Va, Za, _a, za, $a, Ar, er, tr, ir, ar, rr, PostScriptParser, sr, PostScriptToken, PostScriptLexer, BaseLocalCache, LocalImageCache, LocalColorSpaceCache, LocalFunctionCache, LocalGStateCache, LocalTilingPatternCache, RegionalImageCache, GlobalImageCache, PDFFunctionFactory, PDFFunction, PostScriptStack, PostScriptEvaluator, AstNode, AstArgument, AstLiteral, AstBinaryOperation, AstMin, AstVariable, AstVariableDefinition, ExpressionBuilderVisitor, PostScriptCompiler, nr, or, gr, Ir, cr, lr, hr, Cr, Qr, Er, ImageResizer, ur, dr, fr, MurmurHash3_64, pr, NullOptimizer, QueueOptimizer, OperatorList, PDFImage, mr, yr, wr, br, TimeSlotManager, PartialEvaluator, TranslatedFont, StateManager, TextState, EvalState, EvaluatorPreprocessor, DefaultAppearanceEvaluator, AppearanceStreamEvaluator, FakeUnicodeFont, NameOrNumberTree, NameTree, NumberTree, FileSpec, Dr, Fr, Sr, kr, Rr, Nr, Gr, XMLParserBase, SimpleDOMNode, SimpleXMLParser, MetadataParser, Mr, Ur, xr, Lr, Hr, StructTreeRoot, StructElementNode, StructElement, StructTreePage, Catalog, ObjectLoader, Jr, vr, Yr, Kr, Tr, qr, Or, Pr, Wr, jr, Xr, Vr, Zr, _r, zr, $r, As, es, ts, is, as, rs, ss, ns, os, gs, Is, cs, ls, hs, Cs, Bs, Qs, Es, us, ds, fs, ps, ms, ys, ws, bs, Ds, Fs, Ss, ks, Rs, Ns, Gs, Ms, Us, xs, Ls, Hs, Js, vs, Ys, Ks, Ts, qs, Os, Ws, js, Xs, Vs, Zs, _s, zs, $s, An, en, tn, HTMLResult, FontFinder, FontInfo, FontSelector, TextMeasure, an, rn, sn, nn, on, gn, In, cn, ln, hn, Cn, Bn, Qn, En, un, dn, fn, pn, mn, yn, wn, bn, Dn, Fn, Sn, kn, Rn, Nn, XFAObject, XFAObjectArray, XFAAttribute, XmlObject, ContentObject, OptionObject, StringObject, IntegerObject, Option01, Option10, Gn, Mn, Un, xn, Ln, Hn, AppearanceFilter, Arc, Area, Assist, Barcode, Bind, BindItems, Bookend, BooleanElement, Border, Break, BreakAfter, BreakBefore, Button, Calculate, Caption, Certificate, Certificates, CheckButton, ChoiceList, Color, Comb, Connect, ContentArea, Corner, DateElement, DateTime, DateTimeEdit, Decimal, DefaultUi, Desc, DigestMethod, DigestMethods, Draw, Edge, Encoding, Encodings, Encrypt, EncryptData, Encryption, EncryptionMethod, EncryptionMethods, Event2, ExData, ExObject, ExclGroup, Execute, Extras, Field, Fill, Filter, Float, template_Font, Format, Handler, Hyphenation, Image2, ImageEdit, Integer, Issuers, Items, Keep, KeyUsage, Line, Linear, LockDocument, Manifest, Margin, Mdp, Medium, Message, NumericEdit, Occur, Oid, Oids, Overflow, PageArea, PageSet, Para, PasswordEdit, template_Pattern, Picture, Proto, Radial, Reason, Reasons, Rectangle, RefElement, Script, SetProperty, SignData, Signature, Signing, Solid, Speak, Stipple, Subform, SubformSet, SubjectDN, SubjectDNs, Submit, Template, Text, TextEdit, Time, TimeStamp, ToolTip, Traversal, Traverse, Ui, Validate, Value, Variables, TemplateNamespace, Jn, Binder, DataHandler, vn, Acrobat, Acrobat7, ADBE_JSConsole, ADBE_JSDebugger, AddSilentPrint, AddViewerPreferences, AdjustData, AdobeExtensionLevel, Agent, AlwaysEmbed, Amd, config_Area, Attributes, AutoSave, Base, BatchOutput, BehaviorOverride, Cache, Change, Common, Compress, CompressLogicalStructure, CompressObjectStream, Compression, Config, Conformance, ContentCopy, Copies, Creator, CurrentPage, Data, Debug, DefaultTypeface, Destination, DocumentAssembly, Driver, DuplexOption, DynamicRender, Embed, config_Encrypt, config_Encryption, EncryptionLevel, Enforce, Equate, EquateRange, Exclude, ExcludeNS, FlipLabel, config_FontInfo, FormFieldFilling, GroupParent, IfEmpty, IncludeXDPContent, IncrementalLoad, IncrementalMerge, Interactive, Jog, LabelPrinter, Layout, Level, Linearized, Locale, LocaleSet, Log, MapElement, MediumInfo, config_Message, Messaging, Mode, ModifyAnnots, MsgId, NameAttr, NeverEmbed, NumberOfCopies, OpenAction, Output, OutputBin, OutputXSL, Overprint, Packets, PageOffset, PageRange, Pagination, PaginationOverride, Part, Pcl, Pdf, Pdfa, Permissions, PickTrayByPDFSize, config_Picture, PlaintextMetadata, Presence, Present, Print, PrintHighQuality, PrintScaling, PrinterName, Producer, Ps, Range2, Record, Relevant, Rename, RenderPolicy, RunScripts, config_Script, ScriptModel, Severity, SilentPrint, Staple, StartNode, StartPage, SubmitFormat, SubmitUrl, SubsetBelow, SuppressBanner, Tagged, config_Template, Threshold, To, TemplateCache, Trace, Transform, Type, Uri, config_Validate, ValidateApprovalSignatures, ValidationMessaging, Version, VersionControl, ViewerPreferences, WebClient, Whitespace, Window, Xdc, Xdp, Xsl, Zpl, ConfigNamespace, Yn, ConnectionSet, EffectiveInputPolicy, EffectiveOutputPolicy, Operation, RootElement, SoapAction, SoapAddress, connection_set_Uri, WsdlAddress, WsdlConnection, XmlConnection, XsdConnection, ConnectionSetNamespace, Kn, datasets_Data, Datasets, DatasetsNamespace, Tn, CalendarSymbols, CurrencySymbol, CurrencySymbols, DatePattern, DatePatterns, DateTimeSymbols, Day, DayNames, Era, EraNames, locale_set_Locale, locale_set_LocaleSet, Meridiem, MeridiemNames, Month, MonthNames, NumberPattern, NumberPatterns, NumberSymbol, NumberSymbols, TimePattern, TimePatterns, TypeFace, TypeFaces, LocaleSetNamespace, qn, signature_Signature, SignatureNamespace, On, Stylesheet, StylesheetNamespace, Pn, xdp_Xdp, XdpNamespace, Wn, jn, Xn, Vn, Zn, _n, zn, $n, XhtmlObject, A, B, Body, Br, Html, I, Li, Ol, P, Span, Sub, Sup, Ul, XhtmlNamespace, Ao, UnknownNamespace, Root, Empty, Builder, XFAParser, XFAFactory, AnnotationFactory, Annotation, AnnotationBorderStyle, MarkupAnnotation, WidgetAnnotation, TextWidgetAnnotation, ButtonWidgetAnnotation, ChoiceWidgetAnnotation, SignatureWidgetAnnotation, TextAnnotation, LinkAnnotation, PopupAnnotation, FreeTextAnnotation, LineAnnotation, SquareAnnotation, CircleAnnotation, PolylineAnnotation, PolygonAnnotation, CaretAnnotation, InkAnnotation, HighlightAnnotation, UnderlineAnnotation, SquigglyAnnotation, StrikeOutAnnotation, StampAnnotation, FileAttachmentAnnotation, DecryptStream, ARCFourCipher, eo, Word64, to, io, NullCipher, AESBaseCipher, AES128Cipher, AES256Cipher, PDF17, PDF20, CipherTransform, CipherTransformFactory, DatasetXMLParser, DatasetReader, XRef, ao, Page, ro, so2, no, PDFDocument, BasePdfManager, LocalPdfManager, NetworkPdfManager, oo, go, Io, co, lo, ho, Co, Bo, Qo, Eo, MessageHandler, PDFWorkerStream, PDFWorkerStreamReader, PDFWorkerStreamRangeReader, WorkerTask, WorkerMessageHandler, uo;
+  var e, t, __webpack_exports__, i, a, r, s, n3, o, g, c, l, h, C, Q, E, u, d, f, p, m, y, w, b, D, S, k, R, N2, G2, M, U, x, L, H, J, v, Y, K, T, q, O, W, j2, X, V, Z, _, z, $2, AA, eA, tA, iA, aA, rA, sA, nA, oA, gA, IA, cA, lA, hA, CA, BA, QA, EA, uA, dA, fA, pA, mA, yA, wA, bA, DA, FA, SA, kA, RA, NA, GA, MA, UA, xA, LA, HA, JA, vA, YA, KA, TA, qA, OA, PA, WA, jA, XA, VA, ZA, _A, zA, $A, Ae, ee, te, ie, ae, re, se, ne, oe, ge, Ie, ce, le, he, Ce, Be, Qe, Ee, ue, de, fe, pe2, me, ye, we, be, De, Fe, Se, ke, Re, Ne, Ge, Me, Ue, xe, Le, He, Je, ve, Ye, Ke, Te, qe, Oe, Pe, We, je, Xe, Ve, Ze, _e, ze, $e, At, et, tt, it, at, rt, st, nt, ot, gt, It, ct, PasswordException, UnknownErrorException, InvalidPDFException, MissingPDFException, UnexpectedResponseException, FormatError, AbortException, FeatureTest, lt, Util, ht, Ct, Bt, Qt, Et, ut, dt, ft, Name, Cmd, pt, Dict, Ref, RefSet, RefSetCache, BaseStream, mt, yt, MissingDataException, ParserEOFException, XRefEntryException, XRefParseException, wt, bt, Stream, StringStream, NullStream, ChunkedStream, ChunkedStreamManager, ColorSpace, AlternateCS, PatternCS, IndexedCS, DeviceGrayCS, DeviceRgbCS, DeviceRgbaCS, DeviceCmykCS, CalGrayCS, CalRGBCS, LabCS, Dt, BinaryCMapStream, BinaryCMapReader, Ft, DecodeStream, StreamsSequenceStream, Ascii85Stream, AsciiHexStream, St, kt, Rt, Nt, Gt, Mt, Ut, CCITTFaxDecoder, CCITTFaxStream, xt, Lt, Ht, Jt, vt, FlateStream, Yt, ArithmeticDecoder, Jbig2Error, ContextCache, DecodingContext, Kt, Tt, qt, Ot, Pt, Wt, SimpleSegmentVisitor, HuffmanLine, HuffmanTreeNode, HuffmanTable, jt, Reader, Jbig2Image, Jbig2Stream, JpegError, DNLMarkerError, EOIMarkerError, Xt, Vt, Zt, _t, zt, $t, Ai, ei, ti, JpegImage, JpegStream, ii, ai, ri, JpxError, JpxImage, JpxStream, LZWStream, PredictorStream, RunLengthStream, Parser, si, Lexer, Linearization, ni, oi, CMap, IdentityCMap, CMapFactory, gi, Ii, ci, li, hi, Ci, Bi, Qi, Ei, ui, di, fi, pi, mi, CFFParser, CFF, CFFHeader, CFFStrings, CFFIndex, CFFDict, yi, CFFTopDict, wi, CFFPrivateDict, bi, CFFCharset, CFFEncoding, CFFFDSelect, CFFOffsetTracker, CFFCompiler, Di, Fi, Si, ki, Ri, Ni, Gi, Mi, xi, Hi, Ji, vi, Yi, Ki, Ti, qi, Oi, Pi, Wi, ji, Xi, ToUnicodeMap, IdentityToUnicodeMap, CFFFont, Commands, CompiledFont, TrueTypeCompiled, Type2Compiled, FontRendererFactory, Vi, Zi, GlyfTable, Glyph, GlyphHeader, Contour, SimpleGlyph, CompositeGlyph, OpenTypeFileBuilder, _i, zi, $i, Aa, ea, ta, ia, aa, ra, sa, na, Type1CharString, Type1Parser, Type1Font, oa, ga, Ia, ca, fonts_Glyph, Font, ErrorFont, la, ha, Ca, Ba, Qa, Ea, Pattern, BaseShading, RadialAxialShading, MeshStreamReader, ua, MeshShading, DummyShading, da, fa, pa, ma, ya, wa, ba, Da, Fa, Sa, ka, Ra, Na, Ga, Ma, Ua, xa, La, Ha, Ja, va, Ya, Ka, Ta, qa, Oa, Pa, Wa, ja, Xa, Va, Za, _a, za, $a, Ar, er, tr, ir, ar, rr, PostScriptParser, sr, PostScriptToken, PostScriptLexer, BaseLocalCache, LocalImageCache, LocalColorSpaceCache, LocalFunctionCache, LocalGStateCache, LocalTilingPatternCache, RegionalImageCache, GlobalImageCache, PDFFunctionFactory, PDFFunction, PostScriptStack, PostScriptEvaluator, AstNode, AstArgument, AstLiteral, AstBinaryOperation, AstMin, AstVariable, AstVariableDefinition, ExpressionBuilderVisitor, PostScriptCompiler, nr, or, gr, Ir, cr, lr, hr, Cr, Qr, Er, ImageResizer, ur, dr, fr, MurmurHash3_64, pr, NullOptimizer, QueueOptimizer, OperatorList, PDFImage, mr, yr, wr, br, TimeSlotManager, PartialEvaluator, TranslatedFont, StateManager, TextState, EvalState, EvaluatorPreprocessor, DefaultAppearanceEvaluator, AppearanceStreamEvaluator, FakeUnicodeFont, NameOrNumberTree, NameTree, NumberTree, FileSpec, Dr, Fr, Sr, kr, Rr, Nr, Gr, XMLParserBase, SimpleDOMNode, SimpleXMLParser, MetadataParser, Mr, Ur, xr, Lr, Hr, StructTreeRoot, StructElementNode, StructElement, StructTreePage, Catalog, ObjectLoader, Jr, vr, Yr, Kr, Tr, qr, Or, Pr, Wr, jr, Xr, Vr, Zr, _r, zr, $r, As, es, ts, is, as, rs, ss, ns, os, gs, Is, cs, ls, hs, Cs, Bs, Qs, Es, us, ds, fs, ps, ms, ys, ws, bs, Ds, Fs, Ss, ks, Rs, Ns, Gs, Ms, Us, xs, Ls, Hs, Js, vs, Ys, Ks, Ts, qs, Os, Ws, js, Xs, Vs, Zs, _s, zs, $s, An, en, tn, HTMLResult, FontFinder, FontInfo, FontSelector, TextMeasure, an, rn, sn, nn, on, gn, In, cn, ln, hn, Cn, Bn, Qn, En, un, dn, fn, pn, mn, yn, wn, bn, Dn, Fn, Sn, kn, Rn, Nn, XFAObject, XFAObjectArray, XFAAttribute, XmlObject, ContentObject, OptionObject, StringObject, IntegerObject, Option01, Option10, Gn, Mn, Un, xn, Ln, Hn, AppearanceFilter, Arc, Area, Assist, Barcode, Bind, BindItems, Bookend, BooleanElement, Border, Break, BreakAfter, BreakBefore, Button, Calculate, Caption, Certificate, Certificates, CheckButton, ChoiceList, Color, Comb, Connect, ContentArea, Corner, DateElement, DateTime, DateTimeEdit, Decimal, DefaultUi, Desc, DigestMethod, DigestMethods, Draw, Edge, Encoding, Encodings, Encrypt, EncryptData, Encryption, EncryptionMethod, EncryptionMethods, Event2, ExData, ExObject, ExclGroup, Execute, Extras, Field, Fill, Filter, Float, template_Font, Format, Handler, Hyphenation, Image2, ImageEdit, Integer, Issuers, Items, Keep, KeyUsage, Line, Linear, LockDocument, Manifest, Margin, Mdp, Medium, Message, NumericEdit, Occur, Oid, Oids, Overflow, PageArea, PageSet, Para, PasswordEdit, template_Pattern, Picture, Proto, Radial, Reason, Reasons, Rectangle, RefElement, Script, SetProperty, SignData, Signature, Signing, Solid, Speak, Stipple, Subform, SubformSet, SubjectDN, SubjectDNs, Submit, Template, Text, TextEdit, Time, TimeStamp, ToolTip, Traversal, Traverse, Ui, Validate, Value, Variables, TemplateNamespace, Jn, Binder, DataHandler, vn, Acrobat, Acrobat7, ADBE_JSConsole, ADBE_JSDebugger, AddSilentPrint, AddViewerPreferences, AdjustData, AdobeExtensionLevel, Agent, AlwaysEmbed, Amd, config_Area, Attributes, AutoSave, Base, BatchOutput, BehaviorOverride, Cache, Change, Common, Compress, CompressLogicalStructure, CompressObjectStream, Compression, Config, Conformance, ContentCopy, Copies, Creator, CurrentPage, Data, Debug, DefaultTypeface, Destination, DocumentAssembly, Driver, DuplexOption, DynamicRender, Embed, config_Encrypt, config_Encryption, EncryptionLevel, Enforce, Equate, EquateRange, Exclude, ExcludeNS, FlipLabel, config_FontInfo, FormFieldFilling, GroupParent, IfEmpty, IncludeXDPContent, IncrementalLoad, IncrementalMerge, Interactive, Jog, LabelPrinter, Layout, Level, Linearized, Locale, LocaleSet, Log, MapElement, MediumInfo, config_Message, Messaging, Mode, ModifyAnnots, MsgId, NameAttr, NeverEmbed, NumberOfCopies, OpenAction, Output, OutputBin, OutputXSL, Overprint, Packets, PageOffset, PageRange, Pagination, PaginationOverride, Part, Pcl, Pdf, Pdfa, Permissions, PickTrayByPDFSize, config_Picture, PlaintextMetadata, Presence, Present, Print, PrintHighQuality, PrintScaling, PrinterName, Producer, Ps, Range2, Record, Relevant, Rename, RenderPolicy, RunScripts, config_Script, ScriptModel, Severity, SilentPrint, Staple, StartNode, StartPage, SubmitFormat, SubmitUrl, SubsetBelow, SuppressBanner, Tagged, config_Template, Threshold, To, TemplateCache, Trace, Transform, Type, Uri, config_Validate, ValidateApprovalSignatures, ValidationMessaging, Version, VersionControl, ViewerPreferences, WebClient, Whitespace, Window, Xdc, Xdp, Xsl, Zpl, ConfigNamespace, Yn, ConnectionSet, EffectiveInputPolicy, EffectiveOutputPolicy, Operation, RootElement, SoapAction, SoapAddress, connection_set_Uri, WsdlAddress, WsdlConnection, XmlConnection, XsdConnection, ConnectionSetNamespace, Kn, datasets_Data, Datasets, DatasetsNamespace, Tn, CalendarSymbols, CurrencySymbol, CurrencySymbols, DatePattern, DatePatterns, DateTimeSymbols, Day, DayNames, Era, EraNames, locale_set_Locale, locale_set_LocaleSet, Meridiem, MeridiemNames, Month, MonthNames, NumberPattern, NumberPatterns, NumberSymbol, NumberSymbols, TimePattern, TimePatterns, TypeFace, TypeFaces, LocaleSetNamespace, qn, signature_Signature, SignatureNamespace, On, Stylesheet, StylesheetNamespace, Pn, xdp_Xdp, XdpNamespace, Wn, jn, Xn, Vn, Zn, _n, zn, $n, XhtmlObject, A, B, Body, Br, Html, I, Li, Ol, P, Span, Sub, Sup, Ul, XhtmlNamespace, Ao, UnknownNamespace, Root, Empty, Builder, XFAParser, XFAFactory, AnnotationFactory, Annotation, AnnotationBorderStyle, MarkupAnnotation, WidgetAnnotation, TextWidgetAnnotation, ButtonWidgetAnnotation, ChoiceWidgetAnnotation, SignatureWidgetAnnotation, TextAnnotation, LinkAnnotation, PopupAnnotation, FreeTextAnnotation, LineAnnotation, SquareAnnotation, CircleAnnotation, PolylineAnnotation, PolygonAnnotation, CaretAnnotation, InkAnnotation, HighlightAnnotation, UnderlineAnnotation, SquigglyAnnotation, StrikeOutAnnotation, StampAnnotation, FileAttachmentAnnotation, DecryptStream, ARCFourCipher, eo, Word64, to, io, NullCipher, AESBaseCipher, AES128Cipher, AES256Cipher, PDF17, PDF20, CipherTransform, CipherTransformFactory, DatasetXMLParser, DatasetReader, XRef, ao, Page, ro, so2, no, PDFDocument, BasePdfManager, LocalPdfManager, NetworkPdfManager, oo, go, Io, co, lo, ho, Co, Bo, Qo, Eo, MessageHandler, PDFWorkerStream, PDFWorkerStreamReader, PDFWorkerStreamRangeReader, WorkerTask, WorkerMessageHandler, uo;
   var init_pdf_worker_min = __esm({
     "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"() {
       e = { 9306: (e3, t3, i3) => {
@@ -4337,7 +4362,7 @@ html{overflow-x:clip}
           return a4;
         };
       }, 4644: (e3, t3, i3) => {
-        var a3, r3, s3, n5 = i3(7811), o3 = i3(3724), g3 = i3(4576), c3 = i3(4901), l3 = i3(34), h3 = i3(9297), C3 = i3(6955), Q3 = i3(6823), E3 = i3(6699), u3 = i3(6840), d3 = i3(2106), f3 = i3(1625), p3 = i3(2787), m3 = i3(2967), y3 = i3(8227), w3 = i3(3392), b3 = i3(1181), D3 = b3.enforce, S3 = b3.get, k3 = g3.Int8Array, R3 = k3 && k3.prototype, N4 = g3.Uint8ClampedArray, G3 = N4 && N4.prototype, M3 = k3 && p3(k3), U3 = R3 && p3(R3), x3 = Object.prototype, L3 = g3.TypeError, H3 = y3("toStringTag"), J3 = w3("TYPED_ARRAY_TAG"), v3 = "TypedArrayConstructor", Y3 = n5 && !!m3 && "Opera" !== C3(g3.opera), K3 = false, T3 = { Int8Array: 1, Uint8Array: 1, Uint8ClampedArray: 1, Int16Array: 2, Uint16Array: 2, Int32Array: 4, Uint32Array: 4, Float32Array: 4, Float64Array: 8 }, q3 = { BigInt64Array: 8, BigUint64Array: 8 }, getTypedArrayConstructor = function(e4) {
+        var a3, r3, s3, n5 = i3(7811), o3 = i3(3724), g3 = i3(4576), c3 = i3(4901), l3 = i3(34), h3 = i3(9297), C3 = i3(6955), Q3 = i3(6823), E3 = i3(6699), u3 = i3(6840), d3 = i3(2106), f3 = i3(1625), p3 = i3(2787), m3 = i3(2967), y3 = i3(8227), w3 = i3(3392), b3 = i3(1181), D3 = b3.enforce, S3 = b3.get, k3 = g3.Int8Array, R3 = k3 && k3.prototype, N4 = g3.Uint8ClampedArray, G4 = N4 && N4.prototype, M3 = k3 && p3(k3), U3 = R3 && p3(R3), x3 = Object.prototype, L3 = g3.TypeError, H3 = y3("toStringTag"), J3 = w3("TYPED_ARRAY_TAG"), v3 = "TypedArrayConstructor", Y3 = n5 && !!m3 && "Opera" !== C3(g3.opera), K3 = false, T3 = { Int8Array: 1, Uint8Array: 1, Uint8ClampedArray: 1, Int16Array: 2, Uint16Array: 2, Int32Array: 4, Uint32Array: 4, Float32Array: 4, Float64Array: 8 }, q3 = { BigInt64Array: 8, BigUint64Array: 8 }, getTypedArrayConstructor = function(e4) {
           var t4 = p3(e4);
           if (l3(t4)) {
             var i4 = S3(t4);
@@ -4360,7 +4385,7 @@ html{overflow-x:clip}
           U3 = M3.prototype;
           if (Y3) for (a3 in T3) g3[a3] && m3(g3[a3].prototype, U3);
         }
-        Y3 && p3(G3) !== U3 && m3(G3, U3);
+        Y3 && p3(G4) !== U3 && m3(G4, U3);
         if (o3 && !h3(U3, H3)) {
           K3 = true;
           d3(U3, H3, { configurable: true, get: function() {
@@ -5776,8 +5801,8 @@ html{overflow-x:clip}
         var R3 = s3(d3), N4 = R3.prototype;
         if (N4.constructor !== R3) {
           u3 || o3(N4, "constructor", n5(1, R3));
-          for (var G3 in C3) if (g3(C3, G3)) {
-            var M3 = C3[G3], U3 = M3.s;
+          for (var G4 in C3) if (g3(C3, G4)) {
+            var M3 = C3[G4], U3 = M3.s;
             g3(R3, U3) || o3(R3, U3, n5(6, M3.c));
           }
         }
@@ -5870,7 +5895,7 @@ html{overflow-x:clip}
       k = 2;
       R = 3;
       N2 = 1;
-      G = 2;
+      G2 = 2;
       M = 3;
       U = 4;
       x = 5;
@@ -8944,22 +8969,22 @@ html{overflow-x:clip}
               0 === i4 && S3.push({ x: -3, y: -1 }, { x: 2, y: -2 }, { x: -2, y: -2 });
             }
             const k3 = [];
-            let R3, N4, G3, M3, U3, x3, L3, H3, J3, v3, Y3;
+            let R3, N4, G4, M3, U3, x3, L3, H3, J3, v3, Y3;
             e4 && (R3 = new Reader(E3.data, E3.start, E3.end));
             for (d3 = D3 - 1; d3 >= 0; d3--) {
               N4 = e4 ? decodeMMRBitmap(R3, g4, c3, true) : decodeBitmap(false, g4, c3, i4, false, null, S3, E3);
               k3[d3] = N4;
             }
-            for (G3 = 0; G3 < c3; G3++) for (M3 = 0; M3 < g4; M3++) {
+            for (G4 = 0; G4 < c3; G4++) for (M3 = 0; M3 < g4; M3++) {
               U3 = 0;
               x3 = 0;
               for (f3 = D3 - 1; f3 >= 0; f3--) {
-                U3 ^= k3[f3][G3][M3];
+                U3 ^= k3[f3][G4][M3];
                 x3 |= U3 << f3;
               }
               L3 = t4[x3];
-              H3 = l3 + G3 * Q3 + M3 * C3 >> 8;
-              J3 = h3 + G3 * C3 - M3 * Q3 >> 8;
+              H3 = l3 + G4 * Q3 + M3 * C3 >> 8;
+              J3 = h3 + G4 * C3 - M3 * Q3 >> 8;
               if (H3 >= 0 && H3 + w3 <= a4 && J3 >= 0 && J3 + b3 <= r4) for (d3 = 0; d3 < b3; d3++) {
                 Y3 = u3[J3 + d3];
                 v3 = L3[d3];
@@ -9350,9 +9375,9 @@ html{overflow-x:clip}
                   s4.huffmanTableAC = c3[15 & n6];
                   N4.push(s4);
                 }
-                const G3 = e3[r3++], M3 = e3[r3++], U3 = e3[r3++];
+                const G4 = e3[r3++], M3 = e3[r3++], U3 = e3[r3++];
                 try {
-                  r3 += decodeScan(e3, r3, i3, N4, a3, G3, M3, U3 >> 4, 15 & U3, k3);
+                  r3 += decodeScan(e3, r3, i3, N4, a3, G4, M3, U3 >> 4, 15 & U3, k3);
                 } catch (t4) {
                   if (t4 instanceof DNLMarkerError) {
                     warn(`${t4.message} -- attempting to re-parse the JPEG image.`);
@@ -9738,10 +9763,10 @@ html{overflow-x:clip}
             return 1;
           } catch (e5) {
           }
-        }, G3 = {}, getEnvStrings = () => {
+        }, G4 = {}, getEnvStrings = () => {
           if (!getEnvStrings.strings) {
             var e4 = { USER: "web_user", LOGNAME: "web_user", PATH: "/", PWD: "/", HOME: "/home/web_user", LANG: ("object" == typeof navigator && navigator.languages && navigator.languages[0] || "C").replace("-", "_") + ".UTF-8", _: s3 || "./this.program" };
-            for (var t4 in G3) void 0 === G3[t4] ? delete e4[t4] : e4[t4] = G3[t4];
+            for (var t4 in G4) void 0 === G4[t4] ? delete e4[t4] : e4[t4] = G4[t4];
             var i4 = [];
             for (var t4 in e4) i4.push(`${t4}=${e4[t4]}`);
             getEnvStrings.strings = i4;
@@ -23217,7 +23242,7 @@ html{overflow-x:clip}
           let D3 = 1;
           p3[0] = o3 + u3;
           E3(p3, 0, f3, 0);
-          let S3 = n5.getRgb(f3, 0), k3 = S3[0] - w3[0] + 1, R3 = S3[1] - w3[1] + 1, N4 = S3[2] - w3[2] + 1, G3 = S3[0] - w3[0] - 1, M3 = S3[1] - w3[1] - 1, U3 = S3[2] - w3[2] - 1;
+          let S3 = n5.getRgb(f3, 0), k3 = S3[0] - w3[0] + 1, R3 = S3[1] - w3[1] + 1, N4 = S3[2] - w3[2] + 1, G4 = S3[0] - w3[0] - 1, M3 = S3[1] - w3[1] - 1, U3 = S3[2] - w3[2] - 1;
           for (let e4 = 2; e4 < 840; e4++) {
             p3[0] = o3 + e4 * u3;
             E3(p3, 0, f3, 0);
@@ -23226,16 +23251,16 @@ html{overflow-x:clip}
             k3 = Math.min(k3, (m3[0] - w3[0] + 1) / t4);
             R3 = Math.min(R3, (m3[1] - w3[1] + 1) / t4);
             N4 = Math.min(N4, (m3[2] - w3[2] + 1) / t4);
-            G3 = Math.max(G3, (m3[0] - w3[0] - 1) / t4);
+            G4 = Math.max(G4, (m3[0] - w3[0] - 1) / t4);
             M3 = Math.max(M3, (m3[1] - w3[1] - 1) / t4);
             U3 = Math.max(U3, (m3[2] - w3[2] - 1) / t4);
-            if (!(G3 <= k3 && M3 <= R3 && U3 <= N4)) {
+            if (!(G4 <= k3 && M3 <= R3 && U3 <= N4)) {
               const e5 = Util.makeHexColor(S3[0], S3[1], S3[2]);
               d3.push([D3 / 840, e5]);
               k3 = m3[0] - S3[0] + 1;
               R3 = m3[1] - S3[1] + 1;
               N4 = m3[2] - S3[2] + 1;
-              G3 = m3[0] - S3[0] - 1;
+              G4 = m3[0] - S3[0] - 1;
               M3 = m3[1] - S3[1] - 1;
               U3 = m3[2] - S3[2] - 1;
               y3 = D3;
@@ -27130,18 +27155,18 @@ html{overflow-x:clip}
             t3.ensureNotTerminated();
             R3.reset();
             const u4 = {};
-            let d4, f4, N4, G3 = [];
+            let d4, f4, N4, G4 = [];
             for (; !(d4 = R3.check()); ) {
-              G3.length = 0;
-              u4.args = G3;
+              G4.length = 0;
+              u4.args = G4;
               if (!S3.read(u4)) break;
               const e5 = k3;
               k3 = s3.state;
               const r4 = u4.fn;
-              G3 = u4.args;
+              G4 = u4.args;
               switch (0 | r4) {
                 case oe:
-                  const r5 = G3[0].name, u5 = G3[1];
+                  const r5 = G4[0].name, u5 = G4[1];
                   if (k3.font && r5 === k3.fontName && u5 === k3.fontSize) break;
                   flushTextContentItem();
                   k3.fontName = r5;
@@ -27149,36 +27174,36 @@ html{overflow-x:clip}
                   next(handleSetFont(r5, null));
                   return;
                 case Ie:
-                  k3.textRise = G3[0];
+                  k3.textRise = G4[0];
                   break;
                 case se:
-                  k3.textHScale = G3[0] / 100;
+                  k3.textHScale = G4[0] / 100;
                   break;
                 case ne:
-                  k3.leading = G3[0];
+                  k3.leading = G4[0];
                   break;
                 case ce:
-                  k3.translateTextLineMatrix(G3[0], G3[1]);
+                  k3.translateTextLineMatrix(G4[0], G4[1]);
                   k3.textMatrix = k3.textLineMatrix.slice();
                   break;
                 case le:
-                  k3.leading = -G3[1];
-                  k3.translateTextLineMatrix(G3[0], G3[1]);
+                  k3.leading = -G4[1];
+                  k3.translateTextLineMatrix(G4[0], G4[1]);
                   k3.textMatrix = k3.textLineMatrix.slice();
                   break;
                 case Ce:
                   k3.carriageReturn();
                   break;
                 case he:
-                  k3.setTextMatrix(G3[0], G3[1], G3[2], G3[3], G3[4], G3[5]);
-                  k3.setTextLineMatrix(G3[0], G3[1], G3[2], G3[3], G3[4], G3[5]);
+                  k3.setTextMatrix(G4[0], G4[1], G4[2], G4[3], G4[4], G4[5]);
+                  k3.setTextLineMatrix(G4[0], G4[1], G4[2], G4[3], G4[4], G4[5]);
                   updateAdvanceScale();
                   break;
                 case ae:
-                  k3.charSpacing = G3[0];
+                  k3.charSpacing = G4[0];
                   break;
                 case re:
-                  k3.wordSpacing = G3[0];
+                  k3.wordSpacing = G4[0];
                   break;
                 case te:
                   k3.textMatrix = a.slice();
@@ -27189,7 +27214,7 @@ html{overflow-x:clip}
                     p3.ensureStateFont(s3.state);
                     continue;
                   }
-                  const d5 = (k3.font.vertical ? 1 : -1) * k3.fontSize / 1e3, S4 = G3[0];
+                  const d5 = (k3.font.vertical ? 1 : -1) * k3.fontSize / 1e3, S4 = G4[0];
                   for (let e6 = 0, t4 = S4.length; e6 < t4; e6++) {
                     const t5 = S4[e6];
                     if ("string" == typeof t5) y3.push(t5);
@@ -27210,7 +27235,7 @@ html{overflow-x:clip}
                     p3.ensureStateFont(s3.state);
                     continue;
                   }
-                  buildTextContentItem({ chars: G3[0], extraSpacing: 0 });
+                  buildTextContentItem({ chars: G4[0], extraSpacing: 0 });
                   break;
                 case Ee:
                   if (!s3.state.font) {
@@ -27218,23 +27243,23 @@ html{overflow-x:clip}
                     continue;
                   }
                   k3.carriageReturn();
-                  buildTextContentItem({ chars: G3[0], extraSpacing: 0 });
+                  buildTextContentItem({ chars: G4[0], extraSpacing: 0 });
                   break;
                 case ue:
                   if (!s3.state.font) {
                     p3.ensureStateFont(s3.state);
                     continue;
                   }
-                  k3.wordSpacing = G3[0];
-                  k3.charSpacing = G3[1];
+                  k3.wordSpacing = G4[0];
+                  k3.charSpacing = G4[1];
                   k3.carriageReturn();
-                  buildTextContentItem({ chars: G3[2], extraSpacing: 0 });
+                  buildTextContentItem({ chars: G4[2], extraSpacing: 0 });
                   break;
                 case He:
                   flushTextContentItem();
                   w3 ??= i3.get("XObject") || Dict.empty;
-                  N4 = G3[0] instanceof Name;
-                  f4 = G3[0].name;
+                  N4 = G4[0] instanceof Name;
+                  f4 = G4[0].name;
                   if (N4 && b3.getByName(f4)) break;
                   next(new Promise(function(e6, a3) {
                     if (!N4) throw new FormatError("XObject must be referred to by name.");
@@ -27281,8 +27306,8 @@ html{overflow-x:clip}
                   }));
                   return;
                 case UA:
-                  N4 = G3[0] instanceof Name;
-                  f4 = G3[0].name;
+                  N4 = G4[0] instanceof Name;
+                  f4 = G4[0].name;
                   if (N4 && D3.getByName(f4)) break;
                   next(new Promise(function(e6, t4) {
                     if (!N4) throw new FormatError("GState must be referred to by name.");
@@ -27311,7 +27336,7 @@ html{overflow-x:clip}
                   flushTextContentItem();
                   if (n5) {
                     h3.level++;
-                    E3.items.push({ type: "beginMarkedContent", tag: G3[0] instanceof Name ? G3[0].name : null });
+                    E3.items.push({ type: "beginMarkedContent", tag: G4[0] instanceof Name ? G4[0].name : null });
                   }
                   break;
                 case Ke:
@@ -27319,8 +27344,8 @@ html{overflow-x:clip}
                   if (n5) {
                     h3.level++;
                     let e6 = null;
-                    G3[1] instanceof Dict && (e6 = G3[1].get("MCID"));
-                    E3.items.push({ type: "beginMarkedContentProps", id: Number.isInteger(e6) ? `${p3.idFactory.getPageObjId()}_mc${e6}` : null, tag: G3[0] instanceof Name ? G3[0].name : null });
+                    G4[1] instanceof Dict && (e6 = G4[1].get("MCID"));
+                    E3.items.push({ type: "beginMarkedContentProps", id: Number.isInteger(e6) ? `${p3.idFactory.getPageObjId()}_mc${e6}` : null, tag: G4[0] instanceof Name ? G4[0].name : null });
                   }
                   break;
                 case Te:
@@ -27814,13 +27839,13 @@ html{overflow-x:clip}
           "number" != typeof R3 && (R3 = void 0);
           let N4 = e3.get("XHeight");
           "number" != typeof N4 && (N4 = 0);
-          let G3 = e3.get("CapHeight");
-          "number" != typeof G3 && (G3 = 0);
+          let G4 = e3.get("CapHeight");
+          "number" != typeof G4 && (G4 = 0);
           let M3 = e3.get("Flags");
           Number.isInteger(M3) || (M3 = 0);
           let U3 = e3.get("ItalicAngle");
           "number" != typeof U3 && (U3 = 0);
-          const x3 = { type: s3, name: h3.name, subtype: d3, file: u3, length1: f3, length2: p3, length3: m3, isInternalFont: y3, loadedName: i3.loadedName, composite: a3, fixedPitch: false, fontMatrix: D3, firstChar: n5, lastChar: o3, toUnicode: g3, bbox: S3, ascent: k3, descent: R3, xHeight: N4, capHeight: G3, flags: M3, italicAngle: U3, isType3Font: l3, cssFontInfo: c3, scaleFactors: w3, systemFontInfo: b3 };
+          const x3 = { type: s3, name: h3.name, subtype: d3, file: u3, length1: f3, length2: p3, length3: m3, isInternalFont: y3, loadedName: i3.loadedName, composite: a3, fixedPitch: false, fontMatrix: D3, firstChar: n5, lastChar: o3, toUnicode: g3, bbox: S3, ascent: k3, descent: R3, xHeight: N4, capHeight: G4, flags: M3, italicAngle: U3, isType3Font: l3, cssFontInfo: c3, scaleFactors: w3, systemFontInfo: b3 };
           if (a3) {
             const e4 = i3.get("Encoding");
             e4 instanceof Name && (x3.cidEncoding = e4.name);
@@ -28400,9 +28425,9 @@ html{overflow-x:clip}
             const e4 = getRotationMatrix(i3, u3, d3);
             N4.set("Matrix", e4);
           }
-          const G3 = new StringStream(R3);
-          G3.dict = N4;
-          return G3;
+          const G4 = new StringStream(R3);
+          G4.dict = N4;
+          return G4;
         }
       };
       NameOrNumberTree = class {
@@ -38819,7 +38844,7 @@ html{overflow-x:clip}
         constructor(e3) {
           super(e3);
           const { dict: t3, annotationGlobals: i3 } = e3;
-          this.data.annotationType = G;
+          this.data.annotationType = G2;
           this.data.noHTML = false;
           const a3 = getQuadPoints(t3, this.rectangle);
           a3 && (this.data.quadPoints = a3);
@@ -38949,7 +38974,7 @@ html{overflow-x:clip}
           let k3 = 1;
           D3 > m3 && (k3 = m3 / D3);
           let R3 = 1;
-          const N4 = s * g3, G3 = 1 * g3, M3 = N4 * w3.length;
+          const N4 = s * g3, G4 = 1 * g3, M3 = N4 * w3.length;
           M3 > y3 && (R3 = y3 / M3);
           const U3 = g3 * Math.min(k3, R3);
           let x3, L3, H3;
@@ -38957,22 +38982,22 @@ html{overflow-x:clip}
             case 0:
               H3 = [1, 0, 0, 1];
               L3 = [c3[0], c3[1], m3, y3];
-              x3 = [c3[0], c3[3] - G3];
+              x3 = [c3[0], c3[3] - G4];
               break;
             case 90:
               H3 = [0, 1, -1, 0];
               L3 = [c3[1], -c3[2], m3, y3];
-              x3 = [c3[1], -c3[0] - G3];
+              x3 = [c3[1], -c3[0] - G4];
               break;
             case 180:
               H3 = [-1, 0, 0, -1];
               L3 = [-c3[2], -c3[3], m3, y3];
-              x3 = [-c3[2], -c3[1] - G3];
+              x3 = [-c3[2], -c3[1] - G4];
               break;
             case 270:
               H3 = [0, -1, 1, 0];
               L3 = [-c3[3], c3[0], m3, y3];
-              x3 = [-c3[3], c3[2] - G3];
+              x3 = [-c3[3], c3[2] - G4];
           }
           const J3 = ["q", `${H3.join(" ")} 0 0 cm`, `${L3.join(" ")} re W n`, "BT", `${getPdfColor(o3, true)}`, `0 Tc /Helv ${numberToString(U3)} Tf`];
           J3.push(`${x3.join(" ")} Td (${escapeString(S3[0])}) Tj`);
@@ -39820,7 +39845,7 @@ html{overflow-x:clip}
           const p3 = new Array(80);
           for (u3 = 0; u3 < 80; u3++) p3[u3] = new Word64(0, 0);
           let m3 = new Word64(0, 0), y3 = new Word64(0, 0), w3 = new Word64(0, 0), b3 = new Word64(0, 0), D3 = new Word64(0, 0), S3 = new Word64(0, 0), k3 = new Word64(0, 0), R3 = new Word64(0, 0);
-          const N4 = new Word64(0, 0), G3 = new Word64(0, 0), M3 = new Word64(0, 0), U3 = new Word64(0, 0);
+          const N4 = new Word64(0, 0), G4 = new Word64(0, 0), M3 = new Word64(0, 0), U3 = new Word64(0, 0);
           let x3, L3;
           for (u3 = 0; u3 < Q3; ) {
             for (d3 = 0; d3 < 16; ++d3) {
@@ -39852,9 +39877,9 @@ html{overflow-x:clip}
               N4.add(M3);
               N4.add(e3[d3]);
               N4.add(p3[d3]);
-              sigma(G3, m3, U3);
+              sigma(G4, m3, U3);
               maj(M3, m3, y3, w3, U3);
-              G3.add(M3);
+              G4.add(M3);
               x3 = R3;
               R3 = k3;
               k3 = S3;
@@ -39865,7 +39890,7 @@ html{overflow-x:clip}
               w3 = y3;
               y3 = m3;
               x3.assign(N4);
-              x3.add(G3);
+              x3.add(G4);
               m3 = x3;
             }
             s3.add(m3);
@@ -43208,7 +43233,7 @@ html{overflow-x:clip}
   function getRectDims(t3) {
     return { width: t3[2] - t3[0], height: t3[3] - t3[1] };
   }
-  var t2, e2, __webpack_exports__2, i2, s2, n4, r2, a2, o2, l2, h2, c2, d2, u2, p2, g2, f2, m2, b2, v2, y2, w2, A2, x2, _2, E2, S2, C2, T2, M2, P2, D2, k2, R2, I2, L2, O2, N3, B2, H2, U2, z2, j3, G2, V2, $3, W2, q2, X2, Y2, K2, Q2, J2, Z2, PasswordException2, UnknownErrorException2, InvalidPDFException2, MissingPDFException2, UnexpectedResponseException2, FormatError2, AbortException2, util_FeatureTest, tt2, Util2, et2, it2, st2, nt2, PixelsPerInch, PageViewport, RenderingCancelledException, StatTimer, PDFDateString, OutputScale, EditorToolbar, HighlightToolbar, IdManager, ImageManager, CommandManager, KeyboardManager, ColorManager, AnnotationEditorUIManager, AltText, TouchManager, AnnotationEditor, FakeEditor, rt2, at2, ot2, MurmurHash3_642, lt2, AnnotationStorage, PrintAnnotationStorage, FontLoader, FontFaceObject, ht2, ct2, dt2, ut2, pt2, gt2, ft2, mt2, bt2, vt2, MessageHandler2, BaseCanvasFactory, BaseCMapReaderFactory, DOMCMapReaderFactory, BaseFilterFactory, BaseStandardFontDataFactory, DOMStandardFontDataFactory, yt2, wt2, At2, BaseShadingPattern, RadialAxialShadingPattern, MeshShadingPattern, DummyShadingPattern, xt2, _t2, TilingPattern, Et2, CachedCanvases, CanvasExtraState, St2, Ct2, Tt2, Mt2, CanvasGraphics, GlobalWorkerOptions, Metadata, Pt2, OptionalContentGroup, OptionalContentConfig, PDFDataTransportStream, PDFDataTransportStreamReader, PDFDataTransportStreamRangeReader, PDFFetchStream, PDFFetchStreamReader, PDFFetchStreamRangeReader, NetworkManager, PDFNetworkStream, PDFNetworkStreamFullRequestReader, PDFNetworkStreamRangeRequestReader, Dt2, PDFNodeStream, PDFNodeStreamFsFullReader, PDFNodeStreamFsRangeReader, kt2, TextLayer, XfaText, Rt2, It2, Ft2, Lt2, Ot2, PDFDocumentLoadingTask, PDFDataRangeTransport, PDFDocumentProxy, PDFPageProxy, LoopbackPort, PDFWorker, WorkerTransport, Nt2, PDFObjects, RenderTask, InternalRenderTask, Bt2, Ht2, ColorConverters, BaseSVGFactory, DOMSVGFactory, XfaLayer, Ut2, zt2, AnnotationElementFactory, AnnotationElement, LinkAnnotationElement, TextAnnotationElement, WidgetAnnotationElement, TextWidgetAnnotationElement, SignatureWidgetAnnotationElement, CheckboxWidgetAnnotationElement, RadioButtonWidgetAnnotationElement, PushButtonWidgetAnnotationElement, ChoiceWidgetAnnotationElement, PopupAnnotationElement, PopupElement, FreeTextAnnotationElement, LineAnnotationElement, SquareAnnotationElement, CircleAnnotationElement, PolylineAnnotationElement, PolygonAnnotationElement, CaretAnnotationElement, InkAnnotationElement, HighlightAnnotationElement, UnderlineAnnotationElement, SquigglyAnnotationElement, StrikeOutAnnotationElement, StampAnnotationElement, FileAttachmentAnnotationElement, AnnotationLayer, jt2, FreeTextEditor, Outline, FreeDrawOutliner, FreeDrawOutline, HighlightOutliner, HighlightOutline, FreeHighlightOutliner, FreeHighlightOutline, ColorPicker, HighlightEditor, DrawingOptions, DrawingEditor, InkDrawOutliner, InkDrawOutline, InkDrawingOptions, InkEditor, StampEditor, AnnotationEditorLayer, DrawLayer, Gt2, Vt2, $t2, Wt2, qt2, Xt2, Yt2, Kt2, Qt2, Jt2, Zt2, te2, ee2, ie2, se2, ne2, re2, ae2, oe2, le2, he2, ce2, de2, ue2, pe3, ge2, fe2, me2, be2, ve2, ye2, we2, Ae2, xe2, _e2, Ee2, Se2, Ce2, Te2, Me2, Pe2, De2, ke2, Re2, Ie2;
+  var t2, e2, __webpack_exports__2, i2, s2, n4, r2, a2, o2, l2, h2, c2, d2, u2, p2, g2, f2, m2, b2, v2, y2, w2, A2, x2, _2, E2, S2, C2, T2, M2, P2, D2, k2, R2, I2, L2, O2, N3, B2, H2, U2, z2, j3, G3, V2, $3, W2, q2, X2, Y2, K2, Q2, J2, Z2, PasswordException2, UnknownErrorException2, InvalidPDFException2, MissingPDFException2, UnexpectedResponseException2, FormatError2, AbortException2, util_FeatureTest, tt2, Util2, et2, it2, st2, nt2, PixelsPerInch, PageViewport, RenderingCancelledException, StatTimer, PDFDateString, OutputScale, EditorToolbar, HighlightToolbar, IdManager, ImageManager, CommandManager, KeyboardManager, ColorManager, AnnotationEditorUIManager, AltText, TouchManager, AnnotationEditor, FakeEditor, rt2, at2, ot2, MurmurHash3_642, lt2, AnnotationStorage, PrintAnnotationStorage, FontLoader, FontFaceObject, ht2, ct2, dt2, ut2, pt2, gt2, ft2, mt2, bt2, vt2, MessageHandler2, BaseCanvasFactory, BaseCMapReaderFactory, DOMCMapReaderFactory, BaseFilterFactory, BaseStandardFontDataFactory, DOMStandardFontDataFactory, yt2, wt2, At2, BaseShadingPattern, RadialAxialShadingPattern, MeshShadingPattern, DummyShadingPattern, xt2, _t2, TilingPattern, Et2, CachedCanvases, CanvasExtraState, St2, Ct2, Tt2, Mt2, CanvasGraphics, GlobalWorkerOptions, Metadata, Pt2, OptionalContentGroup, OptionalContentConfig, PDFDataTransportStream, PDFDataTransportStreamReader, PDFDataTransportStreamRangeReader, PDFFetchStream, PDFFetchStreamReader, PDFFetchStreamRangeReader, NetworkManager, PDFNetworkStream, PDFNetworkStreamFullRequestReader, PDFNetworkStreamRangeRequestReader, Dt2, PDFNodeStream, PDFNodeStreamFsFullReader, PDFNodeStreamFsRangeReader, kt2, TextLayer, XfaText, Rt2, It2, Ft2, Lt2, Ot2, PDFDocumentLoadingTask, PDFDataRangeTransport, PDFDocumentProxy, PDFPageProxy, LoopbackPort, PDFWorker, WorkerTransport, Nt2, PDFObjects, RenderTask, InternalRenderTask, Bt2, Ht2, ColorConverters, BaseSVGFactory, DOMSVGFactory, XfaLayer, Ut2, zt2, AnnotationElementFactory, AnnotationElement, LinkAnnotationElement, TextAnnotationElement, WidgetAnnotationElement, TextWidgetAnnotationElement, SignatureWidgetAnnotationElement, CheckboxWidgetAnnotationElement, RadioButtonWidgetAnnotationElement, PushButtonWidgetAnnotationElement, ChoiceWidgetAnnotationElement, PopupAnnotationElement, PopupElement, FreeTextAnnotationElement, LineAnnotationElement, SquareAnnotationElement, CircleAnnotationElement, PolylineAnnotationElement, PolygonAnnotationElement, CaretAnnotationElement, InkAnnotationElement, HighlightAnnotationElement, UnderlineAnnotationElement, SquigglyAnnotationElement, StrikeOutAnnotationElement, StampAnnotationElement, FileAttachmentAnnotationElement, AnnotationLayer, jt2, FreeTextEditor, Outline, FreeDrawOutliner, FreeDrawOutline, HighlightOutliner, HighlightOutline, FreeHighlightOutliner, FreeHighlightOutline, ColorPicker, HighlightEditor, DrawingOptions, DrawingEditor, InkDrawOutliner, InkDrawOutline, InkDrawingOptions, InkEditor, StampEditor, AnnotationEditorLayer, DrawLayer, Gt2, Vt2, $t2, Wt2, qt2, Xt2, Yt2, Kt2, Qt2, Jt2, Zt2, te2, ee2, ie2, se2, ne2, re2, ae2, oe2, le2, he2, ce2, de2, ue2, pe3, ge2, fe2, me2, be2, ve2, ye2, we2, Ae2, xe2, _e2, Ee2, Se2, Ce2, Te2, Me2, Pe2, De2, ke2, Re2, Ie2;
   var init_pdf_min = __esm({
     "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs"() {
       t2 = { 9306: (t3, e3, i3) => {
@@ -44976,7 +45001,7 @@ html{overflow-x:clip}
       U2 = 15;
       z2 = 16;
       j3 = 17;
-      G2 = 20;
+      G3 = 20;
       V2 = 1;
       $3 = 2;
       W2 = 3;
@@ -53141,7 +53166,7 @@ html{overflow-x:clip}
               return new LinkAnnotationElement(t3);
             case S2:
               return new TextAnnotationElement(t3);
-            case G2:
+            case G3:
               switch (t3.data.fieldType) {
                 case "Tx":
                   return new TextWidgetAnnotationElement(t3);
@@ -58247,6 +58272,10 @@ html{overflow-x:clip}
     const d3 = new Date(iso);
     return Number.isNaN(+d3) ? "" : d3.toLocaleString("pt-BR", hora ? { dateStyle: "short", timeStyle: "short" } : { dateStyle: "short" });
   }
+  var noEscuro = () => {
+    const t3 = document.documentElement.dataset.theme;
+    return t3 ? t3 === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  };
 
   // src/dominio/cr.js
   var reprovou = (s3) => s3.startsWith("reprovada");
@@ -58710,7 +58739,7 @@ html{overflow-x:clip}
     regras(e3) {
       return `<p class="mudo">CR com as regras marcadas: <b style="color:var(--tinta)">${num(calcularCR(e3).valor, 4)}</b> ${situacaoCR(e3, true)}</p>${REGRAS.map((r3) => `<label class="regra"><input type="checkbox" data-regra="${r3.chave}" ${e3.regras[r3.chave] ? "checked" : ""}><span><b>${esc(r3.titulo)}</b><br><span class="mudo"><span class="selo atencao">Não validada</span> ${esc(r3.nota)}${r3.url ? ` <a href="${r3.url}">${esc(r3.fonte)}</a>` : ""}</span></span></label>`).join("")}${FIXAS.map((f3) => `<p class="regra"><span></span><span>${esc(f3.titulo)}<br><a class="mudo" href="${REGPG}">${esc(f3.fonte)}</a></span></p>`).join("")}<p style="margin-top:8px"><button class="botao leve mini" type="button" data-acao="curso">Editar dados do curso</button></p>`;
     },
-    aparencia: (e3) => `<div class="linha" role="group" aria-label="Tema">${[["sistema", "Igual ao aparelho"], ["claro", "Claro"], ["escuro", "Escuro"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`).join("")}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
+    aparencia: (e3) => `<div class="linha" role="group" aria-label="Tema">${[["sistema", `Igual ao aparelho${e3.tema === "sistema" ? `, ${noEscuro() ? "escuro" : "claro"} agora` : ""}`], ["claro", "Claro"], ["escuro", "Escuro"]].map(([v3, t3]) => `<button class="item" style="width:auto" type="button" data-acao="tema" data-tema="${v3}" aria-pressed="${e3.tema === v3}">${t3}</button>`).join("")}</div><label class="regra" style="margin-top:12px"><input type="checkbox" data-cores="1" ${e3.daltonismo ? "checked" : ""}><span><b>Cores para daltonismo</b><br><span class="mudo">Troca o verde e o vermelho das situações por azul e vinho, e dá uma forma a cada uma. Funciona com o tema claro e o escuro.</span></span></label><p class="linha" style="gap:6px 18px">${["aprovada", "em_andamento", "reprovada"].map(selo).join("")}</p>`,
     alteracoes: (e3) => e3.alteracoes.length ? `<ul class="lista">${e3.alteracoes.slice(0, 12).map((a3) => `<li>${esc(a3.acao)}: ${esc(a3.alvo)}<br><span class="mudo">${dia(a3.em, true)}</span></li>`).join("")}</ul>` : '<p class="mudo">As mudanças aparecem aqui.</p>'
   };
 
@@ -58876,7 +58905,7 @@ html{overflow-x:clip}
       t0: performance.now(),
       e: e3,
       visivel: true,
-      troncos: [...svg.querySelectorAll(".tronco")].map((g3, i3) => ({ g: g3, t: e3.troncos[i3], am: am[i3], cam: [...g3.children].slice(0, 5), v: [...g3.querySelectorAll("[data-s]")].map((el) => ({ el, s: +el.dataset.s })), corte: g3.querySelector(".corte"), ult: -1, nos: [] })),
+      troncos: [...svg.querySelectorAll(".tronco")].map((g3, i3) => ({ g: g3, t: e3.troncos[i3], am: am[i3], cam: [...g3.children].slice(0, 5), v: [...g3.querySelectorAll("[data-s]")].map((el2) => ({ el: el2, s: +el2.dataset.s })), corte: g3.querySelector(".corte"), ult: -1, nos: [] })),
       ramos: e3.ramos.map((r3, i3) => ({
         r: r3,
         cam: [...gs2[i3].querySelectorAll(".cau")],
@@ -58892,7 +58921,7 @@ html{overflow-x:clip}
         if (d3 < m3.d) m3 = { d: d3, t: t3, s: o3.s };
       }));
       const els = [...gs2[i3].querySelectorAll(".no,.no-frente")];
-      for (const el of els) el.style.display = "none";
+      for (const el2 of els) el2.style.display = "none";
       P3.troncos[m3.t].nos.push({ no: r3.no, s: m3.s, els });
     });
     new IntersectionObserver((x3) => {
@@ -58917,7 +58946,7 @@ html{overflow-x:clip}
       T3.ult = g3;
       T3.g.style.display = g3 < 0.06 ? "none" : "";
       if (g3 < 0.06) {
-        for (const n5 of T3.nos) for (const el of n5.els) el.style.display = "none";
+        for (const n5 of T3.nos) for (const el2 of n5.els) el2.style.display = "none";
         continue;
       }
       camadas.forEach((c3, i3) => T3.cam[i3].setAttribute("d", faixa(T3.t, T3.am, g3, c3[1], c3[2])));
@@ -58935,9 +58964,9 @@ html{overflow-x:clip}
           px = c3.x + (x3 - c3.x) * k3;
           py = c3.y + (y3 - c3.y) * k3;
         }
-        for (const el of n5.els) {
-          el.style.display = topo || g3 >= Math.min(1, n5.s + 0.05) ? "" : "none";
-          el.setAttribute("transform", `translate(${px} ${py}) rotate(${a3}) scale(${w3})`);
+        for (const el2 of n5.els) {
+          el2.style.display = topo || g3 >= Math.min(1, n5.s + 0.05) ? "" : "none";
+          el2.setAttribute("transform", `translate(${px} ${py}) rotate(${a3}) scale(${w3})`);
         }
       }
     }
@@ -59010,14 +59039,14 @@ html{overflow-x:clip}
 
   // src/interface/grama.js
   var gramados = /* @__PURE__ */ new Set();
-  var semear = (G3) => {
-    const w3 = G3.el.offsetWidth, h3 = G3.el.offsetHeight;
-    if (G3.w === w3 && G3.h === h3) return;
-    G3.w = w3;
-    G3.h = h3;
-    G3.l = [];
-    G3.svg.style.left = -G3.el.clientLeft + "px";
-    G3.svg.style.top = -G3.el.clientTop + "px";
+  var semear = (G4) => {
+    const w3 = G4.el.offsetWidth, h3 = G4.el.offsetHeight;
+    if (G4.w === w3 && G4.h === h3) return;
+    G4.w = w3;
+    G4.h = h3;
+    G4.l = [];
+    G4.svg.style.left = -G4.el.clientLeft + "px";
+    G4.svg.style.top = -G4.el.clientTop + "px";
     const c3 = Math.min(26, w3 / 2, h3 / 2), q3 = Math.PI / 2, r3 = sorte(Math.round(w3 * 31 + h3 * 17) + 1);
     const reto = (x3, y3, X3, Y3, nx, ny) => [Math.hypot(X3 - x3, Y3 - y3), (t3) => [x3 + (X3 - x3) * t3, y3 + (Y3 - y3) * t3, nx, ny]], arco = (x3, y3, a3) => [c3 * q3, (t3) => {
       const g3 = a3 + q3 * t3, i3 = Math.cos(g3), j4 = Math.sin(g3);
@@ -59027,50 +59056,50 @@ html{overflow-x:clip}
       const n5 = Math.max(1, Math.round(L3 / 4.2));
       for (let i3 = 0; i3 < n5; i3++) {
         const [x3, y3, nx, ny] = f3(lim((i3 + r3()) / n5, 0, 1));
-        G3.l.push({ x: x3, y: y3, nx, ny, c: 6 + r3() * 7, e: 1 + r3() * 0.8, v: (r3() - 0.5) * 7, f: r3() * 6, tom: Math.floor(r3() * 3) });
+        G4.l.push({ x: x3, y: y3, nx, ny, c: 6 + r3() * 7, e: 1 + r3() * 0.8, v: (r3() - 0.5) * 7, f: r3() * 6, tom: Math.floor(r3() * 3) });
       }
     }
   };
-  var aparar = (G3, s3, dt3) => {
-    G3.g = calmo ? G3.alvo : lim(G3.g + (G3.alvo ? dt3 / 0.9 : -dt3 / 0.45), 0, 1);
+  var aparar = (G4, s3, dt3) => {
+    G4.g = calmo ? G4.alvo : lim(G4.g + (G4.alvo ? dt3 / 0.9 : -dt3 / 0.45), 0, 1);
     const d3 = ["", "", ""];
-    if (G3.g > 0) {
-      semear(G3);
-      const b3 = G3.el.getBoundingClientRect(), mx = rato.x - b3.left, my = rato.y - b3.top, D3 = Math.hypot(G3.w, G3.h);
-      for (const o3 of G3.l) {
-        const k3 = suave((G3.g - Math.hypot(o3.x - G3.ox, o3.y - G3.oy) / D3 * 0.55) / 0.45);
+    if (G4.g > 0) {
+      semear(G4);
+      const b3 = G4.el.getBoundingClientRect(), mx = rato.x - b3.left, my = rato.y - b3.top, D3 = Math.hypot(G4.w, G4.h);
+      for (const o3 of G4.l) {
+        const k3 = suave((G4.g - Math.hypot(o3.x - G4.ox, o3.y - G4.oy) / D3 * 0.55) / 0.45);
         if (k3 < 0.02) continue;
         const tx = -o3.ny, ty = o3.nx, ex = o3.x - mx, ey = o3.y - my, p3 = calmo ? 0 : Math.max(0, 1 - Math.hypot(ex, ey) / 80) * 8 * Math.sign(ex * tx + ey * ty), v3 = (o3.v + p3 + (calmo ? 0 : Math.sin(s3 * 2 + o3.x * 0.03 + o3.y * 0.03 + o3.f * 0.3) * 1.8)) * k3, L3 = o3.c * k3, e3 = o3.e * (0.5 + 0.5 * k3), n5 = (z3) => z3.toFixed(1), meio = n5(o3.x + o3.nx * L3 * 0.6 + tx * v3 * 0.2) + " " + n5(o3.y + o3.ny * L3 * 0.6 + ty * v3 * 0.2);
         d3[o3.tom] += `M${n5(o3.x - tx * e3)} ${n5(o3.y - ty * e3)}Q${meio} ${n5(o3.x + o3.nx * L3 + tx * v3)} ${n5(o3.y + o3.ny * L3 + ty * v3)}Q${meio} ${n5(o3.x + tx * e3)} ${n5(o3.y + ty * e3)}z`;
       }
-    } else if (!G3.alvo) gramados.delete(G3);
-    d3.forEach((x3, i3) => G3.svg.children[i3].setAttribute("d", x3));
+    } else if (!G4.alvo) gramados.delete(G4);
+    d3.forEach((x3, i3) => G4.svg.children[i3].setAttribute("d", x3));
   };
   function gramar(areas2) {
-    for (const el of areas2) {
-      el.insertAdjacentHTML("afterbegin", '<svg class="grama" aria-hidden="true"><path/><path/><path/></svg>');
-      const G3 = { el, svg: el.firstElementChild, l: [], g: 0, alvo: 0, ox: 0, oy: 0 };
-      el.addEventListener("pointerenter", (e3) => {
-        semear(G3);
-        if (!G3.g) {
-          const b3 = el.getBoundingClientRect();
-          G3.ox = e3.clientX - b3.left;
-          G3.oy = e3.clientY - b3.top;
+    for (const el2 of areas2) {
+      el2.insertAdjacentHTML("afterbegin", '<svg class="grama" aria-hidden="true"><path/><path/><path/></svg>');
+      const G4 = { el: el2, svg: el2.firstElementChild, l: [], g: 0, alvo: 0, ox: 0, oy: 0 };
+      el2.addEventListener("pointerenter", (e3) => {
+        semear(G4);
+        if (!G4.g) {
+          const b3 = el2.getBoundingClientRect();
+          G4.ox = e3.clientX - b3.left;
+          G4.oy = e3.clientY - b3.top;
         }
-        G3.alvo = 1;
-        gramados.add(G3);
-        if (calmo) aparar(G3, 0, 0);
+        G4.alvo = 1;
+        gramados.add(G4);
+        if (calmo) aparar(G4, 0, 0);
       });
       if (calmo) new ResizeObserver(() => {
-        if (G3.alvo) aparar(G3, 0, 0);
-      }).observe(el);
-      el.addEventListener("pointerleave", () => {
-        G3.alvo = 0;
-        if (calmo) aparar(G3, 0, 0);
+        if (G4.alvo) aparar(G4, 0, 0);
+      }).observe(el2);
+      el2.addEventListener("pointerleave", () => {
+        G4.alvo = 0;
+        if (calmo) aparar(G4, 0, 0);
       });
     }
     aCadaQuadro.push((s3, dt3) => {
-      for (const G3 of gramados) aparar(G3, s3, dt3);
+      for (const G4 of gramados) aparar(G4, s3, dt3);
     });
   }
 
@@ -59119,6 +59148,152 @@ html{overflow-x:clip}
       scrollTo(0, 0);
       s3.querySelector("h1").focus({ preventScroll: true });
     }
+  }
+
+  // src/interface/rodape.js
+  var TONS = { claro: { chao: "#174a32", alta: ["#1d5636", "#2a6b41", "#3c814e"], letra: "#cfe39f", curta: ["#e2f0c4", "#b4d284", "#dbebb4"] }, escuro: { chao: "#0f2f20", alta: ["#14402a", "#1b5135", "#286543"], letra: "#bcd98a", curta: ["#d6eab0", "#a0c26f", "#cbe39c"] } };
+  var largo = () => matchMedia("(min-width:956px)").matches;
+  var LINHA = 7;
+  var PASSO = 6;
+  var CORTE = 2.6;
+  var FONTE = '600 100px Jost, Futura, "Century Gothic", sans-serif';
+  var G = { w: 0, h: 0, l: [], letras: null, t: calmo ? 99 : -1, visivel: false, restos: [], resto: 0, custo: 0 };
+  var el;
+  var fundo;
+  var frente;
+  function semear2() {
+    const w3 = el.clientWidth, h3 = el.clientHeight;
+    if (!w3 || w3 === G.w && h3 === G.h) return;
+    G.w = w3;
+    G.h = h3;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    for (const c3 of [fundo, frente]) {
+      c3.canvas.width = w3 * dpr;
+      c3.canvas.height = h3 * dpr;
+      c3.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    const m3 = document.createElement("canvas");
+    m3.width = w3;
+    m3.height = h3;
+    const x3 = m3.getContext("2d", { willReadFrequently: true });
+    x3.font = FONTE;
+    x3.fillStyle = TONS[noEscuro() ? "escuro" : "claro"].letra;
+    x3.textBaseline = "alphabetic";
+    const lado2 = largo(), margem = Math.max(18, w3 * 0.035), area = lado2 ? w3 - margem * 2 - 330 : w3 - margem * 2, A3 = "Idealizado e criado por", B3 = "Ney Márcio";
+    const fb = Math.min(lado2 ? 132 : 84, area / x3.measureText(B3).width * 100), fa2 = Math.min(fb * 0.46, area / x3.measureText(A3).width * 100), alto = fa2 * 0.95 + fb * 0.98, y0 = lado2 ? (h3 + 18 - alto) / 2 : 44;
+    const escreve = (t3, f3, y3) => {
+      x3.font = FONTE.replace("100px", f3.toFixed(1) + "px");
+      x3.fillText(t3, margem, y3);
+    };
+    escreve(A3, fa2, y0 + fa2 * 0.78);
+    escreve(B3, fb, y0 + fa2 * 0.95 + fb * 0.84);
+    G.letras = m3;
+    const px = x3.getImageData(0, 0, w3, h3).data, dentro = (a3, b3) => a3 >= 0 && b3 >= 0 && a3 < w3 && b3 < h3 && px[((b3 | 0) * w3 + (a3 | 0)) * 4 + 3] > 110;
+    const r3 = sorte(Math.round(w3 * 7 + h3) + 3), pe4 = h3 - 30;
+    G.l = [];
+    for (let y3 = 24; y3 < h3 + 16; y3 += LINHA) {
+      const linha = { frente: y3 > pe4, tufos: [] };
+      G.l.push(linha);
+      for (let a3 = -4; a3 < w3 + 4; a3 += PASSO) {
+        const bx = a3 + r3() * PASSO, by = y3 + (r3() - 0.5) * LINHA, c3 = (y3 < 34 ? 13 : 15) + r3() * 9, v3 = (r3() - 0.5) * 7, corta = dentro(bx, by);
+        let curto = c3;
+        if (corta) curto = 3 + r3() * 2.5;
+        else for (let d3 = 2; d3 <= c3; d3 += 2) if (dentro(bx + v3 * d3 / c3, by - d3)) {
+          curto = Math.max(2, d3 - 1);
+          break;
+        }
+        linha.tufos.push({ x: bx, y: by, c: c3, curto, corta, v: v3, e: 1.5 + r3() * 1, tom: Math.floor(r3() * 3), quando: lim((bx - margem) / area, 0, 1) * CORTE + r3() * 0.06, solto: r3() < 0.22 });
+      }
+    }
+  }
+  function desenhar(s3, dt3) {
+    semear2();
+    if (!G.l.length) return;
+    const cor2 = TONS[noEscuro() ? "escuro" : "claro"], { w: w3, h: h3, t: t3 } = G, b3 = el.getBoundingClientRect(), mx = rato.x - b3.left, my = rato.y - b3.top;
+    fundo.clearRect(0, 0, w3, h3);
+    frente.clearRect(0, 0, w3, h3);
+    fundo.fillStyle = cor2.chao;
+    fundo.fillRect(0, 22, w3, h3);
+    const margem = Math.max(18, w3 * 0.035), area = largo() ? w3 - margem * 2 - 330 : w3 - margem * 2, ate = t3 < 0 ? 0 : t3 > CORTE + 0.4 ? w3 : margem + area * t3 / CORTE;
+    if (ate > 0) {
+      fundo.save();
+      fundo.beginPath();
+      fundo.rect(0, 0, ate, h3);
+      fundo.clip();
+      fundo.drawImage(G.letras, 0, 0);
+      fundo.restore();
+    }
+    for (const { frente: naFrente, tufos } of G.l) {
+      const c3 = naFrente ? frente : fundo, p3 = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      for (const o3 of tufos) {
+        const k3 = t3 < 0 ? 0 : suave((t3 - o3.quando) / 0.22), L3 = o3.c + (o3.curto - o3.c) * k3;
+        if (o3.corta && k3 > 0 && !o3.foi) {
+          o3.foi = 1;
+          if (o3.solto && !calmo && t3 < CORTE + 1 && G.restos.length < 220) G.restos.push({ x: o3.x, y: o3.y - 8, vx: 30 + Math.random() * 90, vy: -60 - Math.random() * 90, g: Math.random() * 6, vida: 1 });
+        }
+        const ex = o3.x - mx, ey = o3.y - my, perto = calmo ? 0 : Math.max(0, 1 - Math.hypot(ex, ey) / 90) * 12 * (ex < 0 ? -1 : 1), vento = calmo ? 0 : Math.sin(s3 * 1.5 + o3.x * 0.018 + o3.y * 0.02) * 2.6 + Math.sin(s3 * 3.1 + o3.x * 0.06) * 0.8, v3 = (o3.v + perto + vento) * L3 / o3.c, q3 = p3[(o3.corta && k3 > 0.5 ? 3 : 0) + o3.tom];
+        q3.moveTo(o3.x - o3.e, o3.y);
+        q3.quadraticCurveTo(o3.x + v3 * 0.2 - o3.e * 0.5, o3.y - L3 * 0.6, o3.x + v3, o3.y - L3);
+        q3.quadraticCurveTo(o3.x + v3 * 0.2 + o3.e, o3.y - L3 * 0.6, o3.x + o3.e, o3.y);
+      }
+      for (let i3 = 0; i3 < 6; i3++) {
+        c3.fillStyle = i3 < 3 ? cor2.alta[i3] : cor2.curta[i3 - 3];
+        c3.fill(p3[i3]);
+      }
+    }
+    G.restos = G.restos.filter((o3) => (o3.vida -= dt3 * 0.9) > 0);
+    frente.fillStyle = cor2.letra;
+    for (const o3 of G.restos) {
+      o3.vy += 260 * dt3;
+      o3.x += o3.vx * dt3;
+      o3.y += o3.vy * dt3;
+      o3.g += dt3 * 7;
+      frente.save();
+      frente.globalAlpha = Math.min(1, o3.vida * 2);
+      frente.translate(o3.x, o3.y);
+      frente.rotate(o3.g);
+      frente.fillRect(-3.5, -0.9, 7, 1.8);
+      frente.restore();
+    }
+  }
+  var redesenharRodape = () => {
+    if (!el) return;
+    G.w = 0;
+    if (G.t > 0) G.t = 99;
+    desenhar(0, 0);
+  };
+  function rodape() {
+    el = $("relva");
+    [fundo, frente] = [...el.querySelectorAll("canvas")].map((c3) => c3.getContext("2d"));
+    const comecar2 = () => {
+      G.w = 0;
+      desenhar(0, 0);
+    };
+    comecar2();
+    document.fonts?.load("600 100px Jost", "Ney").then(comecar2, () => {
+    });
+    new ResizeObserver(() => {
+      if (el.clientWidth !== G.w || el.clientHeight !== G.h) {
+        if (G.t > 0) G.t = 99;
+        desenhar(0, 0);
+      }
+    }).observe(el);
+    if (calmo) return;
+    new IntersectionObserver(([i3]) => {
+      G.visivel = i3.isIntersecting;
+      if (i3.intersectionRatio >= 0.55 && G.t < 0 && $("abertura").hidden) G.t = 0;
+    }, { threshold: [0, 0.3, 0.55, 0.8] }).observe(el);
+    aCadaQuadro.push((s3, dt3) => {
+      if (!G.visivel) return;
+      G.resto += dt3;
+      if (G.resto < (G.custo > 12 ? 1 / 18 : 1 / 40)) return;
+      const ini = performance.now();
+      const d3 = Math.min(G.resto, 0.1);
+      G.resto = 0;
+      if (G.t >= 0 && G.t < 90) G.t += d3;
+      desenhar(s3, d3);
+      G.custo = G.custo * 0.9 + (performance.now() - ini) * 0.1;
+    });
   }
 
   // src/interface/janelas.js
@@ -59644,6 +59819,25 @@ html{overflow-x:clip}
     canal = new BroadcastChannel("gaia");
   } catch {
   }
+  var escuro = null;
+  var mostrarTema = () => {
+    const e3 = noEscuro(), r3 = document.documentElement;
+    $("tema-atual").textContent = e3 ? "Tema escuro" : "Tema claro";
+    $("tema").setAttribute("aria-label", `Aparência, ${e3 ? "tema escuro" : "tema claro"}`);
+    if (e3 === escuro) return;
+    if (escuro !== null) {
+      r3.classList.add("trocando");
+      setTimeout(() => r3.classList.remove("trocando"), 400);
+    }
+    escuro = e3;
+    r3.classList.toggle("escuro", e3);
+    redesenharRodape();
+  };
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => {
+    mostrarTema();
+    pintar();
+  });
+  new MutationObserver(mostrarTema).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   var tema = () => {
     const r3 = document.documentElement;
     if (estado.tema === "sistema") {
@@ -59657,6 +59851,7 @@ html{overflow-x:clip}
     }
     if (estado.daltonismo) r3.dataset.cores = "daltonismo";
     else delete r3.dataset.cores;
+    mostrarTema();
   };
   var pintar = () => {
     tema();
@@ -59849,9 +60044,10 @@ html{overflow-x:clip}
   mostrar();
   document.querySelector(".marca").addEventListener("click", (e3) => crescer(e3.currentTarget.querySelector("svg")));
   $("tema").addEventListener("click", () => {
-    abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>');
+    abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>').classList.add("leve");
     pintar();
   });
+  $("janela").addEventListener("close", () => $("janela").classList.remove("leve"));
   $("janela").addEventListener("click", (e3) => {
     const b3 = e3.target.closest("[data-acao=tema]");
     if (b3) acoes.tema(b3);
@@ -59883,6 +60079,7 @@ html{overflow-x:clip}
     ab.addEventListener("click", sair);
     addEventListener("keydown", sair, { once: true });
   }
+  rodape();
   animar();
   fila = (async () => {
     try {

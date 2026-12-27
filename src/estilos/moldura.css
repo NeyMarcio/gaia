@@ -1,5 +1,5 @@
-.app{display:grid;grid-template-columns:clamp(184px,19vw,256px) minmax(0,1fr);min-height:100vh}
-.lado{background:var(--mata);color:var(--sobre-mata);--ipe:#ebb93a;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:26px 14px 0;overflow:hidden}
+.app{display:grid;grid-template-columns:clamp(184px,19vw,256px) minmax(0,1fr);min-height:100vh;grid-template-rows:1fr auto}
+.lado{grid-row:1/3;background:var(--mata);color:var(--sobre-mata);--ipe:#ebb93a;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:26px 14px 0;overflow:hidden}
 .marca{display:block;padding:0 6px 26px}.marca svg{width:100%;height:auto}
 nav{display:grid;gap:4px}
 nav a,.tema{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;color:inherit;text-decoration:none;font-weight:600;border-radius:0 18px 0 18px;transition:background .25s}
@@ -10,3 +10,6 @@ nav a .marcador{margin-left:auto;width:16px;height:22px;fill:#d9a21b;stroke:#102
 nav a[aria-current] .marcador{transform:rotate(18deg)}
 .tema{border:0;background:none;font:inherit;font-weight:600;cursor:pointer;text-align:left;margin-top:4px}
 .mato{margin:auto -14px 0;flex:0 1 190px;min-height:0;opacity:.75}.mato svg{width:100%;height:100%}
+.tema small{display:block;font-size:14px;font-weight:400;line-height:1.2;opacity:.85}.tema span{line-height:1.25}.tema{padding-block:6px}
+.tema .lua,.escuro .tema .sol{display:none}.escuro .tema .lua{display:block}.tema svg{animation:virar .4s cubic-bezier(.3,1.5,.5,1)}@keyframes virar{from{transform:rotate(-90deg) scale(.4)}}
+.trocando,.trocando *{transition:background-color .35s,color .35s,border-color .35s!important}

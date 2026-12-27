@@ -46,3 +46,4 @@ html{overflow-x:clip}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [data-cores=daltonismo] .selo.atencao::before{width:13px;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}[data-cores=daltonismo] .selo.risco::before{width:12px;border-radius:0;clip-path:polygon(0 18%,18% 0,50% 32%,82% 0,100% 18%,68% 50%,100% 82%,82% 100%,50% 68%,18% 100%,0 82%,32% 50%)}
 .a-aparencia{flex:none}
+dialog.leve{border:1.5px solid var(--linha)}dialog.leve::backdrop{background:none}

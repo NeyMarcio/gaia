@@ -1,6 +1,7 @@
-import { $, dia, plural, esc } from './interface/util.js';
+import { $, dia, plural, esc, noEscuro } from './interface/util.js';
 import { montar, mostrar, preencher } from './interface/telas.js';
 import { crescer, animar, calmo } from './interface/plantas.js';
+import { rodape, redesenharRodape } from './interface/rodape.js';
 import * as J from './interface/janelas.js';
 import * as C from './dados/comandos.js';
 import { abrir, Conflito } from './dados/armazenamento.js';
@@ -11,7 +12,12 @@ import { ativas } from './dominio/cr.js';
 
 let estado = estadoVazio(), disco = null, fila = Promise.resolve(), relogio; const ui = { semestre: '', semDisco: false };
 let canal = null; try { canal = new BroadcastChannel('gaia'); } catch { /* sem aviso entre abas */ }
-const tema = () => { const r = document.documentElement; if (estado.tema === 'sistema') { if (r.dataset.gaia) { delete r.dataset.theme; delete r.dataset.gaia; } } else { r.dataset.theme = estado.tema === 'escuro' ? 'dark' : 'light'; r.dataset.gaia = '1'; } if (estado.daltonismo) r.dataset.cores = 'daltonismo'; else delete r.dataset.cores; };
+// O botão mostra sempre o tema que está valendo, mesmo quando quem decide é o aparelho.
+let escuro = null;
+const mostrarTema = () => { const e = noEscuro(), r = document.documentElement; $('tema-atual').textContent = e ? 'Tema escuro' : 'Tema claro'; $('tema').setAttribute('aria-label', `Aparência, ${e ? 'tema escuro' : 'tema claro'}`); if (e === escuro) return;
+  if (escuro !== null) { r.classList.add('trocando'); setTimeout(() => r.classList.remove('trocando'), 400); } escuro = e; r.classList.toggle('escuro', e); redesenharRodape(); };
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { mostrarTema(); pintar(); }); new MutationObserver(mostrarTema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+const tema = () => { const r = document.documentElement; if (estado.tema === 'sistema') { if (r.dataset.gaia) { delete r.dataset.theme; delete r.dataset.gaia; } } else { r.dataset.theme = estado.tema === 'escuro' ? 'dark' : 'light'; r.dataset.gaia = '1'; } if (estado.daltonismo) r.dataset.cores = 'daltonismo'; else delete r.dataset.cores; mostrarTema(); };
 const pintar = () => { tema(); preencher(estado, ui); };
 function avisar(t, { desfazer = null, erro = false } = {}) {
   const a = $('aviso'); a.className = erro ? 'erro' : ''; a.textContent = t; if (desfazer) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Desfazer'; b.onclick = () => { a.hidden = true; desfazer(); }; a.append(b); }
@@ -82,7 +88,8 @@ $('arquivo-backup').addEventListener('change', async e => { const f = e.target.f
 montar(); pintar(); addEventListener('hashchange', () => mostrar(true)); mostrar();
 document.querySelector('.marca').addEventListener('click', e => crescer(e.currentTarget.querySelector('svg')));
 
-$('tema').addEventListener('click', () => { J.abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>'); pintar(); });
+$('tema').addEventListener('click', () => { J.abrirJanela('<h2 id="janela-titulo">Aparência</h2><div class="corpo a-aparencia" data-area="aparencia"></div><div class="acoes"><button class="botao" type="button" data-j="fechar">Pronto</button></div>').classList.add('leve'); pintar(); });
+$('janela').addEventListener('close', () => $('janela').classList.remove('leve'));
 $('janela').addEventListener('click', e => { const b = e.target.closest('[data-acao=tema]'); if (b) acoes.tema(b); });
 for (const i of ['tela', 'janela']) $(i).addEventListener('change', e => { if (e.target.dataset.cores !== undefined) aplicar(s => ({ ...s, daltonismo: e.target.checked })); });
 
@@ -93,7 +100,7 @@ if (!vista && !calmo) {
   const sair = () => { if (ab.classList.contains('fim')) return; ab.classList.add('fim'); crescer(document.querySelector('.marca svg')); crescer(document.querySelector('.mato svg')); mostrar(); setTimeout(() => { ab.hidden = true; }, 700); };
   setTimeout(sair, 4900); ab.addEventListener('click', sair); addEventListener('keydown', sair, { once: true });
 }
-animar();
+rodape(); animar();
 fila = (async () => {
   try { disco = await abrir(); estado = await disco.carregar(); navigator.storage?.persist?.().catch?.(() => {}); }
   catch (x) { ui.semDisco = true; const danificado = /danificados/.test(x.message), futura = /mais nova/.test(x.message);
