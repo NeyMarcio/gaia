@@ -1,5 +1,6 @@
 /* Curso concluído: a mata vira ouro. Só cores de identidade; as situações continuam legíveis. */
-:root.dourado {
+:root.dourado,
+#festa.dourado {
   --papel: light-dark(#fffdf4, #171208);
   --tinta: light-dark(#2b2109, #f8efd8);
   --tinta2: light-dark(#675428, #cdbb8e);
@@ -44,14 +45,14 @@
 :root.dourado:not([data-cores='daltonismo']) .n1 .selo:not(.atencao, .risco, .neutro)::before {
   background: light-dark(#2f5a2a, #a9d490);
 }
-.virando,
-.virando * {
+/* Só as superfícies mudam aos poucos. Transição em cada folha e tronco trava aparelhos comuns. */
+#festa,
+#festa .botao,
+.virando :is(body, .lado, .regiao, .botao, .item, nav a, dialog) {
   transition:
-    background-color 1.8s,
-    color 1.8s,
-    border-color 1.8s,
-    fill 1.8s,
-    stroke 1.8s !important;
+    background-color 1.4s,
+    color 1.4s,
+    border-color 1.4s !important;
 }
 #festa {
   width: 100vw;
@@ -89,10 +90,33 @@
   padding: 0 16px 7vh;
   text-align: center;
 }
-.festa-centro .planta {
+.festa-letras {
+  position: relative;
   width: min(94vw, 1080px, 150vh);
-  height: auto;
   margin-bottom: 14px;
+}
+.festa-letras .planta {
+  width: 100%;
+  height: auto;
+}
+/* A madeira pronta fica parada em uma camada própria; só as folhas são redesenhadas. */
+.festa-letras .madeira {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.festa-letras .vivas {
+  position: relative;
+  will-change: transform;
+}
+.festa-letras .folhas-vivas .lam {
+  transition: fill 0.5s;
+}
+.festa-letras .ainda-verde .lam {
+  fill: #7fb26f;
+}
+.festa-letras .ainda-verde .lam.esc {
+  fill: #558a53;
 }
 #festa h2 {
   font-size: clamp(28px, 4vw, 46px);
@@ -108,4 +132,8 @@
 }
 html:has(#festa[open]) {
   overflow: hidden;
+}
+/* A página atrás da festa não aparece; sem isto, continuaria sendo desenhada. */
+html:has(#festa[open]) .app {
+  display: none;
 }

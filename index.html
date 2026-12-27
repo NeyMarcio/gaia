@@ -409,7 +409,7 @@ nav a[aria-current] .marcador {
   }
 }
 .trocando,
-.trocando * {
+.trocando *:not(svg, svg *) {
   transition:
     background-color 0.35s,
     color 0.35s,
@@ -1685,7 +1685,8 @@ dialog.leve::backdrop {
 }
 
 /* Curso concluído: a mata vira ouro. Só cores de identidade; as situações continuam legíveis. */
-:root.dourado {
+:root.dourado,
+#festa.dourado {
   --papel: light-dark(#fffdf4, #171208);
   --tinta: light-dark(#2b2109, #f8efd8);
   --tinta2: light-dark(#675428, #cdbb8e);
@@ -1730,14 +1731,14 @@ dialog.leve::backdrop {
 :root.dourado:not([data-cores='daltonismo']) .n1 .selo:not(.atencao, .risco, .neutro)::before {
   background: light-dark(#2f5a2a, #a9d490);
 }
-.virando,
-.virando * {
+/* Só as superfícies mudam aos poucos. Transição em cada folha e tronco trava aparelhos comuns. */
+#festa,
+#festa .botao,
+.virando :is(body, .lado, .regiao, .botao, .item, nav a, dialog) {
   transition:
-    background-color 1.8s,
-    color 1.8s,
-    border-color 1.8s,
-    fill 1.8s,
-    stroke 1.8s !important;
+    background-color 1.4s,
+    color 1.4s,
+    border-color 1.4s !important;
 }
 #festa {
   width: 100vw;
@@ -1775,10 +1776,33 @@ dialog.leve::backdrop {
   padding: 0 16px 7vh;
   text-align: center;
 }
-.festa-centro .planta {
+.festa-letras {
+  position: relative;
   width: min(94vw, 1080px, 150vh);
-  height: auto;
   margin-bottom: 14px;
+}
+.festa-letras .planta {
+  width: 100%;
+  height: auto;
+}
+/* A madeira pronta fica parada em uma camada própria; só as folhas são redesenhadas. */
+.festa-letras .madeira {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.festa-letras .vivas {
+  position: relative;
+  will-change: transform;
+}
+.festa-letras .folhas-vivas .lam {
+  transition: fill 0.5s;
+}
+.festa-letras .ainda-verde .lam {
+  fill: #7fb26f;
+}
+.festa-letras .ainda-verde .lam.esc {
+  fill: #558a53;
 }
 #festa h2 {
   font-size: clamp(28px, 4vw, 46px);
@@ -1794,6 +1818,10 @@ dialog.leve::backdrop {
 }
 html:has(#festa[open]) {
   overflow: hidden;
+}
+/* A página atrás da festa não aparece; sem isto, continuaria sendo desenhada. */
+html:has(#festa[open]) .app {
+  display: none;
 }
 </style>
 </head>
@@ -1824,7 +1852,7 @@ html:has(#festa[open]) {
 
 <div id="aviso" role="status" aria-live="polite" hidden></div>
 <dialog id="janela"></dialog>
-<dialog id="festa" aria-labelledby="festa-titulo"><canvas aria-hidden="true"></canvas><div class="festa-centro"><svg class="planta" role="img" aria-label="Parabéns, em letras de madeira com folhas brotando"></svg><h2 id="festa-titulo"></h2><p id="festa-texto"></p><button class="botao" type="button">Continuar</button></div></dialog>
+<dialog id="festa" aria-labelledby="festa-titulo"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><div class="festa-centro"><div class="festa-letras" role="img" aria-label="Parabéns, em letras de madeira com folhas brotando"><svg class="planta madeira"></svg><svg class="planta vivas"></svg></div><h2 id="festa-titulo"></h2><p id="festa-texto"></p><button class="botao" type="button">Continuar</button></div></dialog>
 <input type="file" id="arquivo-pdf" accept="application/pdf,.pdf" hidden>
 <input type="file" id="arquivo-backup" accept="application/json,.json" hidden>
 <script>
@@ -62598,13 +62626,14 @@ html:has(#festa[open]) {
     [127, 178, 111, 201, 138, 28],
     [147, 197, 131, 217, 122, 52]
   ];
+  var MADEIRA = 3.1;
   var VIRA = 3.4;
   var ESQUERDA = new Path2D("M0 0C-20 -10 -21 -37 5 -60C-3 -38 -4 -18 0 0z");
   var DIREITA = new Path2D("M0 0C19 -9 23 -34 5 -60C-3 -38 -4 -18 0 0z");
   var F = null;
   var ligada = false;
   function medir() {
-    const c3 = $("festa").querySelector("canvas"), dpr = Math.min(devicePixelRatio || 1, 2), w3 = c3.clientWidth, h3 = c3.clientHeight;
+    const c3 = F.ar, dpr = Math.min(devicePixelRatio || 1, 1.5), w3 = c3.clientWidth, h3 = c3.clientHeight;
     if (!w3 || F.w === w3 && F.h === h3) return;
     Object.assign(F, { w: w3, h: h3, dpr, ctx: c3.getContext("2d"), monte: new Float32Array(Math.ceil(w3 / 20) + 1), voando: [] });
     for (const t3 of [c3, F.chao]) {
@@ -62646,6 +62675,12 @@ html:has(#festa[open]) {
     folha2(c3, { ...o3, y: F.h - 6 - F.monte[k3], g: 1.57 + (Math.random() - 0.5) * 1.1 });
     F.monte[k3] = Math.min(54, F.monte[k3] + 5);
   }
+  function separarMadeira() {
+    const g3 = F.svg.querySelector("g[clip-path]");
+    if (!g3) return;
+    F.madeira.setAttribute("viewBox", F.svg.getAttribute("viewBox"));
+    F.madeira.append(F.svg.querySelector("clipPath"), g3);
+  }
   function desenhar2(dt3) {
     medir();
     if (!F.w) return;
@@ -62655,7 +62690,6 @@ html:has(#festa[open]) {
     for (; F.falta > 1; F.falta--) if (F.s > 0.9 && F.voando.length < cheio) F.voando.push(nova());
     F.ctx.setTransform(F.dpr, 0, 0, F.dpr, 0, 0);
     F.ctx.clearRect(0, 0, F.w, F.h);
-    F.ctx.drawImage(F.chao, 0, 0, F.w, F.h);
     F.voando = F.voando.filter((o3) => {
       o3.f += dt3 * 1.9;
       o3.x += Math.sin(o3.f) * 38 * dt3 + 9 * dt3;
@@ -62668,27 +62702,45 @@ html:has(#festa[open]) {
       pousar(o3);
       return false;
     });
-    if (F.s > VIRA && F.virar) {
-      F.virar();
-      F.virar = null;
-    }
+    if (F.s > MADEIRA) separarMadeira();
+    for (const l3 of F.folhas)
+      if (l3.em && F.s > l3.em) {
+        l3.el.classList.remove("ainda-verde");
+        l3.em = 0;
+      }
+    if (F.s > VIRA) $("festa").classList.add("dourado");
   }
   var festaAberta = () => $("festa").open;
   function festejar({ titulo: titulo2, texto, virar }) {
-    const d3 = $("festa"), svg = d3.querySelector("svg");
+    const d3 = $("festa"), svg = d3.querySelector(".vivas"), madeira = d3.querySelector(".madeira"), [chao, ar2] = d3.querySelectorAll("canvas");
     if (d3.open) return;
     $("festa-titulo").textContent = titulo2;
     $("festa-texto").textContent = texto;
-    F = { s: 0, inicio: performance.now(), falta: 0, voando: [], chao: document.createElement("canvas"), virar };
+    F = {
+      s: 0,
+      inicio: performance.now(),
+      falta: 0,
+      voando: [],
+      folhas: [],
+      chao,
+      ar: ar2,
+      svg,
+      madeira,
+      altura: scrollY,
+      virar
+    };
+    d3.classList.toggle("dourado", calmo);
     d3.showModal();
     svg.dataset.planta = "parabens";
     plantar(svg);
+    if (!calmo)
+      F.folhas = [...svg.querySelectorAll(".folhas-vivas > g")].map((el2) => {
+        el2.classList.add("ainda-verde");
+        return { el: el2, em: VIRA + Math.random() * 1.8 };
+      });
     if (calmo) {
       medir();
       for (let i3 = 0; i3 < F.w / 7; i3++) pousar(nova(0));
-      F.ctx.drawImage(F.chao, 0, 0);
-      virar();
-      F.virar = null;
     }
     if (ligada) return;
     ligada = true;
@@ -62696,9 +62748,12 @@ html:has(#festa[open]) {
       if (d3.open && F) desenhar2(dt3);
     });
     d3.addEventListener("close", () => {
-      F.virar?.();
+      const { virar: fim, altura } = F;
       F = null;
       svg.replaceChildren();
+      madeira.replaceChildren();
+      scrollTo(0, altura);
+      fim();
     });
     d3.querySelector("button").addEventListener("click", () => d3.close());
   }
