@@ -9,6 +9,7 @@
 :root[data-cores=daltonismo]{--dado:light-dark(#2b7bba,#5aa9e6);--dado-atual:light-dark(#123a5c,#ffd34d);--ipe:light-dark(#d99a00,#ffd34d);--urucum:light-dark(#7a1f3d,#e0567a)}
 :root[data-cores=daltonismo] .n1{--dado:#5aa9e6;--ipe:#ffd34d;--urucum:#f28aa4}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-gaia-tema=claro],:root[data-gaia-tema=claro] body{color-scheme:light!important}:root[data-gaia-tema=escuro],:root[data-gaia-tema=escuro] body{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--texto);overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--titulo);line-height:1.1;text-wrap:balance}

@@ -17,7 +17,8 @@ let escuro = null;
 const mostrarTema = () => { const e = noEscuro(), r = document.documentElement; $('tema-atual').textContent = e ? 'Tema escuro' : 'Tema claro'; $('tema').setAttribute('aria-label', `Aparência, ${e ? 'tema escuro' : 'tema claro'}`); if (e === escuro) return;
   if (escuro !== null) { r.classList.add('trocando'); setTimeout(() => r.classList.remove('trocando'), 400); } escuro = e; r.classList.toggle('escuro', e); redesenharRodape(); };
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { mostrarTema(); pintar(); }); new MutationObserver(mostrarTema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-const tema = () => { const r = document.documentElement; if (estado.tema === 'sistema') { if (r.dataset.gaia) { delete r.dataset.theme; delete r.dataset.gaia; } } else { r.dataset.theme = estado.tema === 'escuro' ? 'dark' : 'light'; r.dataset.gaia = '1'; } if (estado.daltonismo) r.dataset.cores = 'daltonismo'; else delete r.dataset.cores; mostrarTema(); };
+// O Claude impõe o tema dele em data-theme e color-scheme. A escolha feita aqui usa um atributo próprio, que vence os dois (base.css).
+const tema = () => { const r = document.documentElement; if (estado.tema === 'sistema') delete r.dataset.gaiaTema; else r.dataset.gaiaTema = estado.tema; if (estado.daltonismo) r.dataset.cores = 'daltonismo'; else delete r.dataset.cores; mostrarTema(); };
 const pintar = () => { tema(); preencher(estado, ui); };
 function avisar(t, { desfazer = null, erro = false } = {}) {
   const a = $('aviso'); a.className = erro ? 'erro' : ''; a.textContent = t; if (desfazer) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Desfazer'; b.onclick = () => { a.hidden = true; desfazer(); }; a.append(b); }
