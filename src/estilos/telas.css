@@ -1,14 +1,94 @@
-main{padding:30px clamp(16px,2.6vw,44px) 48px;max-width:1480px;width:100%}
-h1{font-size:clamp(36px,3.800vw,52px);font-weight:600;letter-spacing:-.01em;margin-bottom:22px}h1:focus{outline:none}
-.folhas{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(56px,auto);grid-auto-flow:dense;gap:16px}
-.regiao{grid-column:span var(--c);grid-row:span var(--l);position:relative;display:flex;flex-direction:column;padding:15px 18px;border-radius:0 26px 0 26px}
-.regiao h2{position:relative}
-.n1{background:var(--mata);color:var(--sobre-mata);}.n1 h2{font-size:24px;font-weight:600}
-.n2{background:var(--broto)}.n2 h2{font-size:20px;font-weight:600}
-.n3{border:1px solid var(--linha)}.n3 h2{font-size:17px;font-weight:500;color:var(--tinta2)}
-.corpo{position:relative;flex:1;display:flex;flex-direction:column;margin-top:8px}
-.grama{position:absolute;width:100%;height:100%;overflow:visible;pointer-events:none;fill:var(--folha)}
-.grama path:nth-child(2){fill:color-mix(in oklab,var(--folha) 62%,var(--mata))}.grama path:nth-child(3){fill:color-mix(in oklab,var(--folha) 72%,var(--ipe))}
-.regiao:hover{z-index:1}
-.brotar .regiao{animation:brotar .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*40ms)}
-@keyframes brotar{from{clip-path:ellipse(0 0 at 0 100%);transform:translateY(8px)}to{clip-path:ellipse(150% 150% at 0 100%);transform:none}}
+main {
+  padding: 30px clamp(16px, 2.6vw, 44px) 48px;
+  max-width: 1480px;
+  width: 100%;
+}
+h1 {
+  font-size: clamp(36px, 3.8vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 22px;
+}
+h1:focus {
+  outline: none;
+}
+.folhas {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(56px, auto);
+  grid-auto-flow: dense;
+  gap: 16px;
+}
+.regiao {
+  grid-column: span var(--c);
+  grid-row: span var(--l);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 18px;
+  border-radius: 0 26px 0 26px;
+}
+.regiao h2 {
+  position: relative;
+}
+.n1 {
+  background: var(--mata);
+  color: var(--sobre-mata);
+}
+.n1 h2 {
+  font-size: 24px;
+  font-weight: 600;
+}
+.n2 {
+  background: var(--broto);
+}
+.n2 h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.n3 {
+  border: 1px solid var(--linha);
+}
+.n3 h2 {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--tinta2);
+}
+.corpo {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+.grama {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: var(--folha);
+}
+.grama path:nth-child(2) {
+  fill: color-mix(in oklab, var(--folha) 62%, var(--mata));
+}
+.grama path:nth-child(3) {
+  fill: color-mix(in oklab, var(--folha) 72%, var(--ipe));
+}
+.regiao:hover {
+  z-index: 1;
+}
+.brotar .regiao {
+  animation: brotar 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+@keyframes brotar {
+  from {
+    clip-path: ellipse(0 0 at 0 100%);
+    transform: translateY(8px);
+  }
+  to {
+    clip-path: ellipse(150% 150% at 0 100%);
+    transform: none;
+  }
+}

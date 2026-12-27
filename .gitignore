@@ -1,6 +1,9 @@
 node_modules/
+test-results/
+playwright-report/
 .DS_Store
-# dados pessoais nunca entram no repositório
+
+# Dados pessoais nunca entram no repositório
 backups/
 *.pdf
 gaia-backup*.json

@@ -1,10 +1,114 @@
 /* Rodapé: gramado e placa de madeira */
-.rodape{grid-column:2;position:relative;margin-top:12px;overflow:hidden}
-#relva{position:relative;height:300px}#relva canvas{position:absolute;inset:0;width:100%;height:100%}#relva canvas+canvas{z-index:2;pointer-events:none}
-.placa{position:absolute;z-index:1;right:clamp(14px,3vw,48px);bottom:14px;width:290px;color:#fbf1de;text-decoration:none;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}.placa svg{width:100%;height:auto;overflow:visible}
-.placa span{position:absolute;left:14%;right:6%;top:10%;height:44%;display:grid;place-content:center;text-align:center;font:600 23px/1.15 var(--titulo);transform:rotate(-1.200deg)}
-.placa:hover{transform:rotate(-1.800deg) translateY(-2px)}.placa:active{transform:none}.placa:focus-visible{outline:3px solid #ebb93a;outline-offset:4px;border-radius:0 14px 0 14px}
-.p-poste{fill:#4b2f1b}.p-borda{fill:#3b2413}.p-face{fill:#6d472b}.p-veio{fill:none;stroke:#573719;stroke-width:1.800;stroke-linecap:round}.p-no{fill:#573719;fill-rule:evenodd}.p-prego{fill:#2a190d}
-.placa .cau{stroke:#73aa6b}.placa .lam{fill:#9ccb88;stroke:#143d29}.placa .lam.esc{fill:#73aa6b}.p-broto{transform-origin:268px 19px;transition:transform .4s cubic-bezier(.3,1.7,.5,1)}.placa:hover .p-broto{transform:rotate(9deg) scale(1.180)}
-@media(max-width:955px){#relva{height:430px}.placa{right:50%;margin-right:-145px;bottom:14px}}
-@media(max-width:639px){#relva{height:390px}}
+.rodape {
+  grid-column: 2;
+  position: relative;
+  margin-top: 12px;
+  overflow: hidden;
+}
+#relva {
+  position: relative;
+  height: 300px;
+}
+#relva canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#relva canvas + canvas {
+  z-index: 2;
+  pointer-events: none;
+}
+.placa {
+  position: absolute;
+  z-index: 1;
+  right: clamp(14px, 3vw, 48px);
+  bottom: 14px;
+  width: 290px;
+  color: #fbf1de;
+  text-decoration: none;
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.placa svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.placa span {
+  position: absolute;
+  left: 14%;
+  right: 6%;
+  top: 10%;
+  height: 44%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font: 600 23px/1.15 var(--titulo);
+  transform: rotate(-1.2deg);
+}
+.placa:hover {
+  transform: rotate(-1.8deg) translateY(-2px);
+}
+.placa:active {
+  transform: none;
+}
+.placa:focus-visible {
+  outline: 3px solid #ebb93a;
+  outline-offset: 4px;
+  border-radius: 0 14px 0 14px;
+}
+.p-poste {
+  fill: #4b2f1b;
+}
+.p-borda {
+  fill: #3b2413;
+}
+.p-face {
+  fill: #6d472b;
+}
+.p-veio {
+  fill: none;
+  stroke: #573719;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.p-no {
+  fill: #573719;
+  fill-rule: evenodd;
+}
+.p-prego {
+  fill: #2a190d;
+}
+.placa .cau {
+  stroke: #73aa6b;
+}
+.placa .lam {
+  fill: #9ccb88;
+  stroke: #143d29;
+}
+.placa .lam.esc {
+  fill: #73aa6b;
+}
+.p-broto {
+  transform-origin: 268px 19px;
+  transition: transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.placa:hover .p-broto {
+  transform: rotate(9deg) scale(1.18);
+}
+@media (max-width: 955px) {
+  #relva {
+    height: 430px;
+  }
+  .placa {
+    right: 50%;
+    margin-right: -145px;
+    bottom: 14px;
+  }
+}
+@media (max-width: 639px) {
+  #relva {
+    height: 390px;
+  }
+}

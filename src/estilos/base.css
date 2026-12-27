@@ -1,24 +1,226 @@
 /* GAIA. Dominante: mata. Apoio: broto. Acento único: ipê. Forma: folha (dois cantos opostos arredondados). */
-:root{color-scheme:light dark;
---papel:light-dark(#fbfdf8,#0c1a13);--tinta:light-dark(#10261b,#eaf3e2);--tinta2:light-dark(#47604f,#a9c0ac);
---mata:light-dark(#174a32,#123524);--sobre-mata:#eff7e4;--folha:light-dark(#6a9a6c,#77ab79);--broto:light-dark(#dcebc6,#1f3d2b);
---linha:light-dark(#b9cdb4,#31503d);--ipe:light-dark(#d9a21b,#ebb93a);--urucum:light-dark(#a83c1c,#f0906d);
---titulo:Jost,Futura,"Century Gothic",sans-serif;--texto:"Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
+:root {
+  color-scheme: light dark;
+  --papel: light-dark(#fbfdf8, #0c1a13);
+  --tinta: light-dark(#10261b, #eaf3e2);
+  --tinta2: light-dark(#47604f, #a9c0ac);
+  --mata: light-dark(#174a32, #123524);
+  --sobre-mata: #eff7e4;
+  --folha: light-dark(#6a9a6c, #77ab79);
+  --broto: light-dark(#dcebc6, #1f3d2b);
+  --linha: light-dark(#b9cdb4, #31503d);
+  --ipe: light-dark(#d9a21b, #ebb93a);
+  --urucum: light-dark(#a83c1c, #f0906d);
+  --titulo: Jost, Futura, 'Century Gothic', sans-serif;
+  --texto: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
+}
 /* Cores que carregam significado. O resto da identidade não muda no modo para daltonismo. */
-:root{--dado:var(--folha);--dado-atual:light-dark(#174a32,#ebb93a)}.lado,.n1{--urucum:#f0906d}
-:root[data-cores=daltonismo]{--dado:light-dark(#2b7bba,#5aa9e6);--dado-atual:light-dark(#123a5c,#ffd34d);--ipe:light-dark(#d99a00,#ffd34d);--urucum:light-dark(#7a1f3d,#e0567a)}
-:root[data-cores=daltonismo] .n1{--dado:#5aa9e6;--ipe:#ffd34d;--urucum:#f28aa4}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-gaia-tema=claro],:root[data-gaia-tema=claro] body{color-scheme:light!important}:root[data-gaia-tema=escuro],:root[data-gaia-tema=escuro] body{color-scheme:dark!important}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--texto);overflow-x:clip}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--titulo);line-height:1.1;text-wrap:balance}
-:focus-visible{outline:3px solid var(--ipe);outline-offset:2px}svg{display:block}
-:root{--m1:light-dark(#6d472b,#a97b4c);--m2:light-dark(#87603b,#c39661);--m3:light-dark(#a57a4e,#dcb581);--m4:light-dark(#472c19,#7a5230);--m5:light-dark(#321d10,#5b3a20);--m6:light-dark(#b98d5e,#ecd0a0);--c1:light-dark(#e0bd88,#f5e2bd);--c2:light-dark(#a87a48,#bb8d5a);--fo1:light-dark(#7fb26f,#93c583);--fo2:light-dark(#558a53,#6ba267);--fo3:light-dark(#1f4a2c,#173a26)}
-.lado,.n1,.v-escuro{--m1:#a97b4c;--m2:#c39661;--m3:#dcb581;--m4:#7a5230;--m5:#5b3a20;--m6:#ecd0a0;--c1:#f5e2bd;--c2:#bb8d5a;--fo1:#9ccb88;--fo2:#73aa6b;--fo3:#143d29}.v-claro{--m1:#6d472b;--m2:#87603b;--m3:#a57a4e;--m4:#472c19;--m5:#321d10;--m6:#b98d5e;--c1:#e0bd88;--c2:#a87a48;--fo1:#7fb26f;--fo2:#558a53;--fo3:#1f4a2c}
-.planta{overflow:visible}.m-base{fill:var(--m1)}.m-luz{fill:var(--m2)}.m-brilho{fill:var(--m3);opacity:.55}.m-sombra{fill:var(--m4);opacity:.8}.v-esc{fill:var(--m5);opacity:.8}.v-cla{fill:var(--m6);opacity:.75}
-.c-casca{fill:var(--m4)}.c-face{fill:var(--c1)}.c-anel{fill:none;stroke:var(--c2);stroke-width:1.4}
-.no-borda{fill:var(--m2)}.no-fundo{fill:var(--m5)}.no-frente{fill:none;stroke:var(--m2);stroke-width:4;stroke-linecap:round}
-.cau{fill:none;stroke:var(--fo2);stroke-linecap:round}.lenho3{stroke:color-mix(in oklab,var(--fo2) 75%,var(--m2))}.lenho4{stroke:color-mix(in oklab,var(--fo2) 50%,var(--m2))}.lenho5{stroke:color-mix(in oklab,var(--fo2) 25%,var(--m2))}.lenho6{stroke:var(--m2)}
-.lam{fill:var(--fo1);stroke:var(--fo3);stroke-width:1.8;stroke-linejoin:round}.lam.esc{fill:var(--fo2)}.o .lam{fill:#f0c04a}.o .lam.esc{fill:#d9a21b}.pec{fill:none;stroke:var(--fo2);stroke-width:4;stroke-linecap:round}.nerv{fill:none;stroke:var(--fo3);stroke-width:1.300;stroke-linecap:round;opacity:.65}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root {
+  --dado: var(--folha);
+  --dado-atual: light-dark(#174a32, #ebb93a);
+}
+.lado,
+.n1 {
+  --urucum: #f0906d;
+}
+:root[data-cores='daltonismo'] {
+  --dado: light-dark(#2b7bba, #5aa9e6);
+  --dado-atual: light-dark(#123a5c, #ffd34d);
+  --ipe: light-dark(#d99a00, #ffd34d);
+  --urucum: light-dark(#7a1f3d, #e0567a);
+}
+:root[data-cores='daltonismo'] .n1 {
+  --dado: #5aa9e6;
+  --ipe: #ffd34d;
+  --urucum: #f28aa4;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+:root[data-gaia-tema='claro'],
+:root[data-gaia-tema='claro'] body {
+  color-scheme: light !important;
+}
+:root[data-gaia-tema='escuro'],
+:root[data-gaia-tema='escuro'] body {
+  color-scheme: dark !important;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 16px/1.55 var(--texto);
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--titulo);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+:focus-visible {
+  outline: 3px solid var(--ipe);
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+}
+:root {
+  --m1: light-dark(#6d472b, #a97b4c);
+  --m2: light-dark(#87603b, #c39661);
+  --m3: light-dark(#a57a4e, #dcb581);
+  --m4: light-dark(#472c19, #7a5230);
+  --m5: light-dark(#321d10, #5b3a20);
+  --m6: light-dark(#b98d5e, #ecd0a0);
+  --c1: light-dark(#e0bd88, #f5e2bd);
+  --c2: light-dark(#a87a48, #bb8d5a);
+  --fo1: light-dark(#7fb26f, #93c583);
+  --fo2: light-dark(#558a53, #6ba267);
+  --fo3: light-dark(#1f4a2c, #173a26);
+}
+.lado,
+.n1,
+.v-escuro {
+  --m1: #a97b4c;
+  --m2: #c39661;
+  --m3: #dcb581;
+  --m4: #7a5230;
+  --m5: #5b3a20;
+  --m6: #ecd0a0;
+  --c1: #f5e2bd;
+  --c2: #bb8d5a;
+  --fo1: #9ccb88;
+  --fo2: #73aa6b;
+  --fo3: #143d29;
+}
+.v-claro {
+  --m1: #6d472b;
+  --m2: #87603b;
+  --m3: #a57a4e;
+  --m4: #472c19;
+  --m5: #321d10;
+  --m6: #b98d5e;
+  --c1: #e0bd88;
+  --c2: #a87a48;
+  --fo1: #7fb26f;
+  --fo2: #558a53;
+  --fo3: #1f4a2c;
+}
+.planta {
+  overflow: visible;
+}
+.m-base {
+  fill: var(--m1);
+}
+.m-luz {
+  fill: var(--m2);
+}
+.m-brilho {
+  fill: var(--m3);
+  opacity: 0.55;
+}
+.m-sombra {
+  fill: var(--m4);
+  opacity: 0.8;
+}
+.v-esc {
+  fill: var(--m5);
+  opacity: 0.8;
+}
+.v-cla {
+  fill: var(--m6);
+  opacity: 0.75;
+}
+.c-casca {
+  fill: var(--m4);
+}
+.c-face {
+  fill: var(--c1);
+}
+.c-anel {
+  fill: none;
+  stroke: var(--c2);
+  stroke-width: 1.4;
+}
+.no-borda {
+  fill: var(--m2);
+}
+.no-fundo {
+  fill: var(--m5);
+}
+.no-frente {
+  fill: none;
+  stroke: var(--m2);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.cau {
+  fill: none;
+  stroke: var(--fo2);
+  stroke-linecap: round;
+}
+.lenho3 {
+  stroke: color-mix(in oklab, var(--fo2) 75%, var(--m2));
+}
+.lenho4 {
+  stroke: color-mix(in oklab, var(--fo2) 50%, var(--m2));
+}
+.lenho5 {
+  stroke: color-mix(in oklab, var(--fo2) 25%, var(--m2));
+}
+.lenho6 {
+  stroke: var(--m2);
+}
+.lam {
+  fill: var(--fo1);
+  stroke: var(--fo3);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.lam.esc {
+  fill: var(--fo2);
+}
+.o .lam {
+  fill: #f0c04a;
+}
+.o .lam.esc {
+  fill: #d9a21b;
+}
+.pec {
+  fill: none;
+  stroke: var(--fo2);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.nerv {
+  fill: none;
+  stroke: var(--fo3);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

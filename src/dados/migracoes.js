@@ -8,8 +8,15 @@ export const MIGRACOES = {
 };
 export function migrar(d, passos = MIGRACOES, alvo = VERSAO) {
   if (!Number.isInteger(d?.versao)) throw new Error('Falta a versão do modelo de dados.');
-  if (d.versao > alvo) throw new Error('Este arquivo foi criado por uma versão mais nova da GAIA. Atualize o site antes de restaurar.');
+  if (d.versao > alvo)
+    throw new Error('Este arquivo foi criado por uma versão mais nova da GAIA. Atualize o site antes de restaurar.');
   let x = structuredClone(d);
-  while (x.versao < alvo) { const p = passos[x.versao]; if (!p) throw new Error(`Não sei converter a versão ${x.versao}.`); const v = x.versao; x = p(x); x.versao = v + 1; }
+  while (x.versao < alvo) {
+    const p = passos[x.versao];
+    if (!p) throw new Error(`Não sei converter a versão ${x.versao}.`);
+    const v = x.versao;
+    x = p(x);
+    x.versao = v + 1;
+  }
   return x;
 }

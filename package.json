@@ -1,10 +1,15 @@
 {
   "name": "gaia",
-  "version": "0.2.0",
-  "description": "Gestão acadêmica pessoal, sem servidor",
+  "version": "1.0.0",
+  "description": "GAIA: gestão acadêmica pessoal, no navegador, sem servidor e sem login",
   "scripts": {
-    "test": "node cursos.mjs && node --test testes/*.test.js",
-    "build": "node cursos.mjs && node build.mjs"
+    "cursos": "node ferramentas/cursos.mjs",
+    "build": "npm run -s cursos && node ferramentas/montar.mjs",
+    "test": "npm run -s cursos && node --test \"testes/unidade/*.test.js\"",
+    "test:navegador": "playwright test",
+    "formatar": "prettier --write .",
+    "conferir": "eslint . && prettier --check . && npm test && npm run build && npm run test:navegador",
+    "abrir": "node ferramentas/servir.mjs"
   },
   "repository": {
     "type": "git",
@@ -15,12 +20,19 @@
   },
   "homepage": "https://github.com/NeyMarcio/gaia#readme",
   "devDependencies": {
-    "esbuild": "^0.24.2",
-    "fake-indexeddb": "^6.0.0"
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "fake-indexeddb": "^6.0.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
   },
   "dependencies": {
     "pdfjs-dist": "^4.10.38"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "license": "MIT",
+  "author": "Ney Márcio (https://www.linkedin.com/in/ney-marcio/)"
 }

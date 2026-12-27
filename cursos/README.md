@@ -30,12 +30,12 @@ Não é preciso saber programar: é um arquivo de texto.
 
 ## O que é cada campo
 
-| Campo | O que colocar |
-|---|---|
-| `curso` | O nome que aparece na lista da GAIA. |
+| Campo              | O que colocar                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `curso`            | O nome que aparece na lista da GAIA.                                                                          |
 | `nomesNoHistorico` | Como o curso aparece na linha "Curso:" do histórico. Pode ter mais de um. É assim que a GAIA escolhe sozinha. |
-| `areas` | O nome de cada área e os termos que a identificam no nome da disciplina. |
-| `disciplinas` | Opcional. Código da disciplina e a área dela, para quando o nome não ajuda. Vale mais do que os termos. |
+| `areas`            | O nome de cada área e os termos que a identificam no nome da disciplina.                                      |
+| `disciplinas`      | Opcional. Código da disciplina e a área dela, para quando o nome não ajuda. Vale mais do que os termos.       |
 
 ## Como os termos funcionam
 

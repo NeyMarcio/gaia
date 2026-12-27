@@ -1,4 +1,4 @@
-// Gerado por cursos.mjs a partir da pasta cursos/. Não edite à mão.
+// Gerado por ferramentas/cursos.mjs a partir da pasta cursos/. Não edite à mão.
 export const CURSOS = {
  "administracao": {
   "curso": "Administração",
