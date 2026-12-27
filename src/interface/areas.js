@@ -3,6 +3,7 @@ import { esc, num, inteiro, plural, dia } from './util.js';
 import { calcularCR, mesmoCR, progresso, evolucao, crRecente, reprovacoes, ativas, semestresCom, professores, agrupar, porCarga } from '../dominio/cr.js';
 import { SITUACOES, NATUREZAS, REGRAS, FIXAS, REGPG } from '../conteudo/regras-ufba.js';
 import { areaDe } from '../conteudo/areas-tema.js';
+import { projetar, mediaNecessaria, paraCima } from '../dominio/projecao.js';
 import { destaques } from '../dominio/destaques.js';
 const LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>';
 export const breve = () => '<p class="mudo">Em breve</p>';
@@ -23,14 +24,40 @@ const barra = d => `<i style="width:${(d.media * 10).toFixed(1)}%" class="${d.no
 const POUCO = '<p class="mudo" style="margin-top:10px">Em tom claro, menos de três notas: é cedo para concluir.</p>';
 const linhaProf = p => `<li class="prof"><span><b>${esc(p.nome)}</b><small>${p.cursadas.map(c => `${esc(c.nome)}, ${esc(c.semestre)}: ${c.nota === null ? esc(SITUACOES[c.situacao].toLowerCase()) : num(c.nota)}`).join('<br>')}</small></span><span class="v">${plural(p.vezes, 'vez', 'vezes')}</span><b class="v" aria-label="${p.media === null ? 'sem média' : 'média ' + num(p.media)}">${num(p.media)}</b></li>`;
 
+const proj = e => projetar(e, c => areaDe(e, c));
+const PISTA = { geral: 'sua média geral', area: 'mesma área', carga: 'mesma carga horária', semelhante: 'matérias de nome parecido', recente: 'seus dois últimos semestres' };
+const GRUPOS = { andamento: 'Em andamento', obrigatoria: 'Obrigatórias que faltam', optativa: 'Optativas a escolher', aberta: 'Disciplinas que faltam' };
+const linhaSim = i => `<li class="sim"><details data-k="sim-${esc(i.chave)}"><summary>${esc(i.nome)}<small>${i.ch} h${i.area ? ', ' + esc(i.area) : ''}</small></summary><p class="mudo">Estimativa de ${num(i.estimada)}, a partir de: ${i.pistas.map(p => `${PISTA[p.tipo]} (${num(p.media)}, peso ${Math.round(p.peso * 100)}%)`).join('; ')}.</p></details><span class="v mudo">${num(i.estimada)}</span><input data-sim="${esc(i.chave)}" inputmode="decimal" autocomplete="off" value="${i.simulada === null ? '' : num(i.simulada)}" placeholder="${num(i.estimada)}" aria-label="Nota simulada em ${esc(i.nome)}"></li>`;
+
 export const areas = {
+  estimado(e) {
+    const p = proj(e); if (!p) return '<p class="mudo">Aparece quando houver notas registradas.</p>'; if (!p.horas) return '<p class="mudo">Não encontrei disciplinas pendentes. Leia o PDF do histórico ou informe o total do curso em Ajustes.</p>';
+    return `<div class="num">${num(p.estimado, 1)}</div><p style="margin-top:6px"><b>Faixa esperada: de ${num(p.baixo, 1)} a ${num(p.alto, 1)}.</b> Hoje você tem ${num(p.atual, 2)}.</p><p class="mudo" style="margin-top:8px">Faltam ${inteiro(p.horas)} h com nota. A estimativa para elas é uma média de ${num(p.media)}, contando que você passe em todas na primeira vez.</p>`;
+  },
+  meta(e) {
+    const p = proj(e); if (!p?.horas) return '<p class="mudo">Depende das notas e das disciplinas que faltam.</p>'; const m = e.simulacao.meta;
+    const campo = `<label class="linha" for="meta-cr"><span>Quero me formar com CR</span><input id="meta-cr" class="curto" data-meta="1" inputmode="decimal" autocomplete="off" value="${m === null ? '' : num(m, Number.isInteger(m * 10) ? 1 : 2)}" placeholder="7,5"></label>`; if (m === null) return `${campo}<p class="mudo" style="margin-top:10px">Digite uma meta. Com tudo o que falta, seu CR final pode ir de ${num(p.minimo, 1)} a ${num(p.maximo, 1)}.</p>`;
+    const n = mediaNecessaria(p, m), d = n - p.media;
+    if (n > 10) return `${campo}<p style="margin-top:12px"><b>Essa meta não é mais alcançável.</b></p><p class="mudo">Com 10 em tudo o que falta, o CR chegaria a ${num(p.maximo, 2)}.</p>`;
+    if (n <= 0) return `${campo}<p style="margin-top:12px"><b>Essa meta já está garantida</b> pelas notas que você tem.</p>`;
+    if (n < 5) return `${campo}<p style="margin-top:12px"><b>Basta ser aprovado em tudo o que falta.</b></p><p class="mudo">A nota mínima de aprovação é 5, e a meta pede média ${num(paraCima(n))}.</p>`;
+    return `${campo}<div class="num" style="margin-top:14px">${num(paraCima(n))}</div><p>é a média necessária nas ${inteiro(p.horas)} h que faltam.</p><p class="mudo" style="margin-top:6px">${d <= 0 ? 'Está dentro do que a estimativa prevê para você.' : `São ${num(d)} acima do que a estimativa prevê para você.`}</p>`;
+  },
+  simulador(e) {
+    const p = proj(e); if (!p?.itens.length) return '<p class="mudo">Aparece quando houver notas e disciplinas que faltam.</p>'; const t = Object.keys(GRUPOS).filter(g => p.itens.some(i => i.tipo === g));
+    return `<p class="mudo" style="max-width:70ch">Digite uma nota para testar. Onde você não digitar, vale a estimativa. Nada aqui altera suas notas reais.</p><div class="resumo" aria-live="polite">${p.semestre === null ? '' : `<p><span>CR depois deste semestre</span><b>${num(p.semestre, 2)}</b></p>`}<p><span>CR ao se formar</span><b>${num(p.simulado, 2)}</b></p>${p.temSimulacao ? '<button class="botao leve mini" type="button" data-acao="limparSim">Limpar simulação</button>' : ''}</div>${t.map(g => `<div class="sem"><h3>${GRUPOS[g]} <span class="cab">estimativa e sua nota</span></h3><ul class="lista">${p.itens.filter(i => i.tipo === g).map(linhaSim).join('')}</ul></div>`).join('')}`;
+  },
+  metodo(e) {
+    const p = proj(e); if (!p) return '<p class="mudo">Aparece quando houver notas.</p>'; const t = p.teste;
+    return `<div class="texto"><p>Para cada disciplina que falta, a GAIA combina cinco pistas: sua média geral, a média na mesma área, a média na mesma carga horária, as notas em matérias de nome parecido e os dois últimos semestres. Quanto mais notas uma pista tem, mais ela pesa. Clique em uma disciplina para ver as contas.</p>${t ? `<p><b>Quanto ela erra:</b> refiz seus semestres anteriores usando só o que existia antes de cada um. Em ${t.n} notas, o erro médio foi de ${num(t.erro)} por disciplina. Repetir o CR da época erraria ${num(t.erroSimples)}. ${t.erroSimples - t.erro > 0.3 ? 'O método ajuda.' : t.erroSimples > t.erro ? 'O ganho é pequeno, então use como referência, não como promessa.' : 'Com seus dados, o método ainda não supera essa conta simples; use com cautela.'}</p>` : '<p><b>Ainda não há notas suficientes para medir o erro.</b> A faixa usa 1 ponto para mais e para menos.</p>'}<p><b>A faixa</b> mostra o CR final se a média do que falta vier ${num(p.desvio)} abaixo ou acima do previsto${t ? ', que é o quanto seus semestres costumaram se afastar da estimativa' : ''}.</p><p class="mudo">Ficam de fora atividades complementares, ENADE e homologação de extensão, por não terem nota. Estágio e TCC entram como disciplinas com nota; isso ainda não foi confirmado com o Colegiado.</p></div>`;
+  },
   progresso(e) {
     const p = progresso(e), planta = `<svg class="planta" data-planta="trepadeira" data-max="${p.fracao ?? 0}" aria-hidden="true"></svg>`;
     if (vazio(e) && !p.oficial) return `<p class="mudo cresce">Comece pelo seu histórico. A leitura acontece no seu aparelho.</p>${comecar()}${planta}`;
     if (p.fracao === null) return `<div class="num">${inteiro(p.horas)} <small>horas aprovadas</small></div><button class="botao mini" type="button" data-acao="curso">Informar total do curso</button>${planta}`;
     return `<div class="num">${Math.round(p.fracao * 100)}%</div><p class="mudo">${inteiro(p.horas)} de ${inteiro(p.exigido)} h${p.extra ? `, com ${p.extra} h lançadas à mão` : ''}${e.curriculo.prazoPadrao ? `<br>Prazo padrão ${esc(e.curriculo.prazoPadrao)}, máximo ${esc(e.curriculo.prazoMaximo)}` : ''}</p>${planta}`;
   },
-  crPainel: e => { const c = calcularCR(e).valor; return c === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(c, 2)}</div>${situacaoCR(e, true)}`; },
+  crPainel: e => { const c = calcularCR(e).valor; return c === null ? '<p class="mudo">Sem notas ainda.</p>' : `<div class="num">${num(c, 2)}</div>${situacaoCR(e, true)}${(p => p?.horas ? `<p style="margin-top:10px">Estimado ao se formar: <b>${num(p.estimado, 1)}</b>, entre ${num(p.baixo, 1)} e ${num(p.alto, 1)}. <a href="#projecao">Ver projeção</a></p>` : '')(proj(e))}`; },
   evolucaoCR: e => colunas(evolucao(e), 'acumulado', 'CR acumulado'),
   crOficial(e) {
     const r = calcularCR(e); if (r.valor === null) return `<p class="mudo">O CR aparece quando houver notas.</p>${comecar()}`;

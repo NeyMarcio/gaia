@@ -2,6 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { linhas } from './amostra.js'; import { lerHistorico, titulo } from '../src/dados/leitor-historico.js'; import * as C from '../src/dados/comandos.js';
 import { calcularCR, progresso, crRecente, evolucao, professores, agrupar, porCarga, semTitulo } from '../src/dominio/cr.js'; import { estadoVazio, validar, VERSAO } from '../src/dados/esquema.js';
 import { areaSugerida, areaDe, AREAS } from '../src/conteudo/areas-tema.js'; import { destaques } from '../src/dominio/destaques.js';
+import { projetar, estimar, semelhanca, mediaNecessaria, paraCima, testarNoPassado, baseDeNotas } from '../src/dominio/projecao.js';
 import { migrar } from '../src/dados/migracoes.js'; import { criarBackup, lerBackup, comparar } from '../src/dados/backup.js'; import { abrir, Conflito } from '../src/dados/armazenamento.js';
 const cheio = () => C.importar(estadoVazio(), lerHistorico(linhas)), nova = (x = {}) => ({ semestre: '2029.2', codigo: 'TST100', nome: 'Teste', ch: 60, nota: null, situacao: 'em_andamento', natureza: 'OB', professor: '', ...x });
 
@@ -48,7 +49,7 @@ test('destaques: só compara grupos com três notas e mostra a base', () => {
   const l = destaques(e, c => c.ch === 30 ? 'A' : 'B'), por = id => l.find(d => d.id === id); assert.match(por('carga').texto, /30 h/); assert.match(por('area').texto, /A/); assert.match(por('atencao').texto, /B/); assert.match(por('professor').texto, /Ana/); assert.ok(l.every(d => d.base));
 });
 test('backup da versão anterior é convertido', () => {
-  const { areas, ...v1 } = { ...cheio(), versao: 1 }; const r = lerBackup(criarBackup(v1, 'x')).dados; assert.equal(r.versao, VERSAO); assert.deepEqual(r.areas, {}); assert.equal(r.cursadas.length, 7);
+  const { areas, simulacao, ...v1 } = { ...cheio(), versao: 1 }; const r = lerBackup(criarBackup(v1, 'x')).dados; assert.equal(r.versao, VERSAO); assert.deepEqual(r.areas, {}); assert.deepEqual(r.simulacao, { notas: {}, meta: null }); assert.equal(r.cursadas.length, 7);
 });
 test('importar duas vezes não duplica e respeita sua edição', () => {
   const h = lerHistorico(linhas), e = cheio(), p = C.planejarImportacao(e, h); assert.equal(p.novas.length, 0); assert.equal(p.iguais.length, 7);
@@ -79,4 +80,23 @@ test('armazenamento: dado inválido ou falha no meio não estraga o que estava s
 test('armazenamento: guarda cópia antes de substituir e limita as diárias', async () => {
   const a = await abrir({ idb: new IDBFactory(), dias: 3 }); let e = await a.salvar(cheio(), { quando: '2030-01-01T10:00' }); for (let d = 2; d < 7; d++) e = await a.salvar(e, { quando: `2030-01-0${d}T10:00` });
   await a.salvar(C.apagarTudo(e), { motivo: 'Antes de apagar', quando: '2030-01-07T10:00' }); const c = await a.copias(); assert.equal(c.filter(x => x.tipo === 'diaria').length, 3); assert.equal(c.find(x => x.tipo === 'seguranca').estado.cursadas.length, 7);
+});
+const pj = e => projetar(e, c => areaDe(e, c));
+test('projeção: o que falta não repete em andamento, ignora registros sem nota e divide optativas', () => {
+  const p = pj(cheio()); assert.deepEqual(p.itens.map(i => [i.chave, i.ch, i.tipo]), [['TSTC0004', 60, 'andamento'], ['TST003', 60, 'obrigatoria'], ['TST007', 100, 'obrigatoria']]);
+  assert.equal(p.horas, 220); assert.ok(p.baixo < p.estimado && p.estimado < p.alto); assert.equal(pj(estadoVazio()), null);
+});
+test('projeção: simular muda só a simulação e o CR final confere na mão', () => {
+  const e = cheio(); let s = e; for (const k of ['TSTC0004', 'TST003', 'TST007']) s = C.simular(s, k, 10); const p = pj(s);
+  assert.equal(+p.simulado.toFixed(4), +((7 * 300 + 10 * 220) / 520).toFixed(4)); assert.equal(+p.semestre.toFixed(4), 7.5); assert.equal(p.simulado, p.maximo); assert.equal(calcularCR(s).valor, 7); assert.equal(p.estimado, pj(e).estimado); assert.deepEqual(validar(s), []);
+  assert.throws(() => C.simular(e, 'TST003', 11), /0 a 10/); assert.throws(() => C.simular(e, 'TST003', NaN)); assert.equal(pj(C.limparSimulacao(s)).temSimulacao, false);
+});
+test('meta: média necessária leva exatamente à meta e arredonda para cima', () => {
+  const p = pj(cheio()), n = mediaNecessaria(p, 7.5); assert.equal(+((7 * 300 + n * 220) / 520).toFixed(6), 7.5); assert.equal(paraCima(7.31), 7.4); assert.equal(paraCima(7.3), 7.3); assert.ok(mediaNecessaria(p, 9) > 10);
+});
+test('estimativa: usa as pistas, reconhece nomes parecidos e o teste no passado não olha o futuro', () => {
+  assert.equal(semelhanca('Administração da Produção II', 'Administração da Produção I'), 1); assert.equal(semelhanca('Gestão de Pessoas', 'Gestão de Custos'), 0);
+  const b = [9, 9, 9, 5, 5, 5].map((nota, i) => ({ id: i, codigo: 'X' + i, nome: i < 3 ? 'Marketing' : 'Estatística', ch: 60, nota, semestre: '2028.' + (i % 2 + 1), area: i < 3 ? 'M' : 'Q' }));
+  const m = estimar({ nome: 'Marketing II', ch: 60, area: 'M' }, b), q = estimar({ nome: 'Estatística II', ch: 60, area: 'Q' }, b); assert.ok(m.nota > 7.5 && q.nota < 6.5); assert.ok(Math.abs(m.pistas.reduce((a, p) => a + p.peso, 0) - 1) < 1e-9);
+  const l = [...Array(6)].map((_, i) => ({ id: i, codigo: 'Y' + i, nome: 'A' + i, ch: 60, nota: 7, semestre: '2028.1', area: 'M' })); const t1 = testarNoPassado([...l, { ...l[0], semestre: '2028.2', nota: 3 }]), t2 = testarNoPassado([...l, { ...l[0], semestre: '2028.2', nota: 3 }, { ...l[0], semestre: '2029.1', nota: 0 }]); assert.equal(t1.erros[0].prev, t2.erros[0].prev); assert.equal(t1.erro, 4);
 });

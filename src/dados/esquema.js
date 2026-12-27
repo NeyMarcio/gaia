@@ -1,13 +1,13 @@
 import { AREAS } from '../conteudo/areas-tema.js';
 import { regrasPadrao, SITUACOES, NATUREZAS } from '../conteudo/regras-ufba.js';
-export const VERSAO = 2;
+export const VERSAO = 3;
 export const agora = () => new Date().toISOString();
 export function novoId() {
   if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
   return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 export const estadoVazio = () => ({ app: 'gaia', versao: VERSAO, rev: 0, atualizadoEm: null, curriculo: { nome: null, ingresso: null, prazoPadrao: null, prazoMaximo: null, exigido: null, integralizado: null, pendente: null, pendentes: [], equivalencias: [] },
-  indices: null, semestres: [], cursadas: [], regras: regrasPadrao(), areas: {}, tema: 'sistema', ultimoBackup: null, alteracoes: [] });
+  indices: null, semestres: [], cursadas: [], regras: regrasPadrao(), areas: {}, simulacao: { notas: {}, meta: null }, tema: 'sistema', ultimoBackup: null, alteracoes: [] });
 
 export const SEMESTRE = /^20\d\d\.[1-3]$/;
 const txt = (v, max = 200) => typeof v === 'string' && v.length <= max, num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
@@ -32,6 +32,7 @@ export function validar(d) {
   if (!obj(d.curriculo) || !Array.isArray(d.curriculo.pendentes) || !['exigido', 'integralizado', 'pendente'].every(k => horas(d.curriculo[k] ?? null))) e.push('Os dados do currículo estão incompletos.');
   if (!obj(d.regras)) e.push('Faltam as regras de cálculo.');
   if (!obj(d.areas) || !Object.values(d.areas).every(a => AREAS.includes(a))) e.push('A lista de áreas é inválida.');
+  const s = d.simulacao; if (!obj(s) || !obj(s.notas) || !Object.values(s.notas).every(v => num(v, 0, 10)) || !(s.meta === null || num(s.meta, 0, 10))) e.push('A simulação salva é inválida.');
   if (d.indices !== null && !(obj(d.indices) && (d.indices.cr === null || num(d.indices.cr, 0, 10)))) e.push('O CR informado é inválido.');
   if (e.length) return e;
   const ids = new Set(), chaves = new Set();

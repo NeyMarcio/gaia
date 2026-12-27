@@ -67,11 +67,15 @@ const acoes = {
   nova: b => manual(b.dataset.situacao ? { situacao: b.dataset.situacao } : {}), editar: b => manual(estado.cursadas.find(c => c.id === b.dataset.id)),
   filtrar: b => { ui.semestre = b.dataset.semestre; pintar(); }, mediaDe: b => { ui.soAprovadas = !!b.dataset.aprovadas; pintar(); },
   tema: b => aplicar(e => ({ ...e, tema: b.dataset.tema })),
+  limparSim: () => aplicar(C.limparSimulacao, { texto: 'Simulação limpa.' }),
   curso: () => J.dadosDoCurso(estado, async d => { if (await aplicar(e => C.salvarCurso(e, d), { texto: 'Dados do curso atualizados.' })) J.fechar(); }),
   apagar: () => J.confirmar('Apagar todos os seus dados?', '<p>As disciplinas, o CR e as regras saem da GAIA. Uma cópia interna fica guardada neste navegador, em Cópias internas.</p>', 'Apagar tudo', async () => { if (await aplicar(C.apagarTudo, { motivo: 'Antes de apagar tudo', texto: 'Dados apagados.' })) J.fechar(); }, true),
 };
 $('tela').addEventListener('click', e => { const b = e.target.closest('[data-acao]'); if (b) acoes[b.dataset.acao]?.(b); });
-$('tela').addEventListener('change', e => { const k = e.target.dataset.regra; if (k) aplicar(s => C.definirRegra(s, k, e.target.checked), { texto: 'Regra alterada.' }); });
+$('tela').addEventListener('change', e => { const k = e.target.dataset.regra; if (k) return aplicar(s => C.definirRegra(s, k, e.target.checked), { texto: 'Regra alterada.' });
+  const { sim, meta } = e.target.dataset; if (sim === undefined && meta === undefined) return;
+  const t = e.target.value.trim().replace(',', '.'), v = t === '' ? null : Number(t);
+  e.target.defaultValue = e.target.value; aplicar(s => sim !== undefined ? C.simular(s, sim, v) : C.definirMeta(s, v)).catch(x => { avisar(x.message, { erro: true }); pintar(); }); });
 $('arquivo-pdf').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) lerPdf(f); });
 $('arquivo-backup').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const b = lerBackup(await f.text()); proporRestauracao(b.dados, `Backup de ${dia(b.criadoEm, true)}`); } catch (x) { J.mensagem('Não deu para restaurar', x.message); } });
 

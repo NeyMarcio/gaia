@@ -55,6 +55,11 @@ export function importar(e0, h, manter = []) {
   e.semestres.sort((a, b) => a.rotulo.localeCompare(b.rotulo)); e.curriculo = structuredClone(h.curriculo); e.indices = { ...h.indices, origem: 'pdf' };
   return anotar(e, 'Importou o histórico', `${novas} nova(s), ${mudou} atualizada(s)`);
 }
+// A simulação fica à parte e nunca altera notas reais.
+const nota = v => { if (v !== null && !(Number.isFinite(v) && v >= 0 && v <= 10)) throw new Error('Use um número de 0 a 10.'); return v; };
+export function simular(e0, chave, v) { nota(v); const e = structuredClone(e0); if (v === null) delete e.simulacao.notas[chave]; else e.simulacao.notas[chave] = v; return e; }
+export function definirMeta(e0, v) { nota(v); const e = structuredClone(e0); e.simulacao.meta = v; return e; }
+export const limparSimulacao = e0 => ({ ...structuredClone(e0), simulacao: { ...e0.simulacao, notas: {} } });
 export const definirRegra = (e0, k, v) => { const e = structuredClone(e0), a = e.regras[k]; e.regras[k] = v; return anotar(e, 'Mudou uma regra', k, a, v); };
 export const alternarAtipico = (e0, r) => { const e = structuredClone(e0), s = e.semestres.find(s => s.rotulo === r); s.atipico = !s.atipico; return anotar(e, s.atipico ? 'Marcou como atípico' : 'Desmarcou como atípico', r); };
 export function salvarCurso(e0, d) {
